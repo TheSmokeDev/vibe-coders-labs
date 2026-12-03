@@ -85,27 +85,38 @@ g.restore();
 drawWall=()=>{
 if(!W||!H||!S.b)return;
 const b=S.b,[,pa,pb,pc]=S.p,r=rng(b.sd),wd=W>=640,mn=MN(W,H),g=wc;
-wl.width=W*DP|0;wl.height=H*DP|0;g.setTransform(DP,0,0,DP,0,0);FR(g,"#09090a",0,0,W,H);
+wl.width=W*DP|0;wl.height=H*DP|0;g.setTransform(DP,0,0,DP,0,0);FR(g,"#080809",0,0,W,H);
 const bw=MX(44,MN(78,W/14)),bh=bw*.44;
-for(let row=0,y=0;y<H+bh;row++,y+=bh)for(let x=(row&1)?-bw*.5:0;x<W+bw;x+=bw){const n=r(),v=14+(n*13|0);FR(g,"rgb("+v+","+(v-1)+","+(v+1)+")",x+2,y+2,bw-4,bh-4);if(n>.78)FR(g,"#ffffff08",x+3,y+3,bw-6,2)}
-FR(g,RG(g,W*.42,H*.45,mn*.1,W*.5,H*.5,MX(W,H)*.78,"#0000","#000c"),0,0,W,H);
-for(let i=0;i<14;i++){const nb=b.pb[i%32];spDot(g,(.08+nb/255*.78)*W,(.14+r()*.68)*H,mn*(.14+(nb&15)/15*.18),i%3?pa:pb,.14+r()*.12,r)}
-const cx=wd?W*.37:W*.5,cy=wd?H*.43:H*.3,sw=wd?W*.58:W*.88,fs=MX(34,MN(wd?W*.084:W*.12,114));
-g.save();g.translate(cx,cy);g.rotate(((b.bt&7)-3.5)*.016);g.globalAlpha=.12;FR(g,pa,-sw*.52,-mn*.13,sw*1.04,mn*.26);g.strokeStyle=pc;g.globalAlpha=.32;g.lineWidth=1.5;g.strokeRect(-sw*.52,-mn*.13,sw*1.04,mn*.26);g.restore();
-g.save();g.translate(cx,cy);g.rotate(-.042+(r()-.5)*.028);g.textAlign="center";g.textBaseline="middle";g.font="900 "+fs+"px Impact,'Arial Black',sans-serif";
-spDot(g,-fs*1.65,0,fs*1.2,pa,.22,r);spDot(g,fs*1.55,-fs*.1,fs*1.1,pb,.2,r);
-for(let d=9;d>=1;d--){g.fillStyle=d>5?"#050505":pb;g.globalAlpha=d>5?.95:.35;g.fillText("VIBECODERS",d*1.3,d*1.5)}
-g.globalAlpha=1;g.lineJoin="round";g.lineWidth=MX(4,fs*.11);g.strokeStyle=pa;g.shadowColor=pa;g.shadowBlur=22;g.strokeText("VIBECODERS",0,0);g.shadowBlur=0;
-const tg=g.createLinearGradient(0,-fs*.55,0,fs*.55);tg.addColorStop(0,"#fff");tg.addColorStop(.45,"#f4f1ea");tg.addColorStop(.52,pc);tg.addColorStop(1,pa);
-g.fillStyle=tg;g.fillText("VIBECODERS",0,0);g.lineWidth=1.5;g.strokeStyle="#090909";g.strokeText("VIBECODERS",0,0);
-const sf=MX(12,MN(fs*.24,22)),bt="BLOCK #"+NF(b.h);g.font="800 "+sf+"px "+FM;const tw=g.measureText(bt).width+24,ty=fs*.76;
-FR(g,"#09090a",-tw*.5,ty-sf*.85,tw,sf*1.7);g.strokeStyle=pa;g.lineWidth=2;g.strokeRect(-tw*.5,ty-sf*.85,tw,sf*1.7);g.fillStyle=pa;g.fillText(bt,0,ty+1);
-TX(g,"ORD 0.29.1 // PARENT #126739508 // NONCE 0x"+H8(b.no).toUpperCase(),0,-fs*.74,"700 "+MX(10,sf*.66)+"px "+FM,"#f4f1eac7");g.restore();
-const bW=wd?W*.54:MX(120,W-MN(146,MX(112,W*.31))-38),bX=wd?W*.08:14,bY=wd?H-110:H-100,mH=wd?76:54,st=bW/32;
-for(let i=0;i<32;i++){const v=b.mb[i]/255,bh2=MX(6,v*mH);g.globalAlpha=.35+v*.55;FR(g,i%4?pa:pb,bX+i*st,bY-bh2,MX(2,st-3),bh2);g.globalAlpha=.82;FR(g,"#f4f1ea",bX+i*st,bY-bh2-3,MX(2,st-3),2)}
-g.globalAlpha=.62;TX(g,"MERKLE-ROOT ENTROPY [32B]",bX,bY+11,"700 9px "+FM,"#f4f1ea");g.globalAlpha=1;
-S.d=[];for(let i=0;i<18;i++){const ox=(r()-.5)*(wd?W*.5:W*.76),dx=cx+ox,dy=cy+fs*.32+(r()-.5)*fs*.12,dl=(M.abs(ox)<fs*1.25?14+r()*fs*.2:28+r()*MN(128,H*.22)),p0=dy+dl*.5,cl=i%3?i%5?pa:"#f4f1ea":pb,dw=2+r()*3.2;LN(g,cl,dw,dx,dy,p0);S.d.push({x:dx,y:p0,sy:dy,l:dl,sp:.22+r()*.55,w:dw,c:cl})}
-S.mt=[];for(let i=0;i<36;i++)S.mt.push({x:r()*W,y:r()*H,vx:(r()-.5)*.28,vy:-.15-r()*.35,s:1+r()*2.2,a:.15+r()*.4});
+for(let row=0,y=0;y<H+bh;row++,y+=bh)for(let x=(row&1)?-bw*.5:0;x<W+bw;x+=bw){const n=r(),v=12+(n*14|0);FR(g,"rgb("+v+","+(v-1)+","+(v+1)+")",x+2,y+2,bw-4,bh-4);if(n>.74)FR(g,"#ffffff07",x+3,y+3,bw-6,2)}
+for(let i=0;i<140;i++){g.globalAlpha=.05+r()*.07;FR(g,i&1?"#000":"#f4f1ea",r()*W,r()*H,2,2)}
+g.globalAlpha=1;FR(g,RG(g,W*.4,H*.44,mn*.08,W*.5,H*.5,MX(W,H)*.8,"#0000","#000d"),0,0,W,H);
+for(let i=0;i<14;i++){const nb=b.pb[i%32];spDot(g,(.06+nb/255*.8)*W,(.12+r()*.72)*H,mn*(.12+(nb&15)/15*.2),i%3?pa:pb,.12+r()*.12,r)}
+const cx=wd?W*.37:W*.5,cy=wd?H*.35:H*.27,ww=wd?MN(W*.46,510):MN(W*.82,350),wh=ww*(541/1194);
+g.save();g.translate(cx,cy);g.rotate(-.025+(r()-.5)*.018);
+spDot(g,-ww*.28,0,ww*.34,pa,.24,r);spDot(g,ww*.26,-wh*.04,ww*.32,pb,.22,r);
+for(let i=0;i<60;i++){g.globalAlpha=.14+r()*.26;AC(g,i%3?i%5?pa:"#f4f1ea":pb,(r()-.5)*ww*1.06,(r()-.5)*wh*.9,.8+r()*2)}
+g.globalAlpha=1;
+/*TAG_DRAW_START*/
+const fs=MX(36,MN(ww*.18,92));
+g.save();g.translate(-ww*.02,-wh*.34);g.rotate(-.08);g.lineCap=g.lineJoin="round";g.strokeStyle="#d9b25f";g.lineWidth=MX(3,fs*.055);
+g.beginPath();g.moveTo(-fs*.28,fs*.08);g.lineTo(-fs*.34,-fs*.22);g.lineTo(-fs*.12,-fs*.02);g.lineTo(0,-fs*.34);g.lineTo(fs*.14,-fs*.02);g.lineTo(fs*.32,-fs*.2);g.lineTo(fs*.24,fs*.08);g.stroke();
+g.beginPath();g.ellipse(0,fs*.14,fs*.26,fs*.07,0,0,P2);g.stroke();g.restore();
+g.textAlign="center";g.textBaseline="middle";g.font="italic 900 "+fs+"px 'Brush Script MT','Segoe Script',cursive";
+g.shadowColor=pa;g.shadowBlur=24;g.fillStyle="#f4f1ea";g.fillText("VibeCoders",0,0);
+g.strokeStyle="#f4f1ea";g.lineCap="round";g.lineWidth=MX(3.5,fs*.06);
+g.beginPath();g.moveTo(-ww*.34,wh*.34);g.quadraticCurveTo(0,wh*.22,ww*.34,wh*.28);g.stroke();g.shadowBlur=0;
+/*TAG_DRAW_END*/
+const sf=MX(11,MN(ww*.032,15)),bt="BLOCK #"+NF(b.h);
+g.textAlign="center";g.textBaseline="middle";g.font="800 "+sf+"px "+FM;
+const tw=g.measureText(bt).width+20,ty=wh*.56;
+FR(g,"#09090ae6",-tw*.5,ty-sf*.8,tw,sf*1.6);g.strokeStyle=pa;g.lineWidth=1.5;g.strokeRect(-tw*.5,ty-sf*.8,tw,sf*1.6);
+g.fillStyle=pa;g.fillText(bt,0,ty+1);TX(g,"ORD 0.29.1 // PARENT #126739508 // NONCE 0x"+H8(b.no).toUpperCase(),0,-wh*.58,"700 "+MX(9,sf*.68)+"px "+FM,"#f4f1eab5");
+g.restore();
+const bW=wd?W*.54:MX(120,W-MN(146,MX(112,W*.31))-38),bX=wd?W*.08:14,bY=wd?H-102:H-96,mH=wd?52:42,st=bW/32;
+for(let i=0;i<32;i++){const v=b.mb[i]/255,bh2=MX(5,v*mH),bx=bX+i*st,bw2=MX(2,st-3);g.globalAlpha=.3+v*.52;FR(g,i%4?pa:pb,bx,bY-bh2,bw2,bh2);g.globalAlpha=.75;FR(g,"#f4f1ea",bx,bY-bh2-2,bw2,2)}
+g.globalAlpha=.58;TX(g,"MERKLE-ROOT ENTROPY [32B]",bX,bY+11,"700 9px "+FM,"#f4f1ea");g.globalAlpha=1;
+S.d=[];for(let i=0;i<10;i++){const ox=(r()-.5)*ww*.78,dx=cx+ox,dy=cy+wh*.28+(r()-.5)*wh*.08,dl=12+r()*MN(36,H*.07),p0=dy+dl*.4,cl=i%3?"#f4f1ea":pa,dw=1.1+r()*1.3;LN(g,cl,dw,dx,dy,p0);S.d.push({x:dx,y:p0,sy:dy,l:dl,sp:.16+r()*.36,w:dw,c:cl})}
+S.mt=[];for(let i=0;i<32;i++)S.mt.push({x:r()*W,y:r()*H,vx:(r()-.5)*.28,vy:-.15-r()*.35,s:1+r()*2,a:.15+r()*.38});
 },
 burst=(x,y)=>{
 const[,pa,pb,pc]=S.p,c=R()>.32?pa:R()>.45?pb:pc;spDot(wc,x,y,26+R()*36,c,.28,R);
