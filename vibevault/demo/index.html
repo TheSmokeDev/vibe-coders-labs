@@ -1,0 +1,1508 @@
+<!doctype html>
+<html lang="en" class="dark">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#090909" />
+    <title>VibeVault | Live Cross-Chain burnAndClaim Portal</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Anton&family=JetBrains+Mono:wght@400;500;700&family=Space+Grotesk:wght@400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <style>
+      :root {
+        --ink: #090909;
+        --coal: #0f0f0f;
+        --soot: #161616;
+        --soot-hover: #1d1d1d;
+        --bone: #f4f1ea;
+        --ash: #a8a49c;
+        --smoke: #7c7870;
+        --line: rgba(255, 255, 255, 0.12);
+        --line-strong: rgba(255, 255, 255, 0.24);
+        --amber: #f7931a;
+        --amber-dim: rgba(247, 147, 26, 0.14);
+        --crimson: #dc2626;
+        --crimson-dim: rgba(220, 38, 38, 0.15);
+        --emerald: #22c55e;
+        --emerald-dim: rgba(34, 197, 94, 0.14);
+        --sky: #38bdf8;
+        --sky-dim: rgba(56, 189, 248, 0.14);
+        --font-display: 'Anton', Impact, 'Arial Narrow', sans-serif;
+        --font-sans: 'Space Grotesk', system-ui, -apple-system, sans-serif;
+        --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace;
+      }
+
+      * {
+        box-sizing: border-box;
+      }
+
+      body {
+        margin: 0;
+        background: var(--ink);
+        color: var(--bone);
+        font-family: var(--font-sans);
+        -webkit-font-smoothing: antialiased;
+        min-height: 100vh;
+      }
+
+      .page-wrap {
+        max-width: 1360px;
+        margin: 0 auto;
+        padding: 20px 20px 64px;
+      }
+
+      /* Top Chain Bar */
+      .topbar {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        padding: 12px 16px;
+        background: var(--coal);
+        border: 1px solid var(--line);
+        margin-bottom: 18px;
+      }
+
+      .chain-badge-strip {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 8px;
+      }
+
+      .live-dot {
+        width: 8px;
+        height: 8px;
+        border-radius: 50%;
+        background: var(--emerald);
+        box-shadow: 0 0 10px var(--emerald);
+        display: inline-block;
+      }
+
+      .sandbox-label {
+        font-family: var(--font-mono);
+        font-size: 11px;
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+        color: var(--ash);
+        margin-right: 6px;
+      }
+
+      .chain-pill {
+        appearance: none;
+        background: var(--soot);
+        color: var(--ash);
+        border: 1px solid var(--line);
+        font-family: var(--font-mono);
+        font-size: 11px;
+        font-weight: 700;
+        letter-spacing: 0.05em;
+        padding: 6px 11px;
+        cursor: pointer;
+        transition: all 0.14s ease;
+      }
+
+      .chain-pill:hover {
+        border-color: var(--line-strong);
+        color: var(--bone);
+      }
+
+      .chain-pill.active {
+        background: var(--amber);
+        color: #090909;
+        border-color: var(--amber);
+      }
+
+      .btn-ghost {
+        appearance: none;
+        background: transparent;
+        color: var(--ash);
+        border: 1px solid var(--line);
+        font-family: var(--font-mono);
+        font-size: 11px;
+        font-weight: 600;
+        text-transform: uppercase;
+        letter-spacing: 0.06em;
+        padding: 7px 12px;
+        cursor: pointer;
+        transition: all 0.14s ease;
+      }
+
+      .btn-ghost:hover {
+        color: var(--bone);
+        border-color: var(--bone);
+      }
+
+      /* Hero Header */
+      .hero {
+        display: grid;
+        grid-template-columns: 1.35fr 1fr;
+        gap: 16px;
+        margin-bottom: 22px;
+      }
+
+      @media (max-width: 960px) {
+        .hero {
+          grid-template-columns: 1fr;
+        }
+      }
+
+      .hero-card {
+        background: var(--coal);
+        border: 1px solid var(--line);
+        padding: 22px 24px;
+        position: relative;
+      }
+
+      .eyebrow {
+        font-family: var(--font-mono);
+        font-size: 11px;
+        letter-spacing: 0.12em;
+        text-transform: uppercase;
+        color: var(--amber);
+        margin-bottom: 8px;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+      }
+
+      h1.brand-title {
+        font-family: var(--font-display);
+        font-size: clamp(34px, 4.4vw, 54px);
+        line-height: 0.96;
+        letter-spacing: 0.02em;
+        margin: 0 0 12px;
+        text-transform: uppercase;
+        color: var(--bone);
+      }
+
+      .hero-sub {
+        color: var(--ash);
+        font-size: 14px;
+        line-height: 1.55;
+        margin: 0 0 18px;
+        max-width: 66ch;
+      }
+
+      .hero-stats {
+        display: grid;
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+        gap: 10px;
+      }
+
+      @media (max-width: 640px) {
+        .hero-stats {
+          grid-template-columns: repeat(2, minmax(0, 1fr));
+        }
+      }
+
+      .stat-box {
+        background: var(--soot);
+        border: 1px solid var(--line);
+        padding: 10px 12px;
+      }
+
+      .stat-label {
+        font-family: var(--font-mono);
+        font-size: 10px;
+        text-transform: uppercase;
+        letter-spacing: 0.08em;
+        color: var(--smoke);
+        margin-bottom: 4px;
+      }
+
+      .stat-val {
+        font-family: var(--font-mono);
+        font-size: 17px;
+        font-weight: 700;
+        color: var(--bone);
+      }
+
+      .stat-val.amber {
+        color: var(--amber);
+      }
+      .stat-val.emerald {
+        color: var(--emerald);
+      }
+      .stat-val.crimson {
+        color: var(--crimson);
+      }
+
+      /* Custody Audit Card */
+      .vault-box {
+        background: var(--coal);
+        border: 1px solid var(--line);
+        padding: 20px 22px;
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+        gap: 12px;
+      }
+
+      .mono-row {
+        background: var(--soot);
+        border: 1px solid var(--line);
+        padding: 10px 12px;
+      }
+
+      .mono-row-label {
+        font-family: var(--font-mono);
+        font-size: 10px;
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+        color: var(--smoke);
+        margin-bottom: 4px;
+        display: flex;
+        justify-content: space-between;
+        gap: 8px;
+      }
+
+      .mono-val {
+        font-family: var(--font-mono);
+        font-size: 12px;
+        color: var(--bone);
+        word-break: break-all;
+      }
+
+      .tag-inline {
+        font-family: var(--font-mono);
+        font-size: 10px;
+        padding: 2px 6px;
+        border: 1px solid var(--line);
+        color: var(--emerald);
+        background: var(--emerald-dim);
+        text-transform: uppercase;
+      }
+
+      /* Main Workspace */
+      .workspace-grid {
+        display: grid;
+        grid-template-columns: 1.45fr 1fr;
+        gap: 18px;
+        align-items: start;
+        margin-bottom: 22px;
+      }
+
+      @media (max-width: 1080px) {
+        .workspace-grid {
+          grid-template-columns: 1fr;
+        }
+      }
+
+      .section-head {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        margin-bottom: 12px;
+      }
+
+      .section-title {
+        font-family: var(--font-display);
+        font-size: 22px;
+        letter-spacing: 0.03em;
+        text-transform: uppercase;
+        margin: 0;
+      }
+
+      .section-meta {
+        font-family: var(--font-mono);
+        font-size: 11px;
+        color: var(--smoke);
+        text-transform: uppercase;
+      }
+
+      /* Token Cards Grid */
+      .token-grid {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 14px;
+      }
+
+      @media (max-width: 680px) {
+        .token-grid {
+          grid-template-columns: 1fr;
+        }
+      }
+
+      .token-card {
+        background: var(--coal);
+        border: 1px solid var(--line);
+        padding: 14px;
+        display: flex;
+        flex-direction: column;
+        gap: 11px;
+        transition: border-color 0.14s ease, transform 0.14s ease;
+        cursor: pointer;
+      }
+
+      .token-card:hover {
+        border-color: var(--line-strong);
+      }
+
+      .token-card.selected {
+        border-color: var(--amber);
+        box-shadow: 0 0 0 1px var(--amber);
+      }
+
+      .token-card.burned {
+        border-color: rgba(220, 38, 38, 0.45);
+        background: linear-gradient(180deg, rgba(220, 38, 38, 0.06), var(--coal));
+      }
+
+      .token-top {
+        display: flex;
+        gap: 12px;
+        align-items: flex-start;
+      }
+
+      .token-thumb {
+        width: 78px;
+        height: 78px;
+        flex-shrink: 0;
+        background: var(--soot);
+        border: 1px solid var(--line);
+        object-fit: cover;
+        display: block;
+      }
+
+      .token-card.burned .token-thumb {
+        filter: grayscale(0.75) contrast(1.15);
+        opacity: 0.72;
+      }
+
+      .token-info {
+        flex: 1;
+        min-width: 0;
+      }
+
+      .token-name-row {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 6px;
+        margin-bottom: 4px;
+      }
+
+      .token-name {
+        font-weight: 700;
+        font-size: 15px;
+        color: var(--bone);
+      }
+
+      .owner-badge {
+        font-family: var(--font-mono);
+        font-size: 10px;
+        font-weight: 700;
+        padding: 3px 7px;
+        text-transform: uppercase;
+        letter-spacing: 0.05em;
+        border: 1px solid transparent;
+        white-space: nowrap;
+      }
+
+      .owner-badge.alice {
+        background: var(--sky-dim);
+        color: var(--sky);
+        border-color: rgba(56, 189, 248, 0.35);
+      }
+
+      .owner-badge.bob {
+        background: var(--emerald-dim);
+        color: var(--emerald);
+        border-color: rgba(34, 197, 94, 0.35);
+      }
+
+      .owner-badge.burned {
+        background: var(--crimson-dim);
+        color: #fca5a5;
+        border-color: rgba(220, 38, 38, 0.45);
+      }
+
+      .token-tier {
+        font-family: var(--font-mono);
+        font-size: 11px;
+        color: var(--amber);
+        margin-bottom: 4px;
+      }
+
+      .token-ins {
+        font-family: var(--font-mono);
+        font-size: 10px;
+        color: var(--smoke);
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+      }
+
+      .card-actions {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 8px;
+      }
+
+      .btn {
+        appearance: none;
+        border: 1px solid var(--line);
+        background: var(--soot);
+        color: var(--bone);
+        font-family: var(--font-mono);
+        font-size: 11px;
+        font-weight: 700;
+        letter-spacing: 0.04em;
+        text-transform: uppercase;
+        padding: 8px 10px;
+        cursor: pointer;
+        transition: all 0.14s ease;
+        text-align: center;
+      }
+
+      .btn:hover:not(:disabled) {
+        border-color: var(--bone);
+        background: var(--soot-hover);
+      }
+
+      .btn:disabled {
+        opacity: 0.42;
+        cursor: not-allowed;
+      }
+
+      .btn-amber {
+        background: var(--amber);
+        color: #090909;
+        border-color: var(--amber);
+      }
+
+      .btn-amber:hover:not(:disabled) {
+        background: #ffaa3c;
+        border-color: #ffaa3c;
+        color: #090909;
+      }
+
+      .btn-crimson {
+        background: var(--crimson);
+        color: var(--bone);
+        border-color: var(--crimson);
+      }
+
+      .btn-crimson:hover:not(:disabled) {
+        background: #ef4444;
+        border-color: #ef4444;
+      }
+
+      .btn-full {
+        grid-column: 1 / -1;
+      }
+
+      /* Interactive Burn & Claim Panel */
+      .claim-panel {
+        background: var(--coal);
+        border: 1px solid var(--line);
+        padding: 18px 20px;
+        position: sticky;
+        top: 16px;
+      }
+
+      .panel-title {
+        font-family: var(--font-display);
+        font-size: 22px;
+        text-transform: uppercase;
+        letter-spacing: 0.03em;
+        margin: 0 0 6px;
+      }
+
+      .panel-sub {
+        font-size: 13px;
+        color: var(--ash);
+        line-height: 1.5;
+        margin: 0 0 16px;
+      }
+
+      .field-group {
+        margin-bottom: 14px;
+      }
+
+      .field-label {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        font-family: var(--font-mono);
+        font-size: 11px;
+        text-transform: uppercase;
+        letter-spacing: 0.06em;
+        color: var(--ash);
+        margin-bottom: 6px;
+      }
+
+      select.input-ctrl,
+      input.input-ctrl {
+        width: 100%;
+        background: var(--soot);
+        color: var(--bone);
+        border: 1px solid var(--line-strong);
+        font-family: var(--font-mono);
+        font-size: 12px;
+        padding: 10px 12px;
+        outline: none;
+      }
+
+      select.input-ctrl:focus,
+      input.input-ctrl:focus {
+        border-color: var(--amber);
+      }
+
+      .preset-row {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 6px;
+        margin-top: 8px;
+      }
+
+      .preset-chip {
+        appearance: none;
+        background: var(--soot);
+        border: 1px solid var(--line);
+        color: var(--ash);
+        font-family: var(--font-mono);
+        font-size: 10px;
+        padding: 4px 8px;
+        cursor: pointer;
+      }
+
+      .preset-chip:hover {
+        color: var(--bone);
+        border-color: var(--line-strong);
+      }
+
+      .preset-chip.bad {
+        color: #fca5a5;
+        border-color: rgba(220, 38, 38, 0.35);
+      }
+
+      .preset-chip.good {
+        color: #86efac;
+        border-color: rgba(34, 197, 94, 0.35);
+      }
+
+      .validation-box {
+        font-family: var(--font-mono);
+        font-size: 11px;
+        line-height: 1.5;
+        padding: 10px 12px;
+        border: 1px solid var(--line);
+        background: var(--soot);
+        margin-bottom: 14px;
+      }
+
+      .validation-box.valid {
+        border-color: rgba(34, 197, 94, 0.5);
+        background: var(--emerald-dim);
+        color: #bbf7d0;
+      }
+
+      .validation-box.invalid {
+        border-color: rgba(220, 38, 38, 0.5);
+        background: var(--crimson-dim);
+        color: #fecaca;
+      }
+
+      .result-banner {
+        margin-top: 14px;
+        padding: 12px;
+        font-family: var(--font-mono);
+        font-size: 11px;
+        line-height: 1.55;
+        border: 1px solid var(--line);
+        word-break: break-word;
+        display: none;
+      }
+
+      .result-banner.show {
+        display: block;
+      }
+
+      .result-banner.ok {
+        border-color: rgba(34, 197, 94, 0.55);
+        background: var(--emerald-dim);
+        color: #dcfce7;
+      }
+
+      .result-banner.err {
+        border-color: rgba(220, 38, 38, 0.65);
+        background: var(--crimson-dim);
+        color: #fee2e2;
+      }
+
+      /* Bottom Split: EVM Log + Relayer Queue */
+      .bottom-grid {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 18px;
+      }
+
+      @media (max-width: 960px) {
+        .bottom-grid {
+          grid-template-columns: 1fr;
+        }
+      }
+
+      .panel-box {
+        background: var(--coal);
+        border: 1px solid var(--line);
+        padding: 16px 18px;
+      }
+
+      .feed-list {
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+        max-height: 440px;
+        overflow-y: auto;
+      }
+
+      .log-item {
+        background: var(--soot);
+        border: 1px solid var(--line);
+        padding: 10px 12px;
+        font-family: var(--font-mono);
+        font-size: 11px;
+        line-height: 1.5;
+      }
+
+      .log-item.REVERTED,
+      .log-item.BLOCKED {
+        border-left: 3px solid var(--crimson);
+      }
+
+      .log-item.BURNED {
+        border-left: 3px solid var(--amber);
+      }
+
+      .log-item.SUCCESS {
+        border-left: 3px solid var(--emerald);
+      }
+
+      .log-head {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 8px;
+        margin-bottom: 4px;
+      }
+
+      .status-pill {
+        font-size: 10px;
+        font-weight: 700;
+        padding: 2px 6px;
+        text-transform: uppercase;
+      }
+
+      .status-pill.SUCCESS {
+        background: var(--emerald-dim);
+        color: var(--emerald);
+      }
+
+      .status-pill.BURNED {
+        background: var(--amber-dim);
+        color: var(--amber);
+      }
+
+      .status-pill.REVERTED,
+      .status-pill.BLOCKED {
+        background: var(--crimson-dim);
+        color: #fca5a5;
+      }
+
+      .dispatch-card {
+        background: var(--soot);
+        border: 1px solid rgba(247, 147, 26, 0.4);
+        padding: 12px;
+        font-family: var(--font-mono);
+        font-size: 11px;
+        line-height: 1.55;
+      }
+
+      .dispatch-card pre {
+        margin: 8px 0 0;
+        padding: 10px;
+        background: #090909;
+        border: 1px solid var(--line);
+        color: #d4d4d8;
+        overflow-x: auto;
+        font-size: 10px;
+        max-height: 220px;
+      }
+
+      .empty-state {
+        padding: 26px 14px;
+        text-align: center;
+        border: 1px dashed var(--line);
+        color: var(--smoke);
+        font-family: var(--font-mono);
+        font-size: 12px;
+      }
+
+      /* Modal for tokenURI inspection */
+      .modal-backdrop {
+        position: fixed;
+        inset: 0;
+        background: rgba(0, 0, 0, 0.82);
+        display: none;
+        align-items: center;
+        justify-content: center;
+        padding: 20px;
+        z-index: 1000;
+      }
+
+      .modal-backdrop.open {
+        display: flex;
+      }
+
+      .modal-card {
+        width: 100%;
+        max-width: 780px;
+        max-height: 88vh;
+        overflow-y: auto;
+        background: var(--coal);
+        border: 1px solid var(--line-strong);
+        padding: 20px 22px;
+      }
+
+      .modal-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 12px;
+        margin-bottom: 14px;
+        padding-bottom: 12px;
+        border-bottom: 1px solid var(--line);
+      }
+
+      .modal-pre {
+        background: #090909;
+        border: 1px solid var(--line);
+        padding: 12px;
+        font-family: var(--font-mono);
+        font-size: 11px;
+        line-height: 1.5;
+        overflow-x: auto;
+        white-space: pre-wrap;
+        word-break: break-all;
+        color: #e4e4e7;
+      }
+
+      .check-strip {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+        margin-bottom: 12px;
+      }
+
+      .helper-row {
+        display: flex;
+        gap: 8px;
+        flex-wrap: wrap;
+        margin-top: 10px;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="page-wrap">
+      <!-- Top Network Target Bar -->
+      <header class="topbar">
+        <div class="chain-badge-strip">
+          <span class="live-dot" aria-hidden="true"></span>
+          <span class="sandbox-label">
+            BASE (8453) · ROBINHOOD CHAIN (4663) · ETH MAINNET (1) | LIVE LOCAL EVM SANDBOX
+          </span>
+          <div id="chainSelector" style="display:flex;gap:6px;flex-wrap:wrap;"></div>
+        </div>
+        <div style="display:flex;gap:8px;align-items:center;">
+          <span id="blockReadout" class="sandbox-label" style="margin:0;">BLOCK #...</span>
+          <button id="resetBtn" class="btn-ghost" type="button">Reset Sandbox</button>
+        </div>
+      </header>
+
+      <!-- Hero & Custody Proof -->
+      <section class="hero">
+        <div class="hero-card">
+          <div class="eyebrow">
+            <span>ORDVIBEHQ OPEN-SOURCE KIT #3</span>
+            <span>|</span>
+            <span>ZERO IPFS · ZERO MIDDLEMAN FEES</span>
+          </div>
+          <h1 class="brand-title">VIBEVAULT CROSS-CHAIN BURN &amp; CLAIM</h1>
+          <p class="hero-sub">
+            Every button below executes a real signed EVM transaction against the compiled
+            <code>VibeVaultERC721.sol</code> bytecode running in-process on EthereumJS Cancun VM.
+            Trade ERC-721 passes on OpenSea (Base 8453, Robinhood Chain 4663, or Ethereum 1), then
+            call <code>burnAndClaim()</code> to permanently burn the ERC-721 and emit an auditable
+            unsigned Bitcoin L1 PSBT dispatch for the exact paired Ordinal.
+          </p>
+          <div class="hero-stats">
+            <div class="stat-box">
+              <div class="stat-label">Active Chain ID</div>
+              <div id="statChainId" class="stat-val amber">8453</div>
+            </div>
+            <div class="stat-box">
+              <div class="stat-label">Circulating EVM</div>
+              <div id="statCirculating" class="stat-val emerald">6 / 6</div>
+            </div>
+            <div class="stat-box">
+              <div class="stat-label">Burned to BTC L1</div>
+              <div id="statBurned" class="stat-val crimson">0</div>
+            </div>
+            <div class="stat-box">
+              <div class="stat-label">Protocol Fee</div>
+              <div class="stat-val">0%</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="vault-box">
+          <div class="mono-row">
+            <div class="mono-row-label">
+              <span>Auditable Bitcoin Taproot Custody Vault</span>
+              <span class="tag-inline">BIP-350 VERIFIED</span>
+            </div>
+            <div id="vaultAddress" class="mono-val">Loading...</div>
+          </div>
+          <div class="mono-row">
+            <div class="mono-row-label">
+              <span>Parent Inscription (#126739508)</span>
+              <span class="tag-inline">PROVENANCE LOCKED</span>
+            </div>
+            <div id="parentInscription" class="mono-val">Loading...</div>
+          </div>
+          <div class="mono-row">
+            <div class="mono-row-label">
+              <span>Deployed Live EVM Contract</span>
+              <span id="bytecodeBadge" class="tag-inline">SOLC BYTECODE</span>
+            </div>
+            <div id="contractAddress" class="mono-val">Loading...</div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Main Workspace: Minted Passes + Live Burn & Claim Console -->
+      <section class="workspace-grid">
+        <div>
+          <div class="section-head">
+            <h2 class="section-title">Paired Genesis Vibe Coders (1:1 Vaulted)</h2>
+            <span class="section-meta">Click any pass to load into Burn &amp; Claim Console</span>
+          </div>
+          <div id="tokenGrid" class="token-grid"></div>
+        </div>
+
+        <aside class="claim-panel">
+          <h2 class="panel-title">Live burnAndClaim() Console</h2>
+          <p class="panel-sub">
+            Test both the happy path and adversarial attacks directly against the real Solidity
+            contract. Try selling Alice -&gt; Bob and having Alice call <code>burnAndClaim()</code>,
+            or enter an invalid BTC address to watch Solidity revert before burning.
+          </p>
+
+          <div class="field-group">
+            <label class="field-label" for="claimTokenSelect">
+              <span>1. Target ERC-721 Token</span>
+              <span id="selectedTokenOwnerLabel" style="color:var(--amber);">OWNER: ...</span>
+            </label>
+            <select id="claimTokenSelect" class="input-ctrl"></select>
+          </div>
+
+          <div class="field-group">
+            <label class="field-label" for="claimCallerSelect">
+              <span>2. Acting EVM Wallet (msg.sender)</span>
+              <span>Sandbox Key</span>
+            </label>
+            <select id="claimCallerSelect" class="input-ctrl"></select>
+          </div>
+
+          <div class="field-group">
+            <label class="field-label" for="taprootInput">
+              <span>3. Destination Bitcoin Taproot Address (bc1p...)</span>
+              <span id="taprootLenReadout">0 / 62 chars</span>
+            </label>
+            <input
+              id="taprootInput"
+              class="input-ctrl"
+              type="text"
+              spellcheck="false"
+              autocomplete="off"
+              placeholder="bc1p..."
+            />
+            <div class="preset-row">
+              <button
+                type="button"
+                class="preset-chip good"
+                data-addr="bc1ptm54csr4aj3uhryneav6afe2k7lgvlkhzma7m8g940vrn9ftle5qds2dl6"
+              >
+                Valid Taproot (Vault Ref)
+              </button>
+              <button
+                type="button"
+                class="preset-chip good"
+                data-addr="bc1p0xlxvlhemja6c4dqv22uapctqupfhlxm9h8z3k2e72q4k9hcz7vqzk5jj0"
+              >
+                Valid Taproot (Bob Wallet)
+              </button>
+              <button
+                type="button"
+                class="preset-chip bad"
+                data-addr="bc1ptm54csr4aj3uhryneav6afe2k7lgvlkhzma7m8g940vrn9ftle5qds2dl7"
+              >
+                Bad Checksum (1-char typo)
+              </button>
+              <button
+                type="button"
+                class="preset-chip bad"
+                data-addr="bc1qw508d6qejxtdg4y5r3zarvary0c5xw7kv8f3t4"
+              >
+                SegWit v0 (bc1q)
+              </button>
+              <button
+                type="button"
+                class="preset-chip bad"
+                data-addr="0x1234567890abcdef1234567890abcdef12345678"
+              >
+                EVM Address (0x)
+              </button>
+            </div>
+          </div>
+
+          <div id="validationBox" class="validation-box">
+            Type or select a Bitcoin Taproot address to run live BIP-350 Bech32m + Solidity validation.
+          </div>
+
+          <button id="executeBurnBtn" class="btn btn-crimson btn-full" style="width:100%;padding:12px;" type="button">
+            Execute burnAndClaim() on Live EVM
+          </button>
+
+          <div id="claimResultBanner" class="result-banner"></div>
+        </aside>
+      </section>
+
+      <!-- Bottom Split: Live EVM Log & Relayer Dispatch Queue -->
+      <section class="bottom-grid">
+        <div class="panel-box">
+          <div class="section-head">
+            <h2 class="section-title">Live EVM Tx &amp; Revert Feed</h2>
+            <span id="txCountBadge" class="section-meta">0 TXS</span>
+          </div>
+          <div id="activityFeed" class="feed-list"></div>
+        </div>
+
+        <div class="panel-box">
+          <div class="section-head">
+            <h2 class="section-title">Relayer Unsigned PSBT Queue</h2>
+            <span id="relayerMetaBadge" class="section-meta">0 QUEUED | ZERO HOT KEYS</span>
+          </div>
+          <div id="dispatchQueue" class="feed-list"></div>
+        </div>
+      </section>
+    </div>
+
+    <!-- On-Chain tokenURI Modal -->
+    <div id="uriModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="uriModalTitle">
+      <div class="modal-card">
+        <div class="modal-header">
+          <div>
+            <div class="eyebrow" style="margin-bottom:4px;">LIVE SOLIDITY tokenURI() STATIC CALL</div>
+            <h3 id="uriModalTitle" class="panel-title" style="margin:0;">On-Chain Metadata Inspector</h3>
+          </div>
+          <button id="closeUriModal" class="btn-ghost" type="button">Close</button>
+        </div>
+        <div id="uriChecks" class="check-strip"></div>
+        <div class="field-label"><span>Decoded OpenSea JSON Metadata (Zero IPFS)</span></div>
+        <pre id="uriDecodedPre" class="modal-pre"></pre>
+        <div class="field-label" style="margin-top:12px;"><span>Raw On-Chain Base64 Data URI</span></div>
+        <pre id="uriRawPre" class="modal-pre"></pre>
+      </div>
+    </div>
+
+    <script>
+      const state = {
+        data: null,
+        selectedTokenId: 1,
+        selectedCaller: 'alice',
+        validateTimer: null,
+      };
+
+      const els = {
+        chainSelector: document.getElementById('chainSelector'),
+        blockReadout: document.getElementById('blockReadout'),
+        resetBtn: document.getElementById('resetBtn'),
+        statChainId: document.getElementById('statChainId'),
+        statCirculating: document.getElementById('statCirculating'),
+        statBurned: document.getElementById('statBurned'),
+        vaultAddress: document.getElementById('vaultAddress'),
+        parentInscription: document.getElementById('parentInscription'),
+        contractAddress: document.getElementById('contractAddress'),
+        bytecodeBadge: document.getElementById('bytecodeBadge'),
+        tokenGrid: document.getElementById('tokenGrid'),
+        claimTokenSelect: document.getElementById('claimTokenSelect'),
+        claimCallerSelect: document.getElementById('claimCallerSelect'),
+        selectedTokenOwnerLabel: document.getElementById('selectedTokenOwnerLabel'),
+        taprootInput: document.getElementById('taprootInput'),
+        taprootLenReadout: document.getElementById('taprootLenReadout'),
+        validationBox: document.getElementById('validationBox'),
+        executeBurnBtn: document.getElementById('executeBurnBtn'),
+        claimResultBanner: document.getElementById('claimResultBanner'),
+        activityFeed: document.getElementById('activityFeed'),
+        txCountBadge: document.getElementById('txCountBadge'),
+        dispatchQueue: document.getElementById('dispatchQueue'),
+        relayerMetaBadge: document.getElementById('relayerMetaBadge'),
+        uriModal: document.getElementById('uriModal'),
+        uriModalTitle: document.getElementById('uriModalTitle'),
+        uriChecks: document.getElementById('uriChecks'),
+        uriDecodedPre: document.getElementById('uriDecodedPre'),
+        uriRawPre: document.getElementById('uriRawPre'),
+        closeUriModal: document.getElementById('closeUriModal'),
+      };
+
+      function esc(str) {
+        return String(str ?? '')
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;');
+      }
+
+      function shortHex(hex) {
+        if (!hex || hex.length < 14) return hex || '';
+        return `${hex.slice(0, 8)}...${hex.slice(-6)}`;
+      }
+
+      function showBanner(type, html) {
+        els.claimResultBanner.className = `result-banner show ${type}`;
+        els.claimResultBanner.innerHTML = html;
+      }
+
+      function clearBanner() {
+        els.claimResultBanner.className = 'result-banner';
+        els.claimResultBanner.innerHTML = '';
+      }
+
+      async function api(path, opts = {}) {
+        const res = await fetch(path, {
+          headers: { 'Content-Type': 'application/json' },
+          ...opts,
+        });
+        const json = await res.json();
+        return { status: res.status, json };
+      }
+
+      function renderAll(data) {
+        state.data = data;
+
+        // Top chain selector
+        els.chainSelector.innerHTML = data.supportedChains
+          .map(
+            (c) => `
+              <button
+                type="button"
+                class="chain-pill ${c.chainId === data.activeChain.chainId ? 'active' : ''}"
+                data-chain-id="${c.chainId}"
+                title="Redeploy real compiled VibeVaultERC721 on ${esc(c.name)} (Chain ID ${c.chainId})"
+              >
+                ${esc(c.shortName)} (${c.chainId})
+              </button>
+            `
+          )
+          .join('');
+
+        els.chainSelector.querySelectorAll('.chain-pill').forEach((btn) => {
+          btn.addEventListener('click', async () => {
+            const targetId = Number(btn.dataset.chainId);
+            if (targetId === state.data.activeChain.chainId) return;
+            clearBanner();
+            const { json } = await api('/api/switch-chain', {
+              method: 'POST',
+              body: JSON.stringify({ chainId: targetId }),
+            });
+            if (json.state) {
+              renderAll(json.state);
+              validateTaprootLive();
+            }
+          });
+        });
+
+        els.blockReadout.textContent = `BLOCK #${data.contract.blockNumber}`;
+        els.statChainId.textContent = String(data.activeChain.chainId);
+        els.statCirculating.textContent = `${data.contract.circulatingSupply} / ${data.contract.totalMinted}`;
+        els.statBurned.textContent = String(data.contract.totalBurned);
+
+        els.vaultAddress.textContent = data.contract.custodyVaultBtcAddress;
+        els.parentInscription.textContent = data.contract.parentInscriptionId;
+        els.contractAddress.textContent = `${data.contract.address} (${data.activeChain.name})`;
+        els.bytecodeBadge.textContent = `${data.contract.deployedBytecodeSizeBytes} BYTES`;
+
+        // Token cards
+        els.tokenGrid.innerHTML = data.tokens
+          .map((t) => {
+            const isBurned = t.status === 'BURNED';
+            const isSelected = t.tokenId === state.selectedTokenId;
+            const ownerClass = isBurned ? 'burned' : t.ownerLabel === 'bob' ? 'bob' : 'alice';
+            const ownerText = isBurned
+              ? 'BURNED -> BTC L1'
+              : `OWNER: ${(t.ownerLabel || 'UNKNOWN').toUpperCase()}`;
+
+            const canSellToBob = !isBurned && t.ownerLabel === 'alice';
+            const canTestSellerLockout = !isBurned && t.ownerLabel === 'bob';
+
+            return `
+              <article class="token-card ${isSelected ? 'selected' : ''} ${isBurned ? 'burned' : ''}" data-token-id="${t.tokenId}">
+                <div class="token-top">
+                  <img
+                    class="token-thumb"
+                    src="${esc(t.previewImage)}"
+                    alt="${esc(t.name)}"
+                    loading="lazy"
+                    onerror="this.style.display='none'"
+                  />
+                  <div class="token-info">
+                    <div class="token-name-row">
+                      <span class="token-name">#${t.tokenId} ${esc(t.name)}</span>
+                      <span class="owner-badge ${ownerClass}">${esc(ownerText)}</span>
+                    </div>
+                    <div class="token-tier">${esc(t.tier)} · Ins #${t.inscriptionNumber}</div>
+                    <div class="token-ins" title="${esc(t.inscriptionId)}">ID: ${esc(t.inscriptionId)}</div>
+                    ${
+                      isBurned && t.claim
+                        ? `<div class="token-ins" style="color:#fca5a5;margin-top:4px;">Claimed to ${esc(t.claim.btcTaprootAddress.slice(0, 18))}...</div>`
+                        : ''
+                    }
+                  </div>
+                </div>
+                <div class="card-actions">
+                  <button type="button" class="btn" data-action="inspect-uri" data-token-id="${t.tokenId}" ${isBurned ? 'disabled' : ''}>
+                    1. Inspect tokenURI
+                  </button>
+                  ${
+                    canSellToBob
+                      ? `<button type="button" class="btn btn-amber" data-action="sell-to-bob" data-token-id="${t.tokenId}">
+                          2. OpenSea Sale: Alice -&gt; Bob
+                         </button>`
+                      : canTestSellerLockout
+                        ? `<button type="button" class="btn" style="border-color:rgba(220,38,38,0.5);color:#fca5a5;" data-action="test-alice-lockout" data-token-id="${t.tokenId}">
+                            Test Seller Lockout (Alice)
+                           </button>`
+                        : `<button type="button" class="btn" disabled>Permanently Burned</button>`
+                  }
+                  <button
+                    type="button"
+                    class="btn ${isBurned ? '' : 'btn-crimson'} btn-full"
+                    data-action="select-for-burn"
+                    data-token-id="${t.tokenId}"
+                  >
+                    ${isBurned ? 'Test Post-Burn Replay on EVM (Reverts)' : '3. Load in Burn & Claim Console'}
+                  </button>
+                </div>
+              </article>
+            `;
+          })
+          .join('');
+
+        // Wire token card events
+        els.tokenGrid.querySelectorAll('.token-card').forEach((card) => {
+          card.addEventListener('click', (e) => {
+            if (e.target.closest('button')) return;
+            selectToken(Number(card.dataset.tokenId));
+          });
+        });
+
+        els.tokenGrid.querySelectorAll('button[data-action]').forEach((btn) => {
+          btn.addEventListener('click', async (e) => {
+            e.stopPropagation();
+            const action = btn.dataset.action;
+            const tokenId = Number(btn.dataset.tokenId);
+            if (action === 'inspect-uri') {
+              await inspectTokenUri(tokenId);
+            } else if (action === 'sell-to-bob') {
+              await simulateTransfer(tokenId, 'alice', 'bob');
+            } else if (action === 'test-alice-lockout') {
+              selectToken(tokenId, 'alice');
+              await executeBurnAndClaim(tokenId, 'alice', els.taprootInput.value.trim());
+            } else if (action === 'select-for-burn') {
+              selectToken(tokenId);
+              els.taprootInput.focus();
+            }
+          });
+        });
+
+        // Token dropdown
+        els.claimTokenSelect.innerHTML = data.tokens
+          .map(
+            (t) =>
+              `<option value="${t.tokenId}" ${t.tokenId === state.selectedTokenId ? 'selected' : ''}>#${t.tokenId} ${esc(t.name)} [${t.status === 'BURNED' ? 'BURNED' : 'OWNER: ' + (t.ownerLabel || '').toUpperCase()}]</option>`
+          )
+          .join('');
+
+        // Caller dropdown
+        const acctRoles = [
+          { key: 'alice', desc: 'Alice (Initial Buyer / Seller)' },
+          { key: 'bob', desc: 'Bob (OpenSea Secondary Buyer)' },
+          { key: 'charlie', desc: 'Charlie (Unauthorized Attacker)' },
+        ];
+        els.claimCallerSelect.innerHTML = acctRoles
+          .map((r) => {
+            const addr = data.accounts[r.key]?.address || '';
+            return `<option value="${r.key}" ${r.key === state.selectedCaller ? 'selected' : ''}>${esc(r.desc)} (${shortHex(addr)})</option>`;
+          })
+          .join('');
+
+        const activeToken = data.tokens.find((t) => t.tokenId === state.selectedTokenId) || data.tokens[0];
+        if (activeToken) {
+          els.selectedTokenOwnerLabel.textContent =
+            activeToken.status === 'BURNED'
+              ? 'STATUS: BURNED ON-CHAIN'
+              : `OWNER: ${(activeToken.ownerLabel || '').toUpperCase()}`;
+        }
+
+        // Activity log
+        els.txCountBadge.textContent = `${data.activityLog.length} EVENTS`;
+        els.activityFeed.innerHTML = data.activityLog
+          .map(
+            (log) => `
+              <div class="log-item ${esc(log.status)}">
+                <div class="log-head">
+                  <strong>${esc(log.action)}</strong>
+                  <span class="status-pill ${esc(log.status)}">${esc(log.status)}</span>
+                </div>
+                <div style="color:var(--ash);margin-bottom:4px;">${esc(log.detail)}</div>
+                <div style="color:var(--smoke);font-size:10px;">
+                  actor: ${esc(log.actor)} | block #${esc(log.blockNumber)} | gas: ${esc(log.gasUsed)} | tx: ${esc(shortHex(log.txHash))}
+                </div>
+              </div>
+            `
+          )
+          .join('');
+
+        // Relayer Dispatch Queue
+        const relayer = data.relayer;
+        els.relayerMetaBadge.textContent = `${relayer.counts.dispatchesQueued} QUEUED | ${relayer.counts.remainingInCustody} IN VAULT | ZERO HOT KEYS`;
+
+        if (relayer.dispatchQueue.length === 0) {
+          els.dispatchQueue.innerHTML = `
+            <div class="empty-state">
+              No Bitcoin L1 dispatches queued yet.<br />
+              Execute <code>burnAndClaim()</code> with a valid <code>bc1p...</code> address to watch the Relayer
+              verify BIP-350 Bech32m and generate an unsigned Sparrow / Unisat PSBT manifest.
+            </div>
+          `;
+        } else {
+          els.dispatchQueue.innerHTML = relayer.dispatchQueue
+            .slice()
+            .reverse()
+            .map(
+              (d) => `
+                <div class="dispatch-card">
+                  <div class="log-head">
+                    <strong style="color:var(--amber);">${esc(d.dispatchId)} · ${esc(d.bitcoinOrdinal.name)}</strong>
+                    <span class="status-pill BURNED">${esc(d.status)}</span>
+                  </div>
+                  <div style="color:var(--bone);">Dest Taproot: ${esc(d.destination.btcTaprootAddress)}</div>
+                  <div style="color:var(--ash);">
+                    Bech32m polymod: ${esc(d.destination.polymodHex)} | scriptPubKey: ${esc(shortHex(d.destination.scriptPubKeyHex))} | fee: 0 bps
+                  </div>
+                  <div style="color:var(--emerald);margin-top:4px;">
+                    Sparrow Output: <code>${esc(d.sparrowOutputLine)}</code>
+                  </div>
+                  <div class="helper-row">
+                    <button type="button" class="btn" data-replay-id="${esc(d.dispatchId)}">
+                      Test Duplicate Replay Guard
+                    </button>
+                  </div>
+                  <details style="margin-top:8px;">
+                    <summary style="cursor:pointer;color:var(--ash);">Inspect Full Unsigned PSBT JSON Manifest</summary>
+                    <pre>${esc(JSON.stringify(d, null, 2))}</pre>
+                  </details>
+                </div>
+              `
+            )
+            .join('');
+
+          els.dispatchQueue.querySelectorAll('button[data-replay-id]').forEach((btn) => {
+            btn.addEventListener('click', async () => {
+              const dispatchId = btn.dataset.replayId;
+              const { json } = await api('/api/replay-claim', {
+                method: 'POST',
+                body: JSON.stringify({ dispatchId }),
+              });
+              if (json.state) renderAll(json.state);
+              if (json.replayResult) {
+                showBanner(
+                  'err',
+                  `<strong>RELAYER REPLAY BLOCKED (${esc(json.replayResult.code)})</strong><br />${esc(json.replayResult.reason)}`
+                );
+              }
+            });
+          });
+        }
+      }
+
+      function selectToken(tokenId, forcedCaller = null) {
+        state.selectedTokenId = tokenId;
+        const token = state.data?.tokens.find((t) => t.tokenId === tokenId);
+        if (forcedCaller) {
+          state.selectedCaller = forcedCaller;
+        } else if (token && token.ownerLabel && ['alice', 'bob', 'charlie'].includes(token.ownerLabel)) {
+          state.selectedCaller = token.ownerLabel;
+        }
+        if (state.data) renderAll(state.data);
+      }
+
+      async function inspectTokenUri(tokenId) {
+        const { status, json } = await api(`/api/token-uri/${tokenId}`);
+        if (status !== 200 || !json.ok) {
+          showBanner(
+            'err',
+            `<strong>tokenURI(#${tokenId}) REVERTED ON EVM</strong><br />${esc(json.reason || json.error)}`
+          );
+          return;
+        }
+
+        els.uriModalTitle.textContent = `Token #${tokenId}: ${json.decodedJson.name}`;
+        els.uriChecks.innerHTML = `
+          <span class="tag-inline">100% ON-CHAIN BASE64: ${json.checks.isOnChainBase64 ? 'PASS' : 'FAIL'}</span>
+          <span class="tag-inline">ZERO IPFS: ${json.checks.zeroIpfs ? 'PASS' : 'FAIL'}</span>
+          <span class="tag-inline">DIRECT ORDINALS.COM IMAGE: ${json.checks.ordinalsImageDirect ? 'PASS' : 'FAIL'}</span>
+        `;
+        els.uriDecodedPre.textContent = JSON.stringify(json.decodedJson, null, 2);
+        els.uriRawPre.textContent = json.rawUri;
+        els.uriModal.classList.add('open');
+      }
+
+      async function simulateTransfer(tokenId, from, to) {
+        clearBanner();
+        const { status, json } = await api('/api/transfer', {
+          method: 'POST',
+          body: JSON.stringify({ tokenId, from, to }),
+        });
+        if (json.state) {
+          state.selectedTokenId = tokenId;
+          state.selectedCaller = to;
+          renderAll(json.state);
+        }
+        if (status === 200 && json.ok) {
+          showBanner(
+            'ok',
+            `<strong>OPENSEA SALE EXECUTED ON EVM (Token #${tokenId})</strong><br />Transferred from ${from.toUpperCase()} -&gt; ${to.toUpperCase()} (tx ${esc(shortHex(json.receipt.txHash))}, gas ${esc(json.receipt.gasUsed)}). Click "Test Seller Lockout (Alice)" to prove Alice can no longer claim.`
+          );
+        } else {
+          showBanner(
+            'err',
+            `<strong>TRANSFER REVERTED ON EVM</strong><br />${esc(json.reason || json.error)}`
+          );
+        }
+      }
+
+      async function executeBurnAndClaim(tokenId, caller, btcTaprootAddress) {
+        clearBanner();
+        const { status, json } = await api('/api/burn-and-claim', {
+          method: 'POST',
+          body: JSON.stringify({ tokenId, caller, btcTaprootAddress }),
+        });
+        if (json.state) renderAll(json.state);
+
+        if (status === 200 && json.ok) {
+          showBanner(
+            'ok',
+            `<strong>BURNED ON EVM &amp; QUEUED FOR BITCOIN L1</strong><br />Token #${tokenId} permanently burned by ${caller.toUpperCase()} (tx ${esc(shortHex(json.receipt.txHash))}, gas ${esc(json.receipt.gasUsed)}).<br />Relayer verified BIP-350 Bech32m (${esc(json.relayerResult.dispatch.destination.polymodHex)}) and queued unsigned PSBT <strong>${esc(json.relayerResult.dispatch.dispatchId)}</strong>.`
+          );
+        } else {
+          showBanner(
+            'err',
+            `<strong>SOLIDITY EVM REVERT: ${esc(json.errorName || 'Revert')}</strong><br />${esc(json.reason || json.error)}<br />Token was NOT burned. State reverted cleanly (gas ${esc(json.gasUsed || '0')}).`
+          );
+        }
+      }
+
+      async function validateTaprootLive() {
+        const address = els.taprootInput.value.trim();
+        els.taprootLenReadout.textContent = `${address.length} / 62 chars`;
+        if (!address) {
+          els.validationBox.className = 'validation-box';
+          els.validationBox.textContent =
+            'Enter a Bitcoin mainnet Taproot address (bc1p..., 62 chars) or click a preset chip above.';
+          return;
+        }
+        const { json } = await api('/api/validate-taproot', {
+          method: 'POST',
+          body: JSON.stringify({ address }),
+        });
+
+        if (json.solidityValid && json.relayerAudit?.valid) {
+          els.validationBox.className = 'validation-box valid';
+          els.validationBox.innerHTML = `
+            <strong>VALID BIP-350 TAPROOT (SOLIDITY + RELAYER MATCH)</strong><br />
+            polymod: ${esc(json.relayerAudit.polymodHex)} | witness v1 | scriptPubKey: ${esc(shortHex(json.relayerAudit.scriptPubKeyHex))}
+          `;
+        } else {
+          els.validationBox.className = 'validation-box invalid';
+          els.validationBox.innerHTML = `
+            <strong>INVALID TAPROOT ADDRESS (${esc(json.relayerAudit?.reason || 'Rejected by Solidity')})</strong><br />
+            Clicking Execute below will submit a real EVM transaction and trigger Solidity <code>InvalidTaprootAddress()</code> revert without burning.
+          `;
+        }
+      }
+
+      // Event bindings
+      els.claimTokenSelect.addEventListener('change', () => {
+        selectToken(Number(els.claimTokenSelect.value));
+      });
+
+      els.claimCallerSelect.addEventListener('change', () => {
+        state.selectedCaller = els.claimCallerSelect.value;
+      });
+
+      els.taprootInput.addEventListener('input', () => {
+        clearTimeout(state.validateTimer);
+        state.validateTimer = setTimeout(validateTaprootLive, 120);
+      });
+
+      document.querySelectorAll('.preset-chip').forEach((chip) => {
+        chip.addEventListener('click', () => {
+          els.taprootInput.value = chip.dataset.addr;
+          validateTaprootLive();
+        });
+      });
+
+      els.executeBurnBtn.addEventListener('click', async () => {
+        await executeBurnAndClaim(
+          Number(els.claimTokenSelect.value),
+          els.claimCallerSelect.value,
+          els.taprootInput.value.trim()
+        );
+      });
+
+      els.resetBtn.addEventListener('click', async () => {
+        clearBanner();
+        const { json } = await api('/api/reset', { method: 'POST', body: '{}' });
+        if (json.state) {
+          state.selectedTokenId = 1;
+          state.selectedCaller = 'alice';
+          renderAll(json.state);
+          validateTaprootLive();
+        }
+      });
+
+      els.closeUriModal.addEventListener('click', () => els.uriModal.classList.remove('open'));
+      els.uriModal.addEventListener('click', (e) => {
+        if (e.target === els.uriModal) els.uriModal.classList.remove('open');
+      });
+
+      // Boot UI
+      (async function init() {
+        const { json } = await api('/api/state');
+        renderAll(json);
+        els.taprootInput.value = 'bc1p0xlxvlhemja6c4dqv22uapctqupfhlxm9h8z3k2e72q4k9hcz7vqzk5jj0';
+        await validateTaprootLive();
+      })();
+    </script>
+  </body>
+</html>

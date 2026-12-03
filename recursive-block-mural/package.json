@@ -1,0 +1,11 @@
+{
+  "name": "recursive-block-mural",
+  "version": "1.0.0",
+  "description": "Live block-reactive recursive Bitcoin inscription for ord 0.29.1 (Vibe Coders: Genesis Parent #126739508)",
+  "type": "module",
+  "license": "MIT",
+  "scripts": {
+    "preview": "node preview-server.mjs",
+    "test": "node test.mjs"
+  }
+}

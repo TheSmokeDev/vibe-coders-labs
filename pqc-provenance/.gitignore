@@ -1,0 +1,5 @@
+node_modules/
+keys/
+*.local.json
+.DS_Store
+Thumbs.db

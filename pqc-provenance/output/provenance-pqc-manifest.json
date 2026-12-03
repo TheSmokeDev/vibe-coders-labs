@@ -1,0 +1,324 @@
+{
+  "manifestVersion": 1,
+  "algorithm": "NIST-FIPS-204-ML-DSA-65",
+  "fipsStandard": "FIPS 204",
+  "nistSecurityCategory": 3,
+  "merkleSpec": {
+    "hash": "SHA-256",
+    "leafPrefixHex": "00",
+    "nodePrefixHex": "01",
+    "oddNodeStrategy": "promote",
+    "serialization": "canonical-json-sorted-keys"
+  },
+  "publicKeyBytes": 1952,
+  "signatureBytes": 3309,
+  "publicKeyFingerprint": "62f087bee90a2ade2f05cd450b921641adc60a8c32211589952c77f85f6ef7a6",
+  "payloadSha256": "0aa2362bb602225dc20327b8f358b87eb73f1fb16815e8ec38ef29bd5a20b70c",
+  "publicKeyHex": "f817283aaf2764f156148acf4133238b2b9aa8393c2b36c524743ba030670777a7511dbde4aacc8311e55598ec1f5c054e5951a21c8d00746d62f18f215ece4cc2ff5760a35ec1044100259cfb26cda581bdcee22492006c4d70b6a733e464452e06d176572db432088211652ace3c477cb1a23df5d763e3ebbd7f5300372edccf130af999e208074b8e00ed10f9fc409b22ca4fb15e74ae545b81f1cee116cac6aca237b4054d9a3acfeedbb779142f3c53fc88e1785e9e8695688f7cd1c505576809af990a2d8556bdfda3277c0aecf845320e5424585f364122c55cd05d9e491369b577e437e593e5ccbc8a51ab0422a27dfd3c324bd659906de946b679ba785955ceea2bce1a803ddc2db68d5589b14ce1b6c95f58b1bafbc0472fb94e1f15783c877c5da320ef323b5e474e8702f20659f36588f7879f9e67b746ea3bbfc0936c3bf87123691a3b559246ff916c11f66a3621ebbf5abbefb7fc5c07ae7cdd7414fdcc905e587c7b2010aee3e27dab1c328ccdaabd39a9c90aa6357a254bfb4b95547b8241213f59be486fac5bb143b7333fe1b6c7fa2d97b893cc9b192651cab8e4b02cbe49bb9b711cedada727f24e13bfeef21bfadf7f51c5132a9a2b8e40b85605a592e49167aebca7820bf871942042c0adca2160196c903552dbe1411426e6bbaa3fcb1ecd9e898fed43e47ad52c5a52d912b34665f2910b5db0abbe4f2a21b19e4fc58b5ae6456d22557d83c28962e7939b6553101cbe2abaa6e1503c18d506450f26ddf4a422fc45b63a0e4fa1d23f166c330d3e1efaf244db5227d6419dd302dc2c5e9a76dd56f6b63c25a0eee8e7490e13e1593baf18df1dda7e0560c86854b24027620417d0b4b07bc5281b962ff979c494fbcd82bb4cb92dea4d4ba6246f36daead332d95a75f51d14e8964d95ff0caf83c80d7924c4980cf46cb0fcd867651e0853b8199b3863e25b0a88c446c3110c5949fa9cd3e8a2a8e0d1e7172c65b3a7491ebb3b181815a3141b538ff9af9996952583fcabe5b2a22bb952859451baf49b6ee98f270eb2139d8c0edc29f1c1b7a05099336334251e1058b2e68f06cc3d9f8fec766c358ecf04672d4249e882ee604c2254e44ece020faefbff1bf8a43b4648b45792fcf014ac227ff999955a6d687f901bfba281a4a93c654351ff77e5801170a2d2ec366a834f9b512b2723dae26d28a0da5d0baade68bc4d97ce7421a97b73a5c0f46def6ddb798370cfc63886d6532be1b8badde37d3e40f7726a8f9a66a4dfb4fdfcf22a33087fe91adae76a7f63a12b6cb8a91db42cf5d46b6b555a8bca12c0eb7c43de637169e89aed0698a76ca0d32576283ab57c597add43a14ef33d418e555566ae60abdafcc48ab050e33873b063ed45832792a3f1f9009a96e11c044e3225da436eb1b8ef8beab0594c654a9fc95a97aece33f629512d443620541d801dc0cf42e1daffa9d5773d226788f7cec6bda33f2e2c833cee2c60e7956dfea2b18a628fcc68b3c2dd2589b1694208701cb2b9c204a0ecf2bb34a1ce3da286b9dc8ebb41a3faf667c0c755a15f6766286585d54f947ef3bdfd7d7a1d436fef35fbcaac984475eadfc25e2435647c887bfa41facae7027dd5f2a8f36482ece02bf1993284c6f14601f4ba042d7a139c6c3a0a1efbc8b52d033ec57d9dc448ea720c49742552f5c956c493ff113ccd25859346f3a7bac9df6cd4bdd814010ea7f891458b4c992adb53c8941f01a55a44a4ca1e44a32298c0dd384e0ae643d608f6dd5d77590da359d609eb783b3b169946ce3c4b6b7cb2f80f0ea85598cfd8cf5587103593d3412d38deb8d4c1c9ce137804c853ceb51652f4b22fc73e42a25318beba639a1ecb26ff9ad7fa1123440b7701a5500d115fe378b8224242e73d1ccdb118fbc76dac083d0e55a45c87f587a71fc0d698860fde3a4fcf10b7a65db5efb63b6863f4c8a6c1f044f78b16facadfc5c1486d680e4316cc0b44b7c8652e5d223133a9ab140c47c41fb5794e78d70ed07ffab3e536aaa6c474e05e3d44c9f8e45fdd00ab4790c943a786d40c164d4d9a5d69a9e1116ca145e2c2d6d48866504b58294c297be440d6e315fd2347980724c730db1a191fe10093e05135dff436e3ec05cf69e350048d1d9b3105dbfb8b6e0fb9b441a503e99d62d04ec146a780bcbbca052feb71346eff682c3dcac11cb8eb7af42e877108bd323219a0ec424431ca4b7862e0d6a90a7f7ba55519b58ca9bb75fb53cb51815f9c42815d24727bd3912cc14d878503d9e2962e6e84f0bff49e2a84fd73d938e8c7d7fbc15e93cc4e40fcdd7d7788d67ba6a3a1fb5147a3234eb1500e2652a67918876b9fc408557eb1b01a71923cceeff4ad097cf98512205667835aef532888764e97ab28bdbf43b011949aa14d88f5fe39578f01aaafec20bdb13be714c9c738ef096a471b44791b72a1121bcd65f6181b029f305ab0fd9aa5f76720a29fa20aaef95fa54de6603e1a7ed7f6ed4ea969d3232567d543ecfff09c29af71b3853f17fb6a139c5d0ed5b39c7ead37bd760ea64ec85cb3c2da175e83d173f14c56f416fd57d3ccc64ef40891c0971e902ea17cf84de47e01611fcb0c9e1c95e54837acdd79f127238d5b8c26abf732e06548814fa543d9cc3aca00e15c05850d8e673138c5d7ec41779ba3b4ab5796ca12a0cfe138c312ae9de461315f1a73f3661853cdf5d98c8a62d7a967be948e390bd0fd59c77088116b668b",
+  "payload": {
+    "protocol": "vibecoders-pqc-provenance-v1",
+    "algorithm": "NIST-FIPS-204-ML-DSA-65",
+    "parentInscriptionNumber": 126739508,
+    "parentInscriptionId": "c0de2afc06f0489ea5328e1f24c7af006ffc777dca83267a713d8374824bdfc2i0",
+    "creatorVault": "bc1ptm54csr4aj3uhryneav6afe2k7lgvlkhzma7m8g940vrn9ftle5qds2dl6",
+    "genesisCount": 150,
+    "archiveCount": 3000,
+    "genesisMerkleRoot": "8e76d582e55e72bc20f7aafa852c13b3b52b2e7ccf94b47ff3ae94a96508718e",
+    "archive3kMerkleRoot": "a258a445a395bba25366b7492f52b31a1457550a0929afbb086ada996894be63",
+    "createdAt": "2026-12-03T19:57:04.664Z"
+  },
+  "signatureHex": "aaa3b786332d0d5260965170521ac03c1399f00918252d0d0451174d788f3b598cc152ab8563cb3367a1066ca8e5c5b0cb7fdc6212201c4f8dcb1d3e287d8be9cca0f99b2c2870c441e34c3a500497c8503f022cd4af113402796ed593fd43618b40f338dad8e95c9d3f2ecc605f565cbf3c4f93e244e95084e23a04d39f9085065209ad59212c4e1139c9ae84c35a837c9a8479ecb4a19ae3eafebdf698aeef9dbec235b930d52ba3ce1d1bbd6e3aac1c8b74e21e1cfda650f16dcf5534514694645b2d385d118462cb2cb854ae048d006ef75d6a4a10eb0efe6cff4974c2216c2fd4fdbe373ce9a8a1f6d00287e578c50532c65b1b3a987ea43177a5d879f9fd197e182d63b67720a46c9103bebf39cd666b9148ce3ab1d2ffd5a0fe74b3cd17a5893c7c2cf55bceb392714eb513d73673610bced3bc8634a0c3836a4e160332c19d647cb614c62c490b68098ee3c2d6022d2234d74c113e5136dd075299f04a34739b42b2fd398bde925b944020866196d35febf22dd79864603eb4226e17819e890c23de296fbdcb09353c1c472ea1ee50ca141b275538541b559b22ae7650c19e8b6685ed698dfdf150eb2fe77422a5d0f27338c5706218844aa3e3ba8f39b13fdd7d374c272105ecb40b284e08c02f9c989a784eb67b2000e3b292f9050a54c1f061c47e33251a57f64c7c08beab4056fd8167dd0bd497354673acc0ae2c0a0d75d3685fd06b38b27bbe6b5c14ded21fdafe8b8062093f2ff161dcf16e45df7b65dce8d7951ccda76d36f5b13d1a9872a41c5d522139532adf515126bc8d6b18542896f5d361d6f1a0a534496a19c6dde130bd56ea0da9f32edd261c00735440f2ef7a47d0d8b0f567262f314e42bcaf28722746e14b67b5f7af6a5dbee9da79595447ae3ea7286875b5e416592f65ed8d6b68e4faf9f63ad0bcb2b1b4ad530b1be9eba65c612f9d45a18babc7e5b3cafe0ebb157c9b05f7aac438ba1b4c4e8abcfb8114f5378c0c6e513ca1cb759bd48c692ddee021d0ddb4778fbf270a3b23df45896520c14d4cea8d29d4962487739d5253a00f3bbe90722ea926492d169d5241c70b17272afe1c53e5fd5ab45ee68c9167444b245cd93267ff4fcac7964fbe8e9a4dd7dad8fa10a328e9b9d3050ade6f02cf3a77c7743b6f1acda48e5e4e9de0bae09aee7a95d6d4d9d42685403b839f76035ed9e215267e1480f84a6353692947b6bfb447c34ab7e33d240e6bd0f66e57eac70982fb4d61e7fe5bbe78e7bbfda760bea0de4617b866f973aab626cf2508e481549c567b6b6e3ffdd8a5e20e8dcd8504dafb52dd5ec24d9adad421819283c42531a483e35766f8b970c2b7c52785b419a266e3627fa9fb92c87168122072cf1ff7efa0cb9f14e31671bebaefa67b2d53cfb0ccd599efae6765720cf8a8e4cef55cdf8816fe0d87b0601d740fe6f2d58b88b597e28458b9476d6c0938e8e6e34a29e1aa8fec1c38d21a5412bcef25b16c4ea86f5aeedf929dcbe8362a73357927f806ec409b67c1952ca51db64fa812329f2a28270c539baee4d940367f5e6bfd1698a12c276affe38463ac9c26bfc919601f6043e60ab844f9930f8c27fba6fed7232cff93c616688233e83f7ad314cc6e160e83f9afeac2fae0deb26171b443e0b6ece2b5fb9da8f51fac1c817b65dcbfd7e080c2259503ce0412d863ce8f560e020ff6b59a1583b92a92dacdec4b59bedd1e2736b777bc29361bb04f128ef7b123cf087d1038c547f44510c08dc1a79c6903d15ff59e0ea38b23020a38a5cbab9580c05dc8279df5091bf749155ddbbfb28c1f4ffaafba6787307bc4ee0a3bf8ed3ccb0e3623666a56dbd5f0f5027c8a5bff195cfcad777c4a9a90ed0cfb16491397f98f3ee6779503eb4b33cd52df132564ee43aeed53b2507b9f9f41b97da3f461ff1afdfd0bc703f8dfeaee32efb16cfebf4e3e8fc26b872872779772906ae0e90e4431e5343c320b73b93577569fcb6e72179d6cb3cbfa6edc780480129be6a4697c72db8cc000c2e0eef27c7263947c35826e48c20ccf54534f5d8cc44948520ef9fe44fe65d47dc205b1bfd99056d668792f61fe70ab1bef7ee0848373995374cff43ae4b7baba0f171c1820cc586a51105a908c129695eab73710f5006ab3f2f1eec7f70ac4467b4d6f715decc00336a36d29fe0833a53fef55afc306241b225408f0a5d183d56367c6652ba028b9d39b5021ee595939949ae3abfb8585a07219e1deb65e0e3740295f3f951ed140c8806223d0e14ed4d73f38c872d689c1b606b36293b4cb7f828da36e28ab357783d1abc390fb8b559bb689a87963be6f7f63d2109b8c3c5c0ec3e770d398f547d67077ba66f2a69100a9e9ada0bdfeb3380d324988b1d3e25ceedbd9c4102bc38c604f5cb3f759f2f1fa220cdcb9744bee4b790cbe561f8082769241250524debfe4ddcafc3173a454582ace52de6154639fb10e7a1ec1d9d5ce5b373d2a9db27dd8decd6dd76377c68555e2e78f76d7ca88223d4e28d1a1e21871904aa439aa63b1f781ab036cc8c1906584c92e017b996296f74bd5bc6032758c5bd30a1c85baa4fc7348b2083b3be18bd58b90fab57c7499510703ee5d1733ea67cc626b8d6319335daf60504cc85906016f2a417ff72196cfb286835a3f00c279a91f70c59a5b2ae0abcbe40a456cbf3374f8bc8c0f441d41c10113c3c580ecd5ec750ecaa8bf4dd93c951879b4e15a0034421e52cdc08021eb71fdf94076846f3c0bf1f5c054737ae2a0ee331d9ac97002b23e177f834144158560b94c725ba33dddaa46d63199c49703f5cf97182f246accb8d576b192128e1399b643ac0a0b46da2ca626f1d6817274c46ddb0fd990f1d8a8706c50143363e3029a38da9a0592ec2de4150103c5c07c41bbc78c971f2aad9fa7bea06d0a118283a25c9a56842747fe824bdb2a8315ed3e9af8b65817dc78289527dc6572d55d2da487faee212006d2baccd4d9039d34614fbe9e59b4834e2430595ccef01d23e6b9ea89143699e39ca8ea47bc91cdb78ad23e7919ec5d6caaac78d7042e078c13e10e5dfa3888c809418c07f57b14afb4116b953d18a4af611fda35612563ec162233ca00710df092b7c07b55254bf8c6122b7a8b5b8d50474e32b18e125fe0b6dc98f7d2b4b7f0f3b07de29310d705498c0cd1235e8070ce20782e005ea7542bbc22ecf7067f97f415a02861d185c71769f8a67eab863282e6524c1a63d4f9ba172b7b8cae7b004736c2b9109420708d83d2cd30900553c98776954ebcb49e5d3c5e9db64a5a903aa7a6a0d37fd63baf877f71a853260c916d9076ac45f3ded638e9db26fcd9bf782a8f47ea3d25063c82fccf40888a6f45087bdcf647cbc28df45d7c55f923c1373663e00ca237468f8c024f22ac798ec59024749f99dd444307b84388528c2a7b76e413d4dd8937463c7dfb2cd5d9053a7f1f65e967515c726b0fa3c6632b19d10b0773f29c3352e3df09334b9293cbf8e6518a6df7d7b646e839f1722d98012bafc2510fb2176d69842dff08dc1d02f5b702306a4fc4e45f577185b4937a781d8fb37178b1e5bf41578ca21506b98de0939b43955d4c7f78527728960b71c979e506b99e38ffc5edd1e01f2e98e7ed88d447b2d97a631ed722957362208db14e5bb7523f7465e5c196e256caef5ed7dfd6b49f711c86e725bf4fbff8bcb13de9ed01d316a3bc29c4e890388f903993d4b74bfcc11b3fa453120fffc06a56fd2c062a7016f465b248c2d1320e469e5471dada3e083742b0f32143ee478b064d567852b5c70e1d7e7ddf8ea8ff7dd91ca664b2fb6db0111f6d98b0cf35cd9d9f165a359deacdff11ddcb73e9f2ad2da2663770bc31fac7dbc9bd2ed6157963946aa9dc83fc21103ba02620d109768a6f4cb46f8d5a3b02d539259b3f38dfe5a1ba7abc7718efe4efdc391aeddf877e7f3bc8e53a10c41dd64b09dc5c3408ee59c1de44d4ceed014b4f782015efaea2cab6f5ad32799ac0eede2d1666137401f300f8ee43f1cd178e80c3a28f6358e2f2b36f133615cdceb8f55bb9d97cd3393f3085df98112f635a00ad1ed26ec4e1a913c575d5aaaeb901981afe15f05f005604bd6a7aeb97428521e50f0e79868b81cff158e1ea399b43e82379a60fc4be73884cd77402cc83c45a0a6dbcc43614cbd9e0b7a0a257e72f0d5bfbf5c2d086a979d82930d9c6d63ed8a8f7462be2d14a6c00f35fb30a18a731bf55ce725b86028d80da1d70a1904f415fdce207d1aa6e58d4530f24f7e0a796a75cc2ec190da6540cd56a08421c7fad1f71fea980829fba511674d06068b7345472c478c436c8b60b918192a7c1ae91716c9201905f8d042af7cc7cacf38b6bec90810cddcee2efd534338917266779fa8decb77a9c3569256631762c64bb23f943648e622e4e4b66c3efd51b0bc924e61fd92ca5a2f197abd0449e482f945f3ef2f49ff505cdc0429419b0397ceed2b456301ca17327df3e26477b2adeb6b795f89722109c655a2f3deca738d78c27343e9aebf19d6906a3e2663da05dc9eff215da9d555565c981e509ca111379a1d4eef91227407c94bec2c9df23639ac02d446a92a5b5bdf1fa0104154d56576a6d6e81a2abb3c4f4082a708aa5d400000000000000050e121b2a30",
+  "sampleProofs": {
+    "genesis": [
+      {
+        "coderNumber": 20,
+        "tree": "genesis",
+        "label": "Vibe Coder #20 (Wave 01 Genesis)",
+        "leafIndex": 0,
+        "leafCount": 150,
+        "record": {
+          "coderNumber": 20,
+          "contentType": "image/avif",
+          "id": "fcf4f92827dcc6608e9989edcffdae3c0d815b7aad9fa9f4a0f074c78308d1bbi24",
+          "inscription": 126972448,
+          "sat": 1104975370686262,
+          "traits": {
+            "background": "Solid Classic Brown",
+            "category": "Demon",
+            "eyes": "angry",
+            "glowing_eyes": "No",
+            "head": "WAGMI",
+            "hood": "Up",
+            "hoodie": "Ship It Split Patch",
+            "mouth": "fangs"
+          }
+        },
+        "leafHash": "f9002c533bacfb530740c57467c025e67c9240cd924ae281e9d18eaee1c94763",
+        "root": "8e76d582e55e72bc20f7aafa852c13b3b52b2e7ccf94b47ff3ae94a96508718e",
+        "proof": [
+          {
+            "position": "right",
+            "hash": "fb69618c0ac776d250897edf16f2ffd66da8cc44011b84b2c05da94e8ce76d01"
+          },
+          {
+            "position": "right",
+            "hash": "4cce5c03a65f0513f795dac6d5a741b49c7457b4fbe1f5c33a22fbb56695b752"
+          },
+          {
+            "position": "right",
+            "hash": "bdd519f41a773cb83c881321ec96ef2c1795c6504aeb8e9e4bda295b3b0c1122"
+          },
+          {
+            "position": "right",
+            "hash": "591a1f6e89a912c8215c80cfb52c3c9427ff1df6a6f5e0d71637b4db4f851042"
+          },
+          {
+            "position": "right",
+            "hash": "e0c1ac7aa7701ca22049d6804f2ffaaf251953d59f7ac2fd6325385de01e417e"
+          },
+          {
+            "position": "right",
+            "hash": "ce331afe87e8270194c91e8062a23c7a7a789d4f0fceedfb8ab09400d50b46a7"
+          },
+          {
+            "position": "right",
+            "hash": "1647c47c9506651e52a80ffe2aad69f2253ec26cf5af307e4ad13dee2b04c7b2"
+          },
+          {
+            "position": "right",
+            "hash": "1700c5b12bedd51e4a7e7f4d7702fd4e4daed25f8791046d6603a6714b883e36"
+          }
+        ]
+      },
+      {
+        "coderNumber": 2993,
+        "tree": "genesis",
+        "label": "Vibe Coder #2993 (Wave 01 Genesis)",
+        "leafIndex": 149,
+        "leafCount": 150,
+        "record": {
+          "coderNumber": 2993,
+          "contentType": "image/avif",
+          "id": "fcf4f92827dcc6608e9989edcffdae3c0d815b7aad9fa9f4a0f074c78308d1bbi0",
+          "inscription": 126972424,
+          "sat": 1104975370678342,
+          "traits": {
+            "background": "Solid Classic Brown",
+            "category": "Demon",
+            "eyes": "angry",
+            "glowing_eyes": "No",
+            "head": "Synth Wave Helmet",
+            "hood": "Up",
+            "hoodie": "Up Only",
+            "mouth": "fangs"
+          }
+        },
+        "leafHash": "72fbfa3be856468fec8228feeb5a580df946738e49866706eab735bdd9a8b231",
+        "root": "8e76d582e55e72bc20f7aafa852c13b3b52b2e7ccf94b47ff3ae94a96508718e",
+        "proof": [
+          {
+            "position": "left",
+            "hash": "11e3cc80ca39648484f3725be5b444f7a6829962cf84e99551bd981c8d8b609f"
+          },
+          {
+            "position": "left",
+            "hash": "821d21f99f6dd43dfb1c1c707987861901e4c1c690f05661126e2aae8a2ab169"
+          },
+          {
+            "position": "left",
+            "hash": "87b32b15d72f0222b1252f0a7c88631c6d71502e2f0baf2d1b2ec97948c04d33"
+          },
+          {
+            "position": "left",
+            "hash": "2acdcce3cb55ca795a78259cd54e8b44dc37fe51a62390095b0c303efcce635c"
+          }
+        ]
+      }
+    ],
+    "archive3k": [
+      {
+        "coderNumber": 20,
+        "tree": "archive3k",
+        "label": "Vibe Coder #20 (3,000 Archive - genesis)",
+        "leafIndex": 19,
+        "leafCount": 3000,
+        "record": {
+          "ak": "onchain",
+          "n": 20,
+          "s": "genesis",
+          "t": "uncommon"
+        },
+        "leafHash": "125c95f94f5b9c35a2effe05f133b4896e80f784d3994ef59e5e7ae83edec9aa",
+        "root": "a258a445a395bba25366b7492f52b31a1457550a0929afbb086ada996894be63",
+        "proof": [
+          {
+            "position": "left",
+            "hash": "74e5868fe4f817782b67ea2abd63e294823cd2f43c7fd0063e67694d8de709ed"
+          },
+          {
+            "position": "left",
+            "hash": "c4e0e088b46227d342baa7dba0da1be83350d7184d0ab2131261c6eb8caac19b"
+          },
+          {
+            "position": "right",
+            "hash": "3691e8f5b0dd1e100330c930edbe5a9129b21d83610401d16cc46f8c2c76af43"
+          },
+          {
+            "position": "right",
+            "hash": "5bf1bf12b99f83181cfec2b5348405ddb90928486b94de436053d1b0f3a403e1"
+          },
+          {
+            "position": "left",
+            "hash": "7b2327bc579ed938d8f3baa61e93ed4c40e1d1dd826c9509f77b9f00a5a70a22"
+          },
+          {
+            "position": "right",
+            "hash": "54e044c4cf062a5b84dc6464fcff55372f4841511de5962593ff3f898aa8e905"
+          },
+          {
+            "position": "right",
+            "hash": "f727b6a7cf060fbfebc4d0dab39fd5df8500eec3d8eefdd7cadab4b8f87f12f3"
+          },
+          {
+            "position": "right",
+            "hash": "d352d16343b01e6f068b6408c16163d53a4b563a294db102b353797115d117da"
+          },
+          {
+            "position": "right",
+            "hash": "76814fde9b24e95060b947acfe4cb29b0c1bbb89946e8d04e8a2e382bef53f5a"
+          },
+          {
+            "position": "right",
+            "hash": "9708c78ebe7e949ec130817e09a16b5de7a454a3986cabf834554fcc8d8ebcae"
+          },
+          {
+            "position": "right",
+            "hash": "8f4dca33b2561f1875dec2e8b3dea019fd62699f593cae31f045914323871256"
+          },
+          {
+            "position": "right",
+            "hash": "3f3eb1d7c63efadefbe47418ed9e9dc4e6c18e605e302c7d4e617ca0088f5e94"
+          }
+        ]
+      },
+      {
+        "coderNumber": 1500,
+        "tree": "archive3k",
+        "label": "Vibe Coder #1500 (3,000 Archive - sealed)",
+        "leafIndex": 1499,
+        "leafCount": 3000,
+        "record": {
+          "ak": "sprite",
+          "n": 1500,
+          "s": "sealed",
+          "t": "common"
+        },
+        "leafHash": "6756a331a45d7ec0c7ade9055d7b3c20cdd64a5d29169c5e573b0caf7ca65c82",
+        "root": "a258a445a395bba25366b7492f52b31a1457550a0929afbb086ada996894be63",
+        "proof": [
+          {
+            "position": "left",
+            "hash": "5dbdc3e4cf83319df5ccdfd24716b5023106f7e1dd1ae1e033d9fe82f85e67dc"
+          },
+          {
+            "position": "left",
+            "hash": "80d42b3a29d92829cb0d700d6d8923c256d08e3d5d4b48aa42e9d35e887c72b2"
+          },
+          {
+            "position": "right",
+            "hash": "89e01ef7b1f0fa0240dc95e7ad7aa9bd271de9102e695080763fa2c01b1ccc13"
+          },
+          {
+            "position": "left",
+            "hash": "3ca661afb2b108dece9058524f98f05ce95951c048bd4dbe7c2763195dbbd2ac"
+          },
+          {
+            "position": "left",
+            "hash": "92219fe2eb126d83236cc130281b3fcc39240bea72f467bbf71cccd7c6df8231"
+          },
+          {
+            "position": "right",
+            "hash": "861d81b22d763b46a4faf75e17edd7f639382af01e73862f3728e218682c035c"
+          },
+          {
+            "position": "left",
+            "hash": "66e27fe3d20a9bc71075140b4b83e3ae427187ee036933b53e2f0e0063ba1ab5"
+          },
+          {
+            "position": "left",
+            "hash": "3a153d0ea8592c4f47a03944145cc0135bf506da213172a11a4f75a2b7a41c7e"
+          },
+          {
+            "position": "left",
+            "hash": "25b12747bb6a2be8e1de783fdeee575292c8f7baf3a636fcda701619d62c7201"
+          },
+          {
+            "position": "right",
+            "hash": "eb553d2eb0ff7aa146151706ed8466ef32f40874b9d1b8c99123a8eb40249569"
+          },
+          {
+            "position": "left",
+            "hash": "16dfbda0c9b4a06faffeb996d73847ef8a4667d8a781aeb48e4449c2a9e0196a"
+          },
+          {
+            "position": "right",
+            "hash": "3f3eb1d7c63efadefbe47418ed9e9dc4e6c18e605e302c7d4e617ca0088f5e94"
+          }
+        ]
+      },
+      {
+        "coderNumber": 2993,
+        "tree": "archive3k",
+        "label": "Vibe Coder #2993 (3,000 Archive - genesis)",
+        "leafIndex": 2992,
+        "leafCount": 3000,
+        "record": {
+          "ak": "onchain",
+          "n": 2993,
+          "s": "genesis",
+          "t": "uncommon"
+        },
+        "leafHash": "b7afdbc9908a1b8748a6bbfa12ded08883f155c3f3dfe220c7fbfef007bfabb5",
+        "root": "a258a445a395bba25366b7492f52b31a1457550a0929afbb086ada996894be63",
+        "proof": [
+          {
+            "position": "right",
+            "hash": "44fc0463a5bf5e7602ae2a59b96f6fa3810124c6f07147839ea30d480908451e"
+          },
+          {
+            "position": "right",
+            "hash": "386aa02c7a6d9b071b5696f96589b5a8c58821a73bcb57abffe9fff00f32fe84"
+          },
+          {
+            "position": "right",
+            "hash": "bd5a0349ee3760337103b3af67354589f4a09336836af17cc24f9e7ce8e77138"
+          },
+          {
+            "position": "left",
+            "hash": "c57fb19e70fc33fdd7e8eda38618809f0b9317fe6f8aa9532b1d5bba9270e9bc"
+          },
+          {
+            "position": "left",
+            "hash": "588a2d79822af11e09abbd199dfb289881ab93531b554e0211e97a571f6971c8"
+          },
+          {
+            "position": "left",
+            "hash": "c0617954ecf3bd2bb02aed40a9502aba3235b53f364b66ae8a0708bba4448607"
+          },
+          {
+            "position": "left",
+            "hash": "afb6bc36992d4be151130f716106038a725006cf128dcf04bd9599a610deca10"
+          },
+          {
+            "position": "left",
+            "hash": "5ceb9fcea187205ad3326fb2b5f50d38422105d7a3bbf3165b0557880f1a8c7b"
+          },
+          {
+            "position": "left",
+            "hash": "888c338d93a5e2a8142e3db5e6fa4db933f99d0691b96264651fb319733700e4"
+          }
+        ]
+      }
+    ]
+  }
+}

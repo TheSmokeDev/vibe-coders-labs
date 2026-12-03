@@ -1,0 +1,21 @@
+{
+  "name": "@ordvibehq/vibe-coders-pqc-provenance",
+  "version": "1.0.0",
+  "description": "NIST FIPS 204 ML-DSA-65 post-quantum provenance manifest generator, Merkle proof builder, CLI verifier, and standalone browser verifier for Vibe Coders Bitcoin Ordinals.",
+  "type": "module",
+  "license": "MIT",
+  "scripts": {
+    "sign": "node src/sign.mjs",
+    "verify": "node src/verify.mjs",
+    "build:web": "node src/build-web-verifier.mjs",
+    "demo": "node demo/server.mjs",
+    "test": "node test.mjs",
+    "all": "npm run sign && npm run build:web && npm run verify && npm test"
+  },
+  "dependencies": {
+    "@noble/post-quantum": "^0.5.4"
+  },
+  "devDependencies": {
+    "esbuild": "^0.25.0"
+  }
+}

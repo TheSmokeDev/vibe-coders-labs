@@ -1,0 +1,8 @@
+node_modules/
+**/keys/
+**/*.local.json
+**/relayer/state/
+.env
+.env.*
+*.log
+.DS_Store
