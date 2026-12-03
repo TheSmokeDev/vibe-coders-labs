@@ -58,15 +58,15 @@ $("bp").disabled=S.h<=0;$("bn").disabled=S.h>=S.tip;$("bl").classList.toggle("on
 syncUI();drawWall();if(W&&H)burst(W>=640?W*.36:W*.5,W>=640?H*.43:H*.3);
 },
 drawFB=(cid,ix)=>{
-const g=fb,r=rng(h32(cid)),[,a,b,c]=S.p,gr=RG(g,128,108,14,128,128,180,a,"#090909");
-FR(g,"#121110",0,0,256,256);g.globalAlpha=.42;FR(g,gr,0,0,256,256);
-for(let i=0;i<14;i++){g.globalAlpha=.2+r()*.2;FR(g,i&1?a:b,r()*256,r()*256,6+r()*36,3+r()*12)}
-g.globalAlpha=1;g.fillStyle="#0d0d0f";g.beginPath();g.arc(128,118,58,M.PI,0);g.lineTo(206,256);g.lineTo(50,256);g.closePath();g.fill();
-g.strokeStyle=a;g.lineWidth=4;g.stroke();AC(g,"#17171a",128,118,40);
-g.shadowColor=a;g.shadowBlur=14;FR(g,a,98,108,22,10);FR(g,a,136,108,22,10);g.shadowBlur=0;
-FR(g,"#f4f1ea",110,136,36,3);g.textAlign="center";
-TX(g,"VIBE CODER // GENESIS",128,224,"700 13px monospace","#f4f1ea");
-TX(g,"SLOT #"+String(ix+1).padStart(3,"0")+" "+cid.slice(0,8).toUpperCase(),128,242,"700 11px monospace",c);
+const g=fb,[,a,b,c]=S.p;
+FR(g,"#0b0b0d",0,0,256,256);g.strokeStyle=a;g.globalAlpha=.25;g.lineWidth=1;
+for(let k=16;k<256;k+=24){g.beginPath();g.moveTo(k,0);g.lineTo(k,256);g.moveTo(0,k);g.lineTo(256,k);g.stroke()}
+g.globalAlpha=1;g.strokeStyle=a;g.lineWidth=2;g.strokeRect(14,14,228,228);
+g.textAlign="center";TX(g,"BITCOIN L1 // RECURSIVE",128,62,"700 11px monospace",a);
+TX(g,"PARENT #126739508",128,116,"700 17px monospace","#f4f1ea");
+TX(g,"CHILD #"+String(ix+1).padStart(3,"0")+"/"+S.ch.length,128,144,"700 13px monospace",c);
+TX(g,cid.slice(0,12).toUpperCase()+"..",128,176,"700 10px monospace","#9d988f");
+TX(g,"SERVES LIVE AVIF ON ORD",128,214,"700 9px monospace",b);
 },
 syncUI=()=>{
 const b=S.b,L=S.ch,ci=(b.sd%L.length+L.length)%L.length,cid=L[ci]||P,sh=cid.slice(0,6)+".."+cid.slice(-4),iso=new Date(b.ts*1000).toISOString().replace("T"," ").slice(0,19)+"Z";
