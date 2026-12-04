@@ -838,10 +838,11 @@
           <h1 class="brand-title">VIBEVAULT CROSS-CHAIN BURN &amp; CLAIM</h1>
           <p class="hero-sub">
             Every button below executes a real signed EVM transaction against the compiled
-            <code>VibeVaultERC721.sol</code> bytecode running in-process on EthereumJS Cancun VM.
-            Trade ERC-721 passes on OpenSea (Base 8453, Robinhood Chain 4663, or Ethereum 1), then
-            call <code>burnAndClaim()</code> to permanently burn the ERC-721 and emit an auditable
-            unsigned Bitcoin L1 PSBT dispatch for the exact paired Ordinal.
+            <code>VibeVaultERC721.sol</code> v2 bytecode (<code>solc 0.8.39</code>,
+            <code>Ownable2Step</code>, immutable <code>maxSupply</code>, strict owner-only
+            <code>burnAndClaim</code>) running in-process on EthereumJS Cancun VM. Burn an ERC-721
+            to emit a real binary/base64 BIP-174 Taproot PSBT (<code>@scure/btc-signer</code>,
+            <code>330</code>-sat live UTXO postage) for air-gapped cold signing.
           </p>
           <div class="hero-stats">
             <div class="stat-box">
@@ -939,16 +940,37 @@
               <button
                 type="button"
                 class="preset-chip good"
-                data-addr="bc1ptm54csr4aj3uhryneav6afe2k7lgvlkhzma7m8g940vrn9ftle5qds2dl6"
+                data-addr="bc1p0xlxvlhemja6c4dqv22uapctqupfhlxm9h8z3k2e72q4k9hcz7vqzk5jj0"
               >
-                Valid Taproot (Vault Ref)
+                Valid Taproot (Bob Wallet)
               </button>
               <button
                 type="button"
                 class="preset-chip good"
-                data-addr="bc1p0xlxvlhemja6c4dqv22uapctqupfhlxm9h8z3k2e72q4k9hcz7vqzk5jj0"
+                data-addr="BC1P0XLXVLHEMJA6C4DQV22UAPCTQUPFHLXM9H8Z3K2E72Q4K9HCZ7VQZK5JJ0"
               >
-                Valid Taproot (Bob Wallet)
+                Uppercase QR (BC1P...)
+              </button>
+              <button
+                type="button"
+                class="preset-chip bad"
+                data-addr="bc1ptm54csr4aj3uhryneav6afe2k7lgvlkhzma7m8g940vrn9ftle5qds2dl6"
+              >
+                Custody Vault Self-Claim (Reverts)
+              </button>
+              <button
+                type="button"
+                class="preset-chip bad"
+                data-addr="Bc1p0xlxvlhemja6c4dqv22uapctqupfhlxm9h8z3k2e72q4k9hcz7vqzk5jj0"
+              >
+                Mixed-Case (Reverts)
+              </button>
+              <button
+                type="button"
+                class="preset-chip bad"
+                data-addr="bc1pqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqzs2jkusy"
+              >
+                Off-Curve Taproot (Reverts)
               </button>
               <button
                 type="button"
@@ -1069,7 +1091,8 @@
           .replace(/&/g, '&amp;')
           .replace(/</g, '&lt;')
           .replace(/>/g, '&gt;')
-          .replace(/"/g, '&quot;');
+          .replace(/"/g, '&quot;')
+          .replace(/'/g, '&#39;');
       }
 
       function shortHex(hex) {
@@ -1238,7 +1261,7 @@
         els.claimTokenSelect.innerHTML = data.tokens
           .map(
             (t) =>
-              `<option value="${t.tokenId}" ${t.tokenId === state.selectedTokenId ? 'selected' : ''}>#${t.tokenId} ${esc(t.name)} [${t.status === 'BURNED' ? 'BURNED' : 'OWNER: ' + (t.ownerLabel || '').toUpperCase()}]</option>`
+              `<option value="${t.tokenId}" ${t.tokenId === state.selectedTokenId ? 'selected' : ''}>#${t.tokenId} ${esc(t.name)} [${t.status === 'BURNED' ? 'BURNED' : 'OWNER: ' + esc((t.ownerLabel || '').toUpperCase())}]</option>`
           )
           .join('');
 
@@ -1290,8 +1313,8 @@
           els.dispatchQueue.innerHTML = `
             <div class="empty-state">
               No Bitcoin L1 dispatches queued yet.<br />
-              Execute <code>burnAndClaim()</code> with a valid <code>bc1p...</code> address to watch the Relayer
-              verify BIP-350 Bech32m and generate an unsigned Sparrow / Unisat PSBT manifest.
+              Execute <code>burnAndClaim()</code> with a valid <code>bc1p...</code> (or uppercase QR <code>BC1P...</code>) address to watch the Relayer
+              verify BIP-350 Bech32m and generate a real binary/base64 BIP-174 Taproot PSBT (<code>330</code> sats).
             </div>
           `;
         } else {
@@ -1307,24 +1330,53 @@
                   </div>
                   <div style="color:var(--bone);">Dest Taproot: ${esc(d.destination.btcTaprootAddress)}</div>
                   <div style="color:var(--ash);">
-                    Bech32m polymod: ${esc(d.destination.polymodHex)} | scriptPubKey: ${esc(shortHex(d.destination.scriptPubKeyHex))} | fee: 0 bps
+                    ${esc(d.psbt.format)} (${esc(d.psbt.byteLength)} B) | ${esc(d.psbt.psbtKeyMode)} | postage: ${esc(d.psbt.outputValueSats)} sats | fee: 0 bps
+                  </div>
+                  <div style="color:var(--sky);margin-top:4px;word-break:break-all;">
+                    PSBT Base64: <code>${esc(d.psbt.base64)}</code>
                   </div>
                   <div style="color:var(--emerald);margin-top:4px;">
                     Sparrow Output: <code>${esc(d.sparrowOutputLine)}</code>
                   </div>
                   <div class="helper-row">
+                    <button type="button" class="btn btn-amber" data-copy-psbt="${esc(d.psbt.base64)}">
+                      Copy BIP-174 PSBT (Base64)
+                    </button>
+                    <a
+                      class="btn"
+                      style="text-decoration:none;"
+                      href="/api/psbt/${encodeURIComponent(d.dispatchId)}"
+                      download="${esc(d.dispatchId)}.psbt"
+                    >
+                      Download .psbt
+                    </a>
                     <button type="button" class="btn" data-replay-id="${esc(d.dispatchId)}">
                       Test Duplicate Replay Guard
                     </button>
                   </div>
                   <details style="margin-top:8px;">
-                    <summary style="cursor:pointer;color:var(--ash);">Inspect Full Unsigned PSBT JSON Manifest</summary>
+                    <summary style="cursor:pointer;color:var(--ash);">Inspect Full Dispatch Receipt &amp; BIP-174 PSBT Metadata</summary>
                     <pre>${esc(JSON.stringify(d, null, 2))}</pre>
                   </details>
                 </div>
               `
             )
             .join('');
+
+          els.dispatchQueue.querySelectorAll('button[data-copy-psbt]').forEach((btn) => {
+            btn.addEventListener('click', async () => {
+              try {
+                await navigator.clipboard.writeText(btn.dataset.copyPsbt);
+                const prev = btn.textContent;
+                btn.textContent = 'Copied PSBT Base64!';
+                setTimeout(() => {
+                  btn.textContent = prev;
+                }, 1500);
+              } catch {
+                showBanner('ok', `<strong>PSBT BASE64</strong><br /><code>${esc(btn.dataset.copyPsbt)}</code>`);
+              }
+            });
+          });
 
           els.dispatchQueue.querySelectorAll('button[data-replay-id]').forEach((btn) => {
             btn.addEventListener('click', async () => {
@@ -1410,9 +1462,12 @@
         if (json.state) renderAll(json.state);
 
         if (status === 200 && json.ok) {
+          const qrLine = json.normalizedFromUppercase
+            ? '<br />Normalized uppercase BIP-350 QR address to canonical lowercase <code>bc1p...</code> before calling Solidity.'
+            : '';
           showBanner(
             'ok',
-            `<strong>BURNED ON EVM &amp; QUEUED FOR BITCOIN L1</strong><br />Token #${tokenId} permanently burned by ${caller.toUpperCase()} (tx ${esc(shortHex(json.receipt.txHash))}, gas ${esc(json.receipt.gasUsed)}).<br />Relayer verified BIP-350 Bech32m (${esc(json.relayerResult.dispatch.destination.polymodHex)}) and queued unsigned PSBT <strong>${esc(json.relayerResult.dispatch.dispatchId)}</strong>.`
+            `<strong>BURNED ON EVM &amp; BIP-174 PSBT QUEUED FOR BITCOIN L1</strong><br />Token #${tokenId} permanently burned by ${caller.toUpperCase()} (tx ${esc(shortHex(json.receipt.txHash))}, gas ${esc(json.receipt.gasUsed)}).${qrLine}<br />Relayer verified BIP-350 Bech32m (${esc(json.relayerResult.dispatch.destination.polymodHex)}) and emitted real <strong>${esc(json.relayerResult.dispatch.psbt.format)}</strong> (${esc(json.relayerResult.dispatch.psbt.byteLength)} B, ${esc(json.relayerResult.dispatch.psbt.outputValueSats)} sats) | dispatch <strong>${esc(json.relayerResult.dispatch.dispatchId)}</strong>.`
           );
         } else {
           showBanner(
@@ -1436,11 +1491,20 @@
           body: JSON.stringify({ address }),
         });
 
-        if (json.solidityValid && json.relayerAudit?.valid) {
+        if (json.isSelfClaimToVault) {
+          els.validationBox.className = 'validation-box invalid';
+          els.validationBox.innerHTML = `
+            <strong>SELF-CLAIM TO CUSTODY VAULT BLOCKED</strong><br />
+            Destination equals <code>custodyVaultBtcAddress</code>. Clicking Execute will trigger Solidity <code>CannotClaimToCustodyVault()</code> revert without burning.
+          `;
+        } else if (json.solidityValid && json.relayerAudit?.valid) {
           els.validationBox.className = 'validation-box valid';
+          const qrNote = json.normalizedFromUppercase
+            ? `<br />QR Uppercase normalized -&gt; <code>${esc(json.normalizedAddress)}</code>`
+            : '';
           els.validationBox.innerHTML = `
             <strong>VALID BIP-350 TAPROOT (SOLIDITY + RELAYER MATCH)</strong><br />
-            polymod: ${esc(json.relayerAudit.polymodHex)} | witness v1 | scriptPubKey: ${esc(shortHex(json.relayerAudit.scriptPubKeyHex))}
+            polymod: ${esc(json.relayerAudit.polymodHex)} | witness v1 | scriptPubKey: ${esc(shortHex(json.relayerAudit.scriptPubKeyHex))}${qrNote}
           `;
         } else {
           els.validationBox.className = 'validation-box invalid';

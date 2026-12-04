@@ -117,7 +117,13 @@ export function createDemoServer({ outputDir = OUTPUT_DIR } = {}) {
       'Content-Length': String(body.length),
     };
     if (ext === '.html') {
-      headers['Content-Security-Policy'] = "default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'";
+      const htmlStr = body.toString('utf8');
+      const cspMatch = htmlStr.match(/<meta\s+http-equiv="Content-Security-Policy"\s+content="([^"]+)"\s*\/?>/i);
+      headers['Content-Security-Policy'] = cspMatch
+        ? cspMatch[1]
+        : "default-src 'none'; base-uri 'none'; form-action 'none';";
+      headers['Referrer-Policy'] = 'no-referrer';
+      headers['X-Frame-Options'] = 'SAMEORIGIN';
     }
 
     res.writeHead(200, headers);

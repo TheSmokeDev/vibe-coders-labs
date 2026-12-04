@@ -3,597 +3,596 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline';" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'sha256-xkTkyXrHsmRl4H2tdj3GHhxCXGsiGZ56qCRBoWjMoFw='; script-src 'sha256-h8ydqItOudpjbt5FuPTOSJqp9rYzRheBw06HOZpHLlo='; base-uri 'none'; form-action 'none';" />
   <title>Vibe Coders | NIST FIPS 204 ML-DSA-65 Post-Quantum Provenance Verifier</title>
-  <style>
-    :root {
-      --bg: #090909;
-      --surface: #111113;
-      --surface-2: #18181b;
-      --border: #27272a;
-      --border-strong: #3f3f46;
-      --ink: #f4f1ea;
-      --muted: #a1a1aa;
-      --dim: #71717a;
-      --btc: #f7931a;
-      --ok: #22c55e;
-      --ok-bg: rgba(34, 197, 94, 0.11);
-      --ok-border: rgba(34, 197, 94, 0.45);
-      --bad: #f43f5e;
-      --bad-bg: rgba(244, 63, 94, 0.12);
-      --bad-border: rgba(244, 63, 94, 0.55);
-      --warn: #f59e0b;
-      --warn-bg: rgba(245, 158, 11, 0.12);
-      --warn-border: rgba(245, 158, 11, 0.5);
-      --mono: ui-monospace, "Cascadia Code", "JetBrains Mono", Consolas, Menlo, monospace;
-      --sans: system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
-    }
-
-    * { box-sizing: border-box; }
-
-    html, body {
-      margin: 0;
-      padding: 0;
-      background-color: var(--bg);
-      color: var(--ink);
-      font-family: var(--sans);
-      line-height: 1.5;
-      -webkit-font-smoothing: antialiased;
-    }
-
-    body::after {
-      content: "";
-      pointer-events: none;
-      position: fixed;
-      inset: 0;
-      z-index: 999;
-      opacity: 0.045;
-      background-image: repeating-linear-gradient(
-        0deg,
-        rgba(255, 255, 255, 0.12) 0px,
-        rgba(255, 255, 255, 0.12) 1px,
-        transparent 1px,
-        transparent 3px
-      );
-    }
-
-    .shell {
-      max-width: 1120px;
-      margin: 0 auto;
-      padding: 28px 20px 64px;
-    }
-
-    .topbar {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      justify-content: space-between;
-      gap: 12px;
-      border-bottom: 1px solid var(--border);
-      padding-bottom: 18px;
-      margin-bottom: 24px;
-    }
-
-    .brand {
-      display: flex;
-      align-items: center;
-      gap: 12px;
-    }
-
-    .brand-tag {
-      font-family: var(--mono);
-      font-size: 11px;
-      font-weight: 700;
-      letter-spacing: 0.14em;
-      text-transform: uppercase;
-      background: var(--btc);
-      color: #090909;
-      padding: 4px 9px;
-      border-radius: 2px;
-    }
-
-    .brand-title {
-      margin: 0;
-      font-size: 18px;
-      font-weight: 800;
-      letter-spacing: 0.04em;
-      text-transform: uppercase;
-    }
-
-    .topbar-meta {
-      font-family: var(--mono);
-      font-size: 12px;
-      color: var(--muted);
-    }
-
-    .hero {
-      margin-bottom: 24px;
-    }
-
-    .hero h1 {
-      margin: 0 0 8px;
-      font-size: clamp(26px, 4vw, 40px);
-      font-weight: 900;
-      letter-spacing: -0.02em;
-      text-transform: uppercase;
-      line-height: 1.08;
-    }
-
-    .hero h1 span {
-      color: var(--btc);
-    }
-
-    .hero p {
-      margin: 0;
-      max-width: 780px;
-      color: var(--muted);
-      font-size: 14px;
-    }
-
-    .status-card {
-      border: 2px solid var(--border-strong);
-      background: var(--surface);
-      padding: 20px 22px;
-      margin-bottom: 24px;
-      transition: border-color 0.2s ease, background-color 0.2s ease;
-    }
-
-    .status-card.state-valid {
-      border-color: var(--ok-border);
-      background: linear-gradient(135deg, var(--ok-bg), var(--surface) 60%);
-    }
-
-    .status-card.state-invalid {
-      border-color: var(--bad-border);
-      background: linear-gradient(135deg, var(--bad-bg), var(--surface) 60%);
-    }
-
-    .status-row {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      gap: 12px;
-      margin-bottom: 8px;
-    }
-
-    .status-badge {
-      font-family: var(--mono);
-      font-size: 11px;
-      font-weight: 800;
-      letter-spacing: 0.14em;
-      padding: 4px 10px;
-      border-radius: 2px;
-      text-transform: uppercase;
-    }
-
-    .state-valid .status-badge {
-      background: var(--ok);
-      color: #052e16;
-    }
-
-    .state-invalid .status-badge {
-      background: var(--bad);
-      color: #ffffff;
-    }
-
-    .status-headline {
-      font-family: var(--mono);
-      font-size: clamp(16px, 2.4vw, 22px);
-      font-weight: 900;
-      letter-spacing: 0.03em;
-    }
-
-    .state-valid .status-headline { color: #86efac; }
-    .state-invalid .status-headline { color: #fda4af; }
-
-    .status-detail {
-      font-size: 14px;
-      color: var(--ink);
-      margin-bottom: 8px;
-    }
-
-    .status-meta {
-      font-family: var(--mono);
-      font-size: 12px;
-      color: var(--muted);
-    }
-
-    .metrics-grid {
-      display: grid;
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-      gap: 14px;
-      margin-bottom: 28px;
-    }
-
-    @media (max-width: 720px) {
-      .metrics-grid {
-        grid-template-columns: 1fr;
-      }
-    }
-
-    .metric-card {
-      min-width: 0;
-      background: var(--surface);
-      border: 1px solid var(--border);
-      padding: 15px 16px;
-    }
-
-    .metric-label {
-      font-family: var(--mono);
-      font-size: 11px;
-      font-weight: 700;
-      letter-spacing: 0.1em;
-      color: var(--dim);
-      text-transform: uppercase;
-      margin-bottom: 6px;
-    }
-
-    .metric-val {
-      font-family: var(--mono);
-      font-size: 13px;
-      color: var(--ink);
-      word-break: break-all;
-      overflow-wrap: anywhere;
-    }
-
-    .metric-sub {
-      font-family: var(--mono);
-      font-size: 11px;
-      color: var(--muted);
-      margin-top: 5px;
-      word-break: break-all;
-      overflow-wrap: anywhere;
-    }
-
-    .panel {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      margin-bottom: 24px;
-    }
-
-    .panel-head {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      justify-content: space-between;
-      gap: 12px;
-      padding: 14px 18px;
-      border-bottom: 1px solid var(--border);
-      background: var(--surface-2);
-    }
-
-    .panel-title {
-      margin: 0;
-      font-family: var(--mono);
-      font-size: 13px;
-      font-weight: 800;
-      letter-spacing: 0.1em;
-      text-transform: uppercase;
-    }
-
-    .panel-body {
-      padding: 18px;
-    }
-
-    .btn-row {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 10px;
-    }
-
-    button {
-      font-family: var(--mono);
-      font-size: 12px;
-      font-weight: 800;
-      letter-spacing: 0.08em;
-      text-transform: uppercase;
-      padding: 9px 14px;
-      border-radius: 2px;
-      border: 1px solid var(--border-strong);
-      background: var(--surface-2);
-      color: var(--ink);
-      cursor: pointer;
-      transition: background-color 0.15s ease, border-color 0.15s ease, transform 0.1s ease;
-    }
-
-    button:hover {
-      border-color: var(--ink);
-      background: #222226;
-    }
-
-    button:active { transform: translateY(1px); }
-
-    .btn-danger {
-      border-color: var(--bad-border);
-      color: #fda4af;
-      background: rgba(244, 63, 94, 0.1);
-    }
-
-    .btn-danger:hover {
-      border-color: var(--bad);
-      background: rgba(244, 63, 94, 0.22);
-      color: #ffffff;
-    }
-
-    .btn-primary {
-      border-color: var(--btc);
-      background: var(--btc);
-      color: #090909;
-    }
-
-    .btn-primary:hover {
-      background: #fb923c;
-      border-color: #fb923c;
-      color: #090909;
-    }
-
-    .btn-active-danger {
-      border-color: var(--bad);
-      background: var(--bad);
-      color: #ffffff;
-    }
-
-    .pulse-cta {
-      box-shadow: 0 0 0 3px rgba(247, 147, 26, 0.45);
-    }
-
-    .editor-notice {
-      font-family: var(--mono);
-      font-size: 12px;
-      padding: 10px 12px;
-      margin-bottom: 12px;
-      border: 1px solid var(--border);
-      background: #0d0d0f;
-    }
-
-    .editor-notice.ok {
-      border-color: var(--ok-border);
-      color: #86efac;
-      background: var(--ok-bg);
-    }
-
-    .editor-notice.warn {
-      border-color: var(--warn-border);
-      color: #fcd34d;
-      background: var(--warn-bg);
-    }
-
-    .editor-notice.danger {
-      border-color: var(--bad-border);
-      color: #fda4af;
-      background: var(--bad-bg);
-    }
-
-    textarea#manifest-editor {
-      width: 100%;
-      min-height: 290px;
-      background: #070708;
-      color: #e4e4e7;
-      border: 1px solid var(--border-strong);
-      padding: 14px;
-      font-family: var(--mono);
-      font-size: 12px;
-      line-height: 1.45;
-      resize: vertical;
-    }
-
-    textarea#manifest-editor.editor-dirty {
-      border-color: var(--warn);
-    }
-
-    .proof-tabs {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 8px;
-      margin-bottom: 16px;
-    }
-
-    .proof-tab {
-      display: inline-flex;
-      align-items: center;
-      gap: 8px;
-      padding: 8px 12px;
-      border: 1px solid var(--border-strong);
-      background: #0d0d0f;
-      color: var(--ink);
-    }
-
-    .proof-tab.active {
-      border-color: var(--btc);
-      background: rgba(247, 147, 26, 0.14);
-      color: #ffffff;
-    }
-
-    .proof-tab-num {
-      font-weight: 900;
-      font-size: 13px;
-    }
-
-    .proof-tab-tree {
-      font-size: 10px;
-      color: var(--muted);
-      letter-spacing: 0.08em;
-    }
-
-    .proof-tab.active .proof-tab-tree {
-      color: var(--btc);
-    }
-
-    .proof-status {
-      padding: 13px 15px;
-      border: 1px solid var(--border);
-      margin-bottom: 14px;
-    }
-
-    .proof-status.valid {
-      border-color: var(--ok-border);
-      background: var(--ok-bg);
-    }
-
-    .proof-status.invalid {
-      border-color: var(--bad-border);
-      background: var(--bad-bg);
-    }
-
-    .proof-status-title {
-      font-family: var(--mono);
-      font-size: 13px;
-      font-weight: 900;
-      letter-spacing: 0.08em;
-    }
-
-    .proof-status.valid .proof-status-title { color: #86efac; }
-    .proof-status.invalid .proof-status-title { color: #fda4af; }
-
-    .proof-status-sub {
-      font-family: var(--mono);
-      font-size: 12px;
-      color: var(--muted);
-      margin-top: 4px;
-    }
-
-    .proof-grid {
-      display: flex;
-      flex-direction: column;
-      gap: 14px;
-    }
-
-    .proof-kv.two-col {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
-      gap: 14px;
-    }
-
-    .kv-label {
-      font-family: var(--mono);
-      font-size: 11px;
-      font-weight: 700;
-      letter-spacing: 0.08em;
-      color: var(--dim);
-      margin-bottom: 6px;
-    }
-
-    .mono-box {
-      margin: 0;
-      padding: 12px;
-      background: #070708;
-      border: 1px solid var(--border);
-      font-family: var(--mono);
-      font-size: 12px;
-      color: #d4d4d8;
-      overflow-x: auto;
-      white-space: pre-wrap;
-      word-break: break-all;
-    }
-
-    .hash-line {
-      display: block;
-      padding: 10px 12px;
-      background: #070708;
-      border: 1px solid var(--border);
-      font-family: var(--mono);
-      font-size: 12px;
-      word-break: break-all;
-    }
-
-    .hash-line.ok {
-      border-color: var(--ok-border);
-      color: #86efac;
-    }
-
-    .hash-line.bad {
-      border-color: var(--bad-border);
-      color: #fda4af;
-    }
-
-    .hops-list {
-      display: flex;
-      flex-direction: column;
-      gap: 6px;
-    }
-
-    .hop-row {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      gap: 8px;
-      padding: 8px 10px;
-      background: #070708;
-      border: 1px solid var(--border);
-      font-family: var(--mono);
-      font-size: 11px;
-    }
-
-    .hop-level {
-      color: var(--btc);
-      font-weight: 800;
-      min-width: 52px;
-    }
-
-    .hop-pos {
-      padding: 2px 6px;
-      border-radius: 2px;
-      font-size: 10px;
-      font-weight: 800;
-      min-width: 96px;
-      text-align: center;
-    }
-
-    .hop-pos.left {
-      background: rgba(56, 189, 248, 0.14);
-      color: #7dd3fc;
-      border: 1px solid rgba(56, 189, 248, 0.35);
-    }
-
-    .hop-pos.right {
-      background: rgba(167, 139, 250, 0.14);
-      color: #c4b5fd;
-      border: 1px solid rgba(167, 139, 250, 0.35);
-    }
-
-    .hop-hash {
-      color: #d4d4d8;
-      word-break: break-all;
-      flex: 1 1 280px;
-    }
-
-    .hop-arrow { color: var(--dim); }
-
-    .hop-out {
-      color: #86efac;
-      white-space: nowrap;
-    }
-
-    .footer {
-      border-top: 1px solid var(--border);
-      padding-top: 18px;
-      font-family: var(--mono);
-      font-size: 12px;
-      color: var(--dim);
-      display: flex;
-      flex-direction: column;
-      gap: 6px;
-    }
-
-    .footer strong { color: var(--muted); }
-  </style>
+  <style>:root {
+  --bg: #090909;
+  --surface: #111113;
+  --surface-2: #18181b;
+  --border: #27272a;
+  --border-strong: #3f3f46;
+  --ink: #f4f1ea;
+  --muted: #a1a1aa;
+  --dim: #71717a;
+  --btc: #f7931a;
+  --ok: #22c55e;
+  --ok-bg: rgba(34, 197, 94, 0.11);
+  --ok-border: rgba(34, 197, 94, 0.45);
+  --bad: #f43f5e;
+  --bad-bg: rgba(244, 63, 94, 0.12);
+  --bad-border: rgba(244, 63, 94, 0.55);
+  --warn: #f59e0b;
+  --warn-bg: rgba(245, 158, 11, 0.12);
+  --warn-border: rgba(245, 158, 11, 0.5);
+  --mono: ui-monospace, "Cascadia Code", "JetBrains Mono", Consolas, Menlo, monospace;
+  --sans: system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+}
+
+* { box-sizing: border-box; }
+
+html, body {
+  margin: 0;
+  padding: 0;
+  background-color: var(--bg);
+  color: var(--ink);
+  font-family: var(--sans);
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+}
+
+body::after {
+  content: "";
+  pointer-events: none;
+  position: fixed;
+  inset: 0;
+  z-index: 999;
+  opacity: 0.045;
+  background-image: repeating-linear-gradient(
+    0deg,
+    rgba(255, 255, 255, 0.12) 0px,
+    rgba(255, 255, 255, 0.12) 1px,
+    transparent 1px,
+    transparent 3px
+  );
+}
+
+.shell {
+  max-width: 1120px;
+  margin: 0 auto;
+  padding: 28px 20px 64px;
+}
+
+.topbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  border-bottom: 1px solid var(--border);
+  padding-bottom: 18px;
+  margin-bottom: 24px;
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.brand-tag {
+  font-family: var(--mono);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  background: var(--btc);
+  color: #090909;
+  padding: 4px 9px;
+  border-radius: 2px;
+}
+
+.brand-title {
+  margin: 0;
+  font-size: 18px;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.topbar-meta {
+  font-family: var(--mono);
+  font-size: 12px;
+  color: var(--muted);
+}
+
+.hero {
+  margin-bottom: 24px;
+}
+
+.hero h1 {
+  margin: 0 0 8px;
+  font-size: clamp(26px, 4vw, 40px);
+  font-weight: 900;
+  letter-spacing: -0.02em;
+  text-transform: uppercase;
+  line-height: 1.08;
+}
+
+.hero h1 span {
+  color: var(--btc);
+}
+
+.hero p {
+  margin: 0;
+  max-width: 780px;
+  color: var(--muted);
+  font-size: 14px;
+}
+
+.status-card {
+  border: 2px solid var(--border-strong);
+  background: var(--surface);
+  padding: 20px 22px;
+  margin-bottom: 24px;
+  transition: border-color 0.2s ease, background-color 0.2s ease;
+}
+
+.status-card.state-valid {
+  border-color: var(--ok-border);
+  background: linear-gradient(135deg, var(--ok-bg), var(--surface) 60%);
+}
+
+.status-card.state-invalid {
+  border-color: var(--bad-border);
+  background: linear-gradient(135deg, var(--bad-bg), var(--surface) 60%);
+}
+
+.status-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 8px;
+}
+
+.status-badge {
+  font-family: var(--mono);
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.14em;
+  padding: 4px 10px;
+  border-radius: 2px;
+  text-transform: uppercase;
+}
+
+.state-valid .status-badge {
+  background: var(--ok);
+  color: #052e16;
+}
+
+.state-invalid .status-badge {
+  background: var(--bad);
+  color: #ffffff;
+}
+
+.status-headline {
+  font-family: var(--mono);
+  font-size: clamp(16px, 2.4vw, 22px);
+  font-weight: 900;
+  letter-spacing: 0.03em;
+}
+
+.state-valid .status-headline { color: #86efac; }
+.state-invalid .status-headline { color: #fda4af; }
+
+.status-detail {
+  font-size: 14px;
+  color: var(--ink);
+  margin-bottom: 8px;
+}
+
+.status-meta {
+  font-family: var(--mono);
+  font-size: 12px;
+  color: var(--muted);
+}
+
+.metrics-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+  margin-bottom: 28px;
+}
+
+@media (max-width: 720px) {
+  .metrics-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+.metric-card {
+  min-width: 0;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  padding: 15px 16px;
+}
+
+.metric-label {
+  font-family: var(--mono);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  color: var(--dim);
+  text-transform: uppercase;
+  margin-bottom: 6px;
+}
+
+.metric-val {
+  font-family: var(--mono);
+  font-size: 13px;
+  color: var(--ink);
+  word-break: break-all;
+  overflow-wrap: anywhere;
+}
+
+.metric-sub {
+  font-family: var(--mono);
+  font-size: 11px;
+  color: var(--muted);
+  margin-top: 5px;
+  word-break: break-all;
+  overflow-wrap: anywhere;
+}
+
+.panel {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  margin-bottom: 24px;
+}
+
+.panel-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 14px 18px;
+  border-bottom: 1px solid var(--border);
+  background: var(--surface-2);
+}
+
+.panel-title {
+  margin: 0;
+  font-family: var(--mono);
+  font-size: 13px;
+  font-weight: 800;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+.panel-body {
+  padding: 18px;
+}
+
+.btn-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+button {
+  font-family: var(--mono);
+  font-size: 12px;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  padding: 9px 14px;
+  border-radius: 2px;
+  border: 1px solid var(--border-strong);
+  background: var(--surface-2);
+  color: var(--ink);
+  cursor: pointer;
+  transition: background-color 0.15s ease, border-color 0.15s ease, transform 0.1s ease;
+}
+
+button:hover {
+  border-color: var(--ink);
+  background: #222226;
+}
+
+button:active { transform: translateY(1px); }
+
+.btn-danger {
+  border-color: var(--bad-border);
+  color: #fda4af;
+  background: rgba(244, 63, 94, 0.1);
+}
+
+.btn-danger:hover {
+  border-color: var(--bad);
+  background: rgba(244, 63, 94, 0.22);
+  color: #ffffff;
+}
+
+.btn-primary {
+  border-color: var(--btc);
+  background: var(--btc);
+  color: #090909;
+}
+
+.btn-primary:hover {
+  background: #fb923c;
+  border-color: #fb923c;
+  color: #090909;
+}
+
+.btn-active-danger {
+  border-color: var(--bad);
+  background: var(--bad);
+  color: #ffffff;
+}
+
+.pulse-cta {
+  box-shadow: 0 0 0 3px rgba(247, 147, 26, 0.45);
+}
+
+.editor-notice {
+  font-family: var(--mono);
+  font-size: 12px;
+  padding: 10px 12px;
+  margin-bottom: 12px;
+  border: 1px solid var(--border);
+  background: #0d0d0f;
+}
+
+.editor-notice.ok {
+  border-color: var(--ok-border);
+  color: #86efac;
+  background: var(--ok-bg);
+}
+
+.editor-notice.warn {
+  border-color: var(--warn-border);
+  color: #fcd34d;
+  background: var(--warn-bg);
+}
+
+.editor-notice.danger {
+  border-color: var(--bad-border);
+  color: #fda4af;
+  background: var(--bad-bg);
+}
+
+textarea#manifest-editor {
+  width: 100%;
+  min-height: 290px;
+  background: #070708;
+  color: #e4e4e7;
+  border: 1px solid var(--border-strong);
+  padding: 14px;
+  font-family: var(--mono);
+  font-size: 12px;
+  line-height: 1.45;
+  resize: vertical;
+}
+
+textarea#manifest-editor.editor-dirty {
+  border-color: var(--warn);
+}
+
+.proof-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 16px;
+}
+
+.proof-tab {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 12px;
+  border: 1px solid var(--border-strong);
+  background: #0d0d0f;
+  color: var(--ink);
+}
+
+.proof-tab.active {
+  border-color: var(--btc);
+  background: rgba(247, 147, 26, 0.14);
+  color: #ffffff;
+}
+
+.proof-tab-num {
+  font-weight: 900;
+  font-size: 13px;
+}
+
+.proof-tab-tree {
+  font-size: 10px;
+  color: var(--muted);
+  letter-spacing: 0.08em;
+}
+
+.proof-tab.active .proof-tab-tree {
+  color: var(--btc);
+}
+
+.proof-status {
+  padding: 13px 15px;
+  border: 1px solid var(--border);
+  margin-bottom: 14px;
+}
+
+.proof-status.valid {
+  border-color: var(--ok-border);
+  background: var(--ok-bg);
+}
+
+.proof-status.invalid {
+  border-color: var(--bad-border);
+  background: var(--bad-bg);
+}
+
+.proof-status-title {
+  font-family: var(--mono);
+  font-size: 13px;
+  font-weight: 900;
+  letter-spacing: 0.08em;
+}
+
+.proof-status.valid .proof-status-title { color: #86efac; }
+.proof-status.invalid .proof-status-title { color: #fda4af; }
+
+.proof-status-sub {
+  font-family: var(--mono);
+  font-size: 12px;
+  color: var(--muted);
+  margin-top: 4px;
+}
+
+.proof-grid {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.proof-kv.two-col {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+  gap: 14px;
+}
+
+.kv-label {
+  font-family: var(--mono);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  color: var(--dim);
+  margin-bottom: 6px;
+}
+
+.mono-box {
+  margin: 0;
+  padding: 12px;
+  background: #070708;
+  border: 1px solid var(--border);
+  font-family: var(--mono);
+  font-size: 12px;
+  color: #d4d4d8;
+  overflow-x: auto;
+  white-space: pre-wrap;
+  word-break: break-all;
+}
+
+.hash-line {
+  display: block;
+  padding: 10px 12px;
+  background: #070708;
+  border: 1px solid var(--border);
+  font-family: var(--mono);
+  font-size: 12px;
+  word-break: break-all;
+}
+
+.hash-line.ok {
+  border-color: var(--ok-border);
+  color: #86efac;
+}
+
+.hash-line.bad {
+  border-color: var(--bad-border);
+  color: #fda4af;
+}
+
+.hops-list {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.hop-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 10px;
+  background: #070708;
+  border: 1px solid var(--border);
+  font-family: var(--mono);
+  font-size: 11px;
+}
+
+.hop-level {
+  color: var(--btc);
+  font-weight: 800;
+  min-width: 52px;
+}
+
+.hop-pos {
+  padding: 2px 6px;
+  border-radius: 2px;
+  font-size: 10px;
+  font-weight: 800;
+  min-width: 96px;
+  text-align: center;
+}
+
+.hop-pos.left {
+  background: rgba(56, 189, 248, 0.14);
+  color: #7dd3fc;
+  border: 1px solid rgba(56, 189, 248, 0.35);
+}
+
+.hop-pos.right {
+  background: rgba(167, 139, 250, 0.14);
+  color: #c4b5fd;
+  border: 1px solid rgba(167, 139, 250, 0.35);
+}
+
+.hop-hash {
+  color: #d4d4d8;
+  word-break: break-all;
+  flex: 1 1 280px;
+}
+
+.hop-arrow { color: var(--dim); }
+
+.hop-out {
+  color: #86efac;
+  white-space: nowrap;
+}
+
+.footer {
+  border-top: 1px solid var(--border);
+  padding-top: 18px;
+  font-family: var(--mono);
+  font-size: 12px;
+  color: var(--dim);
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.footer strong { color: var(--muted); }</style>
 </head>
 <body>
   <div class="shell">
     <header class="topbar">
       <div class="brand">
-        <span class="brand-tag">ORDVIBEHQ // PQC KIT</span>
+        <span class="brand-tag">ORDVIBEHQ // PQC KIT V2</span>
         <h2 class="brand-title">Vibe Coders Provenance</h2>
       </div>
-      <div class="topbar-meta">NIST FIPS 204 ML-DSA-65 | 100% CLIENT-SIDE ZERO-DEPENDENCY VERIFIER</div>
+      <div class="topbar-meta">NIST FIPS 204 ML-DSA-65 | SHA-256 CSP | 100% OFFLINE VERIFIER</div>
     </header>
 
     <section class="hero">
       <h1>Post-Quantum <span>ML-DSA-65</span> Manifest Verifier</h1>
       <p>
-        Real lattice-based cryptographic signature verification running directly in your browser via audited pure-JS
-        <code>@noble/post-quantum</code>. Verifies the canonical provenance manifest committing Bitcoin Ordinals
-        Parent #126739508, all 150 on-chain Wave 01 Genesis children, and all 3,000 archive slots.
+        Real lattice-based cryptographic signature verification running directly in your browser via auditable,
+        ACVP-tested pure-JS <code>@noble/post-quantum</code> (v0.7.1). Verifies the canonical v2 provenance manifest
+        committing Bitcoin Ordinals Parent #126739508, all 150 final Wave 01 Genesis children, and the 3,000-slot
+        full-trait archive snapshot.
       </p>
     </section>
 
@@ -623,7 +622,7 @@
         <div id="metric-genesis-count" class="metric-sub">...</div>
       </div>
       <div class="metric-card">
-        <div class="metric-label">Archive 3k Merkle Root (Full Catalog)</div>
+        <div class="metric-label">Archive 3k Merkle Root (Full Traits Snapshot)</div>
         <div id="metric-archive-root" class="metric-val">...</div>
         <div id="metric-archive-count" class="metric-sub">...</div>
       </div>
@@ -647,7 +646,7 @@
 
     <section class="panel">
       <div class="panel-head">
-        <h3 class="panel-title">Interactive SHA-256 Merkle Inclusion Proof Inspector</h3>
+        <h3 class="panel-title">Interactive Positioned SHA-256 Merkle Inclusion Proof Inspector</h3>
         <div class="btn-row">
           <button id="btn-tamper-leaf" type="button" class="btn-danger">TAMPER LEAF RECORD</button>
         </div>
@@ -661,60 +660,67 @@
     <footer class="footer">
       <div>
         <strong>HONEST BITCOIN DISCLOSURE:</strong> This verifier executes real NIST FIPS 204 ML-DSA-65 lattice cryptography
-        on a provenance manifest ready to inscribe as a child under Parent #126739508. It does NOT claim that BIP-360 or
-        post-quantum signature opcodes are activated on Bitcoin mainnet today.
+        on a v2 provenance manifest ready to inscribe as a child under Parent #126739508. Until inscribed on Bitcoin L1,
+        verify the creator public key fingerprint out-of-band. It does NOT claim that BIP-360 (P2MR) or post-quantum
+        signature opcodes are activated on Bitcoin mainnet today.
+      </div>
+      <div>
+        <strong>ARCHIVE SNAPSHOT SCOPE:</strong> Wave 01 Genesis (150 on-chain children) is final. The 3,000-slot archive
+        root commits all current revealed traits plus 203 Classified Legendary/Tribute slots reserved for Wave 02+ reveal
+        under a superseding manifest signed by this same ML-DSA-65 key.
       </div>
       <div>
         <strong>VERIFICATION SPEC:</strong> Leaf = SHA-256(0x00 || UTF-8(canonicalJson(record))) |
-        Node = SHA-256(0x01 || left || right) | Odd nodes promoted | Signature = ML-DSA-65(UTF-8(canonicalJson(payload))).
+        Node = SHA-256(0x01 || left || right) | Odd nodes promoted | Positioned leafIndex/leafCount verified |
+        Signature = ML-DSA-65(UTF-8(canonicalJson(payload)), context="vibecoders-pqc-provenance-v2").
       </div>
     </footer>
   </div>
 
-  <script id="pqc-manifest-data" type="application/json">{"manifestVersion":1,"algorithm":"NIST-FIPS-204-ML-DSA-65","fipsStandard":"FIPS 204","nistSecurityCategory":3,"merkleSpec":{"hash":"SHA-256","leafPrefixHex":"00","nodePrefixHex":"01","oddNodeStrategy":"promote","serialization":"canonical-json-sorted-keys"},"publicKeyBytes":1952,"signatureBytes":3309,"publicKeyFingerprint":"62f087bee90a2ade2f05cd450b921641adc60a8c32211589952c77f85f6ef7a6","payloadSha256":"0aa2362bb602225dc20327b8f358b87eb73f1fb16815e8ec38ef29bd5a20b70c","publicKeyHex":"f817283aaf2764f156148acf4133238b2b9aa8393c2b36c524743ba030670777a7511dbde4aacc8311e55598ec1f5c054e5951a21c8d00746d62f18f215ece4cc2ff5760a35ec1044100259cfb26cda581bdcee22492006c4d70b6a733e464452e06d176572db432088211652ace3c477cb1a23df5d763e3ebbd7f5300372edccf130af999e208074b8e00ed10f9fc409b22ca4fb15e74ae545b81f1cee116cac6aca237b4054d9a3acfeedbb779142f3c53fc88e1785e9e8695688f7cd1c505576809af990a2d8556bdfda3277c0aecf845320e5424585f364122c55cd05d9e491369b577e437e593e5ccbc8a51ab0422a27dfd3c324bd659906de946b679ba785955ceea2bce1a803ddc2db68d5589b14ce1b6c95f58b1bafbc0472fb94e1f15783c877c5da320ef323b5e474e8702f20659f36588f7879f9e67b746ea3bbfc0936c3bf87123691a3b559246ff916c11f66a3621ebbf5abbefb7fc5c07ae7cdd7414fdcc905e587c7b2010aee3e27dab1c328ccdaabd39a9c90aa6357a254bfb4b95547b8241213f59be486fac5bb143b7333fe1b6c7fa2d97b893cc9b192651cab8e4b02cbe49bb9b711cedada727f24e13bfeef21bfadf7f51c5132a9a2b8e40b85605a592e49167aebca7820bf871942042c0adca2160196c903552dbe1411426e6bbaa3fcb1ecd9e898fed43e47ad52c5a52d912b34665f2910b5db0abbe4f2a21b19e4fc58b5ae6456d22557d83c28962e7939b6553101cbe2abaa6e1503c18d506450f26ddf4a422fc45b63a0e4fa1d23f166c330d3e1efaf244db5227d6419dd302dc2c5e9a76dd56f6b63c25a0eee8e7490e13e1593baf18df1dda7e0560c86854b24027620417d0b4b07bc5281b962ff979c494fbcd82bb4cb92dea4d4ba6246f36daead332d95a75f51d14e8964d95ff0caf83c80d7924c4980cf46cb0fcd867651e0853b8199b3863e25b0a88c446c3110c5949fa9cd3e8a2a8e0d1e7172c65b3a7491ebb3b181815a3141b538ff9af9996952583fcabe5b2a22bb952859451baf49b6ee98f270eb2139d8c0edc29f1c1b7a05099336334251e1058b2e68f06cc3d9f8fec766c358ecf04672d4249e882ee604c2254e44ece020faefbff1bf8a43b4648b45792fcf014ac227ff999955a6d687f901bfba281a4a93c654351ff77e5801170a2d2ec366a834f9b512b2723dae26d28a0da5d0baade68bc4d97ce7421a97b73a5c0f46def6ddb798370cfc63886d6532be1b8badde37d3e40f7726a8f9a66a4dfb4fdfcf22a33087fe91adae76a7f63a12b6cb8a91db42cf5d46b6b555a8bca12c0eb7c43de637169e89aed0698a76ca0d32576283ab57c597add43a14ef33d418e555566ae60abdafcc48ab050e33873b063ed45832792a3f1f9009a96e11c044e3225da436eb1b8ef8beab0594c654a9fc95a97aece33f629512d443620541d801dc0cf42e1daffa9d5773d226788f7cec6bda33f2e2c833cee2c60e7956dfea2b18a628fcc68b3c2dd2589b1694208701cb2b9c204a0ecf2bb34a1ce3da286b9dc8ebb41a3faf667c0c755a15f6766286585d54f947ef3bdfd7d7a1d436fef35fbcaac984475eadfc25e2435647c887bfa41facae7027dd5f2a8f36482ece02bf1993284c6f14601f4ba042d7a139c6c3a0a1efbc8b52d033ec57d9dc448ea720c49742552f5c956c493ff113ccd25859346f3a7bac9df6cd4bdd814010ea7f891458b4c992adb53c8941f01a55a44a4ca1e44a32298c0dd384e0ae643d608f6dd5d77590da359d609eb783b3b169946ce3c4b6b7cb2f80f0ea85598cfd8cf5587103593d3412d38deb8d4c1c9ce137804c853ceb51652f4b22fc73e42a25318beba639a1ecb26ff9ad7fa1123440b7701a5500d115fe378b8224242e73d1ccdb118fbc76dac083d0e55a45c87f587a71fc0d698860fde3a4fcf10b7a65db5efb63b6863f4c8a6c1f044f78b16facadfc5c1486d680e4316cc0b44b7c8652e5d223133a9ab140c47c41fb5794e78d70ed07ffab3e536aaa6c474e05e3d44c9f8e45fdd00ab4790c943a786d40c164d4d9a5d69a9e1116ca145e2c2d6d48866504b58294c297be440d6e315fd2347980724c730db1a191fe10093e05135dff436e3ec05cf69e350048d1d9b3105dbfb8b6e0fb9b441a503e99d62d04ec146a780bcbbca052feb71346eff682c3dcac11cb8eb7af42e877108bd323219a0ec424431ca4b7862e0d6a90a7f7ba55519b58ca9bb75fb53cb51815f9c42815d24727bd3912cc14d878503d9e2962e6e84f0bff49e2a84fd73d938e8c7d7fbc15e93cc4e40fcdd7d7788d67ba6a3a1fb5147a3234eb1500e2652a67918876b9fc408557eb1b01a71923cceeff4ad097cf98512205667835aef532888764e97ab28bdbf43b011949aa14d88f5fe39578f01aaafec20bdb13be714c9c738ef096a471b44791b72a1121bcd65f6181b029f305ab0fd9aa5f76720a29fa20aaef95fa54de6603e1a7ed7f6ed4ea969d3232567d543ecfff09c29af71b3853f17fb6a139c5d0ed5b39c7ead37bd760ea64ec85cb3c2da175e83d173f14c56f416fd57d3ccc64ef40891c0971e902ea17cf84de47e01611fcb0c9e1c95e54837acdd79f127238d5b8c26abf732e06548814fa543d9cc3aca00e15c05850d8e673138c5d7ec41779ba3b4ab5796ca12a0cfe138c312ae9de461315f1a73f3661853cdf5d98c8a62d7a967be948e390bd0fd59c77088116b668b","payload":{"protocol":"vibecoders-pqc-provenance-v1","algorithm":"NIST-FIPS-204-ML-DSA-65","parentInscriptionNumber":126739508,"parentInscriptionId":"c0de2afc06f0489ea5328e1f24c7af006ffc777dca83267a713d8374824bdfc2i0","creatorVault":"bc1ptm54csr4aj3uhryneav6afe2k7lgvlkhzma7m8g940vrn9ftle5qds2dl6","genesisCount":150,"archiveCount":3000,"genesisMerkleRoot":"8e76d582e55e72bc20f7aafa852c13b3b52b2e7ccf94b47ff3ae94a96508718e","archive3kMerkleRoot":"a258a445a395bba25366b7492f52b31a1457550a0929afbb086ada996894be63","createdAt":"2026-12-03T19:57:04.664Z"},"signatureHex":"aaa3b786332d0d5260965170521ac03c1399f00918252d0d0451174d788f3b598cc152ab8563cb3367a1066ca8e5c5b0cb7fdc6212201c4f8dcb1d3e287d8be9cca0f99b2c2870c441e34c3a500497c8503f022cd4af113402796ed593fd43618b40f338dad8e95c9d3f2ecc605f565cbf3c4f93e244e95084e23a04d39f9085065209ad59212c4e1139c9ae84c35a837c9a8479ecb4a19ae3eafebdf698aeef9dbec235b930d52ba3ce1d1bbd6e3aac1c8b74e21e1cfda650f16dcf5534514694645b2d385d118462cb2cb854ae048d006ef75d6a4a10eb0efe6cff4974c2216c2fd4fdbe373ce9a8a1f6d00287e578c50532c65b1b3a987ea43177a5d879f9fd197e182d63b67720a46c9103bebf39cd666b9148ce3ab1d2ffd5a0fe74b3cd17a5893c7c2cf55bceb392714eb513d73673610bced3bc8634a0c3836a4e160332c19d647cb614c62c490b68098ee3c2d6022d2234d74c113e5136dd075299f04a34739b42b2fd398bde925b944020866196d35febf22dd79864603eb4226e17819e890c23de296fbdcb09353c1c472ea1ee50ca141b275538541b559b22ae7650c19e8b6685ed698dfdf150eb2fe77422a5d0f27338c5706218844aa3e3ba8f39b13fdd7d374c272105ecb40b284e08c02f9c989a784eb67b2000e3b292f9050a54c1f061c47e33251a57f64c7c08beab4056fd8167dd0bd497354673acc0ae2c0a0d75d3685fd06b38b27bbe6b5c14ded21fdafe8b8062093f2ff161dcf16e45df7b65dce8d7951ccda76d36f5b13d1a9872a41c5d522139532adf515126bc8d6b18542896f5d361d6f1a0a534496a19c6dde130bd56ea0da9f32edd261c00735440f2ef7a47d0d8b0f567262f314e42bcaf28722746e14b67b5f7af6a5dbee9da79595447ae3ea7286875b5e416592f65ed8d6b68e4faf9f63ad0bcb2b1b4ad530b1be9eba65c612f9d45a18babc7e5b3cafe0ebb157c9b05f7aac438ba1b4c4e8abcfb8114f5378c0c6e513ca1cb759bd48c692ddee021d0ddb4778fbf270a3b23df45896520c14d4cea8d29d4962487739d5253a00f3bbe90722ea926492d169d5241c70b17272afe1c53e5fd5ab45ee68c9167444b245cd93267ff4fcac7964fbe8e9a4dd7dad8fa10a328e9b9d3050ade6f02cf3a77c7743b6f1acda48e5e4e9de0bae09aee7a95d6d4d9d42685403b839f76035ed9e215267e1480f84a6353692947b6bfb447c34ab7e33d240e6bd0f66e57eac70982fb4d61e7fe5bbe78e7bbfda760bea0de4617b866f973aab626cf2508e481549c567b6b6e3ffdd8a5e20e8dcd8504dafb52dd5ec24d9adad421819283c42531a483e35766f8b970c2b7c52785b419a266e3627fa9fb92c87168122072cf1ff7efa0cb9f14e31671bebaefa67b2d53cfb0ccd599efae6765720cf8a8e4cef55cdf8816fe0d87b0601d740fe6f2d58b88b597e28458b9476d6c0938e8e6e34a29e1aa8fec1c38d21a5412bcef25b16c4ea86f5aeedf929dcbe8362a73357927f806ec409b67c1952ca51db64fa812329f2a28270c539baee4d940367f5e6bfd1698a12c276affe38463ac9c26bfc919601f6043e60ab844f9930f8c27fba6fed7232cff93c616688233e83f7ad314cc6e160e83f9afeac2fae0deb26171b443e0b6ece2b5fb9da8f51fac1c817b65dcbfd7e080c2259503ce0412d863ce8f560e020ff6b59a1583b92a92dacdec4b59bedd1e2736b777bc29361bb04f128ef7b123cf087d1038c547f44510c08dc1a79c6903d15ff59e0ea38b23020a38a5cbab9580c05dc8279df5091bf749155ddbbfb28c1f4ffaafba6787307bc4ee0a3bf8ed3ccb0e3623666a56dbd5f0f5027c8a5bff195cfcad777c4a9a90ed0cfb16491397f98f3ee6779503eb4b33cd52df132564ee43aeed53b2507b9f9f41b97da3f461ff1afdfd0bc703f8dfeaee32efb16cfebf4e3e8fc26b872872779772906ae0e90e4431e5343c320b73b93577569fcb6e72179d6cb3cbfa6edc780480129be6a4697c72db8cc000c2e0eef27c7263947c35826e48c20ccf54534f5d8cc44948520ef9fe44fe65d47dc205b1bfd99056d668792f61fe70ab1bef7ee0848373995374cff43ae4b7baba0f171c1820cc586a51105a908c129695eab73710f5006ab3f2f1eec7f70ac4467b4d6f715decc00336a36d29fe0833a53fef55afc306241b225408f0a5d183d56367c6652ba028b9d39b5021ee595939949ae3abfb8585a07219e1deb65e0e3740295f3f951ed140c8806223d0e14ed4d73f38c872d689c1b606b36293b4cb7f828da36e28ab357783d1abc390fb8b559bb689a87963be6f7f63d2109b8c3c5c0ec3e770d398f547d67077ba66f2a69100a9e9ada0bdfeb3380d324988b1d3e25ceedbd9c4102bc38c604f5cb3f759f2f1fa220cdcb9744bee4b790cbe561f8082769241250524debfe4ddcafc3173a454582ace52de6154639fb10e7a1ec1d9d5ce5b373d2a9db27dd8decd6dd76377c68555e2e78f76d7ca88223d4e28d1a1e21871904aa439aa63b1f781ab036cc8c1906584c92e017b996296f74bd5bc6032758c5bd30a1c85baa4fc7348b2083b3be18bd58b90fab57c7499510703ee5d1733ea67cc626b8d6319335daf60504cc85906016f2a417ff72196cfb286835a3f00c279a91f70c59a5b2ae0abcbe40a456cbf3374f8bc8c0f441d41c10113c3c580ecd5ec750ecaa8bf4dd93c951879b4e15a0034421e52cdc08021eb71fdf94076846f3c0bf1f5c054737ae2a0ee331d9ac97002b23e177f834144158560b94c725ba33dddaa46d63199c49703f5cf97182f246accb8d576b192128e1399b643ac0a0b46da2ca626f1d6817274c46ddb0fd990f1d8a8706c50143363e3029a38da9a0592ec2de4150103c5c07c41bbc78c971f2aad9fa7bea06d0a118283a25c9a56842747fe824bdb2a8315ed3e9af8b65817dc78289527dc6572d55d2da487faee212006d2baccd4d9039d34614fbe9e59b4834e2430595ccef01d23e6b9ea89143699e39ca8ea47bc91cdb78ad23e7919ec5d6caaac78d7042e078c13e10e5dfa3888c809418c07f57b14afb4116b953d18a4af611fda35612563ec162233ca00710df092b7c07b55254bf8c6122b7a8b5b8d50474e32b18e125fe0b6dc98f7d2b4b7f0f3b07de29310d705498c0cd1235e8070ce20782e005ea7542bbc22ecf7067f97f415a02861d185c71769f8a67eab863282e6524c1a63d4f9ba172b7b8cae7b004736c2b9109420708d83d2cd30900553c98776954ebcb49e5d3c5e9db64a5a903aa7a6a0d37fd63baf877f71a853260c916d9076ac45f3ded638e9db26fcd9bf782a8f47ea3d25063c82fccf40888a6f45087bdcf647cbc28df45d7c55f923c1373663e00ca237468f8c024f22ac798ec59024749f99dd444307b84388528c2a7b76e413d4dd8937463c7dfb2cd5d9053a7f1f65e967515c726b0fa3c6632b19d10b0773f29c3352e3df09334b9293cbf8e6518a6df7d7b646e839f1722d98012bafc2510fb2176d69842dff08dc1d02f5b702306a4fc4e45f577185b4937a781d8fb37178b1e5bf41578ca21506b98de0939b43955d4c7f78527728960b71c979e506b99e38ffc5edd1e01f2e98e7ed88d447b2d97a631ed722957362208db14e5bb7523f7465e5c196e256caef5ed7dfd6b49f711c86e725bf4fbff8bcb13de9ed01d316a3bc29c4e890388f903993d4b74bfcc11b3fa453120fffc06a56fd2c062a7016f465b248c2d1320e469e5471dada3e083742b0f32143ee478b064d567852b5c70e1d7e7ddf8ea8ff7dd91ca664b2fb6db0111f6d98b0cf35cd9d9f165a359deacdff11ddcb73e9f2ad2da2663770bc31fac7dbc9bd2ed6157963946aa9dc83fc21103ba02620d109768a6f4cb46f8d5a3b02d539259b3f38dfe5a1ba7abc7718efe4efdc391aeddf877e7f3bc8e53a10c41dd64b09dc5c3408ee59c1de44d4ceed014b4f782015efaea2cab6f5ad32799ac0eede2d1666137401f300f8ee43f1cd178e80c3a28f6358e2f2b36f133615cdceb8f55bb9d97cd3393f3085df98112f635a00ad1ed26ec4e1a913c575d5aaaeb901981afe15f05f005604bd6a7aeb97428521e50f0e79868b81cff158e1ea399b43e82379a60fc4be73884cd77402cc83c45a0a6dbcc43614cbd9e0b7a0a257e72f0d5bfbf5c2d086a979d82930d9c6d63ed8a8f7462be2d14a6c00f35fb30a18a731bf55ce725b86028d80da1d70a1904f415fdce207d1aa6e58d4530f24f7e0a796a75cc2ec190da6540cd56a08421c7fad1f71fea980829fba511674d06068b7345472c478c436c8b60b918192a7c1ae91716c9201905f8d042af7cc7cacf38b6bec90810cddcee2efd534338917266779fa8decb77a9c3569256631762c64bb23f943648e622e4e4b66c3efd51b0bc924e61fd92ca5a2f197abd0449e482f945f3ef2f49ff505cdc0429419b0397ceed2b456301ca17327df3e26477b2adeb6b795f89722109c655a2f3deca738d78c27343e9aebf19d6906a3e2663da05dc9eff215da9d555565c981e509ca111379a1d4eef91227407c94bec2c9df23639ac02d446a92a5b5bdf1fa0104154d56576a6d6e81a2abb3c4f4082a708aa5d400000000000000050e121b2a30","sampleProofs":{"genesis":[{"coderNumber":20,"tree":"genesis","label":"Vibe Coder #20 (Wave 01 Genesis)","leafIndex":0,"leafCount":150,"record":{"coderNumber":20,"contentType":"image/avif","id":"fcf4f92827dcc6608e9989edcffdae3c0d815b7aad9fa9f4a0f074c78308d1bbi24","inscription":126972448,"sat":1104975370686262,"traits":{"background":"Solid Classic Brown","category":"Demon","eyes":"angry","glowing_eyes":"No","head":"WAGMI","hood":"Up","hoodie":"Ship It Split Patch","mouth":"fangs"}},"leafHash":"f9002c533bacfb530740c57467c025e67c9240cd924ae281e9d18eaee1c94763","root":"8e76d582e55e72bc20f7aafa852c13b3b52b2e7ccf94b47ff3ae94a96508718e","proof":[{"position":"right","hash":"fb69618c0ac776d250897edf16f2ffd66da8cc44011b84b2c05da94e8ce76d01"},{"position":"right","hash":"4cce5c03a65f0513f795dac6d5a741b49c7457b4fbe1f5c33a22fbb56695b752"},{"position":"right","hash":"bdd519f41a773cb83c881321ec96ef2c1795c6504aeb8e9e4bda295b3b0c1122"},{"position":"right","hash":"591a1f6e89a912c8215c80cfb52c3c9427ff1df6a6f5e0d71637b4db4f851042"},{"position":"right","hash":"e0c1ac7aa7701ca22049d6804f2ffaaf251953d59f7ac2fd6325385de01e417e"},{"position":"right","hash":"ce331afe87e8270194c91e8062a23c7a7a789d4f0fceedfb8ab09400d50b46a7"},{"position":"right","hash":"1647c47c9506651e52a80ffe2aad69f2253ec26cf5af307e4ad13dee2b04c7b2"},{"position":"right","hash":"1700c5b12bedd51e4a7e7f4d7702fd4e4daed25f8791046d6603a6714b883e36"}]},{"coderNumber":2993,"tree":"genesis","label":"Vibe Coder #2993 (Wave 01 Genesis)","leafIndex":149,"leafCount":150,"record":{"coderNumber":2993,"contentType":"image/avif","id":"fcf4f92827dcc6608e9989edcffdae3c0d815b7aad9fa9f4a0f074c78308d1bbi0","inscription":126972424,"sat":1104975370678342,"traits":{"background":"Solid Classic Brown","category":"Demon","eyes":"angry","glowing_eyes":"No","head":"Synth Wave Helmet","hood":"Up","hoodie":"Up Only","mouth":"fangs"}},"leafHash":"72fbfa3be856468fec8228feeb5a580df946738e49866706eab735bdd9a8b231","root":"8e76d582e55e72bc20f7aafa852c13b3b52b2e7ccf94b47ff3ae94a96508718e","proof":[{"position":"left","hash":"11e3cc80ca39648484f3725be5b444f7a6829962cf84e99551bd981c8d8b609f"},{"position":"left","hash":"821d21f99f6dd43dfb1c1c707987861901e4c1c690f05661126e2aae8a2ab169"},{"position":"left","hash":"87b32b15d72f0222b1252f0a7c88631c6d71502e2f0baf2d1b2ec97948c04d33"},{"position":"left","hash":"2acdcce3cb55ca795a78259cd54e8b44dc37fe51a62390095b0c303efcce635c"}]}],"archive3k":[{"coderNumber":20,"tree":"archive3k","label":"Vibe Coder #20 (3,000 Archive - genesis)","leafIndex":19,"leafCount":3000,"record":{"ak":"onchain","n":20,"s":"genesis","t":"uncommon"},"leafHash":"125c95f94f5b9c35a2effe05f133b4896e80f784d3994ef59e5e7ae83edec9aa","root":"a258a445a395bba25366b7492f52b31a1457550a0929afbb086ada996894be63","proof":[{"position":"left","hash":"74e5868fe4f817782b67ea2abd63e294823cd2f43c7fd0063e67694d8de709ed"},{"position":"left","hash":"c4e0e088b46227d342baa7dba0da1be83350d7184d0ab2131261c6eb8caac19b"},{"position":"right","hash":"3691e8f5b0dd1e100330c930edbe5a9129b21d83610401d16cc46f8c2c76af43"},{"position":"right","hash":"5bf1bf12b99f83181cfec2b5348405ddb90928486b94de436053d1b0f3a403e1"},{"position":"left","hash":"7b2327bc579ed938d8f3baa61e93ed4c40e1d1dd826c9509f77b9f00a5a70a22"},{"position":"right","hash":"54e044c4cf062a5b84dc6464fcff55372f4841511de5962593ff3f898aa8e905"},{"position":"right","hash":"f727b6a7cf060fbfebc4d0dab39fd5df8500eec3d8eefdd7cadab4b8f87f12f3"},{"position":"right","hash":"d352d16343b01e6f068b6408c16163d53a4b563a294db102b353797115d117da"},{"position":"right","hash":"76814fde9b24e95060b947acfe4cb29b0c1bbb89946e8d04e8a2e382bef53f5a"},{"position":"right","hash":"9708c78ebe7e949ec130817e09a16b5de7a454a3986cabf834554fcc8d8ebcae"},{"position":"right","hash":"8f4dca33b2561f1875dec2e8b3dea019fd62699f593cae31f045914323871256"},{"position":"right","hash":"3f3eb1d7c63efadefbe47418ed9e9dc4e6c18e605e302c7d4e617ca0088f5e94"}]},{"coderNumber":1500,"tree":"archive3k","label":"Vibe Coder #1500 (3,000 Archive - sealed)","leafIndex":1499,"leafCount":3000,"record":{"ak":"sprite","n":1500,"s":"sealed","t":"common"},"leafHash":"6756a331a45d7ec0c7ade9055d7b3c20cdd64a5d29169c5e573b0caf7ca65c82","root":"a258a445a395bba25366b7492f52b31a1457550a0929afbb086ada996894be63","proof":[{"position":"left","hash":"5dbdc3e4cf83319df5ccdfd24716b5023106f7e1dd1ae1e033d9fe82f85e67dc"},{"position":"left","hash":"80d42b3a29d92829cb0d700d6d8923c256d08e3d5d4b48aa42e9d35e887c72b2"},{"position":"right","hash":"89e01ef7b1f0fa0240dc95e7ad7aa9bd271de9102e695080763fa2c01b1ccc13"},{"position":"left","hash":"3ca661afb2b108dece9058524f98f05ce95951c048bd4dbe7c2763195dbbd2ac"},{"position":"left","hash":"92219fe2eb126d83236cc130281b3fcc39240bea72f467bbf71cccd7c6df8231"},{"position":"right","hash":"861d81b22d763b46a4faf75e17edd7f639382af01e73862f3728e218682c035c"},{"position":"left","hash":"66e27fe3d20a9bc71075140b4b83e3ae427187ee036933b53e2f0e0063ba1ab5"},{"position":"left","hash":"3a153d0ea8592c4f47a03944145cc0135bf506da213172a11a4f75a2b7a41c7e"},{"position":"left","hash":"25b12747bb6a2be8e1de783fdeee575292c8f7baf3a636fcda701619d62c7201"},{"position":"right","hash":"eb553d2eb0ff7aa146151706ed8466ef32f40874b9d1b8c99123a8eb40249569"},{"position":"left","hash":"16dfbda0c9b4a06faffeb996d73847ef8a4667d8a781aeb48e4449c2a9e0196a"},{"position":"right","hash":"3f3eb1d7c63efadefbe47418ed9e9dc4e6c18e605e302c7d4e617ca0088f5e94"}]},{"coderNumber":2993,"tree":"archive3k","label":"Vibe Coder #2993 (3,000 Archive - genesis)","leafIndex":2992,"leafCount":3000,"record":{"ak":"onchain","n":2993,"s":"genesis","t":"uncommon"},"leafHash":"b7afdbc9908a1b8748a6bbfa12ded08883f155c3f3dfe220c7fbfef007bfabb5","root":"a258a445a395bba25366b7492f52b31a1457550a0929afbb086ada996894be63","proof":[{"position":"right","hash":"44fc0463a5bf5e7602ae2a59b96f6fa3810124c6f07147839ea30d480908451e"},{"position":"right","hash":"386aa02c7a6d9b071b5696f96589b5a8c58821a73bcb57abffe9fff00f32fe84"},{"position":"right","hash":"bd5a0349ee3760337103b3af67354589f4a09336836af17cc24f9e7ce8e77138"},{"position":"left","hash":"c57fb19e70fc33fdd7e8eda38618809f0b9317fe6f8aa9532b1d5bba9270e9bc"},{"position":"left","hash":"588a2d79822af11e09abbd199dfb289881ab93531b554e0211e97a571f6971c8"},{"position":"left","hash":"c0617954ecf3bd2bb02aed40a9502aba3235b53f364b66ae8a0708bba4448607"},{"position":"left","hash":"afb6bc36992d4be151130f716106038a725006cf128dcf04bd9599a610deca10"},{"position":"left","hash":"5ceb9fcea187205ad3326fb2b5f50d38422105d7a3bbf3165b0557880f1a8c7b"},{"position":"left","hash":"888c338d93a5e2a8142e3db5e6fa4db933f99d0691b96264651fb319733700e4"}]}]}}</script>
-  <script>(()=>{function Ge(e){return e instanceof Uint8Array||ArrayBuffer.isView(e)&&e.constructor.name==="Uint8Array"}function Xe(e,t=""){if(!Number.isSafeInteger(e)||e<0){let n=t&&`"${t}" `;throw new Error(`${n}expected integer >= 0, got ${e}`)}}function H(e,t,n=""){let o=Ge(e),r=e?.length,i=t!==void 0;if(!o||i&&r!==t){let s=n&&`"${n}" `,a=i?` of length ${t}`:"",y=o?`length=${r}`:`type=${typeof e}`;throw new Error(s+"expected Uint8Array"+a+", got "+y)}return e}function Ye(e,t=!0){if(e.destroyed)throw new Error("Hash instance has been destroyed");if(t&&e.finished)throw new Error("Hash#digest() has already been called")}function xt(e,t){H(e,void 0,"digestInto() output");let n=t.outputLen;if(e.length<n)throw new Error('"digestInto() output" expected to be of length >='+n)}function mt(e){return new Uint32Array(e.buffer,e.byteOffset,Math.floor(e.byteLength/4))}function Je(...e){for(let t=0;t<e.length;t++)e[t].fill(0)}var rn=new Uint8Array(new Uint32Array([287454020]).buffer)[0]===68;function sn(e){return e<<24&4278190080|e<<8&16711680|e>>>8&65280|e>>>24&255}function cn(e){for(let t=0;t<e.length;t++)e[t]=sn(e[t]);return e}var ze=rn?e=>e:cn;function qe(...e){let t=0;for(let o=0;o<e.length;o++){let r=e[o];H(r),t+=r.length}let n=new Uint8Array(t);for(let o=0,r=0;o<e.length;o++){let i=e[o];n.set(i,r),r+=i.length}return n}function bt(e,t={}){let n=(r,i)=>e(i).update(r).digest(),o=e(void 0);return n.outputLen=o.outputLen,n.blockLen=o.blockLen,n.create=r=>e(r),Object.assign(n,t),Object.freeze(n)}function Et(e=32){let t=typeof globalThis=="object"?globalThis.crypto:null;if(typeof t?.getRandomValues!="function")throw new Error("crypto.getRandomValues must be defined");return t.getRandomValues(new Uint8Array(e))}var We=e=>({oid:Uint8Array.from([6,9,96,134,72,1,101,3,4,2,e])});function wt(e,t=""){if(typeof e!="boolean"){let n=t&&`"${t}" `;throw new Error(n+"expected boolean, got type="+typeof e)}return e}var Pe=BigInt(4294967295),At=BigInt(32);function an(e,t=!1){return t?{h:Number(e&Pe),l:Number(e>>At&Pe)}:{h:Number(e>>At&Pe)|0,l:Number(e&Pe)|0}}function kt(e,t=!1){let n=e.length,o=new Uint32Array(n),r=new Uint32Array(n);for(let i=0;i<n;i++){let{h:s,l:a}=an(e[i],t);[o[i],r[i]]=[s,a]}return[o,r]}var vt=(e,t,n)=>e<<n|t>>>32-n,It=(e,t,n)=>t<<n|e>>>32-n,Lt=(e,t,n)=>t<<n-32|e>>>64-n,Tt=(e,t,n)=>e<<n-32|t>>>64-n;var ln=BigInt(0),Se=BigInt(1),fn=BigInt(2),un=BigInt(7),dn=BigInt(256),pn=BigInt(113),Mt=[],Ot=[],Ct=[];for(let e=0,t=Se,n=1,o=0;e<24;e++){[n,o]=[o,(2*n+3*o)%5],Mt.push(2*(5*o+n)),Ot.push((e+1)*(e+2)/2%64);let r=ln;for(let i=0;i<7;i++)t=(t<<Se^(t>>un)*pn)%dn,t&fn&&(r^=Se<<(Se<<BigInt(i))-Se);Ct.push(r)}var Rt=kt(Ct,!0),hn=Rt[0],yn=Rt[1],St=(e,t,n)=>n>32?Lt(e,t,n):vt(e,t,n),Bt=(e,t,n)=>n>32?Tt(e,t,n):It(e,t,n);function gn(e,t=24){let n=new Uint32Array(10);for(let o=24-t;o<24;o++){for(let s=0;s<10;s++)n[s]=e[s]^e[s+10]^e[s+20]^e[s+30]^e[s+40];for(let s=0;s<10;s+=2){let a=(s+8)%10,y=(s+2)%10,A=n[y],d=n[y+1],S=St(A,d,1)^n[a],U=Bt(A,d,1)^n[a+1];for(let k=0;k<50;k+=10)e[s+k]^=S,e[s+k+1]^=U}let r=e[2],i=e[3];for(let s=0;s<24;s++){let a=Ot[s],y=St(r,i,a),A=Bt(r,i,a),d=Mt[s];r=e[d],i=e[d+1],e[d]=y,e[d+1]=A}for(let s=0;s<50;s+=10){for(let a=0;a<10;a++)n[a]=e[s+a];for(let a=0;a<10;a++)e[s+a]^=~n[(a+2)%10]&n[(a+4)%10]}e[0]^=hn[o],e[1]^=yn[o]}Je(n)}var Ze=class e{state;pos=0;posOut=0;finished=!1;state32;destroyed=!1;blockLen;suffix;outputLen;enableXOF=!1;rounds;constructor(t,n,o,r=!1,i=24){if(this.blockLen=t,this.suffix=n,this.outputLen=o,this.enableXOF=r,this.rounds=i,Xe(o,"outputLen"),!(0<t&&t<200))throw new Error("only keccak-f1600 function is supported");this.state=new Uint8Array(200),this.state32=mt(this.state)}clone(){return this._cloneInto()}keccak(){ze(this.state32),gn(this.state32,this.rounds),ze(this.state32),this.posOut=0,this.pos=0}update(t){Ye(this),H(t);let{blockLen:n,state:o}=this,r=t.length;for(let i=0;i<r;){let s=Math.min(n-this.pos,r-i);for(let a=0;a<s;a++)o[this.pos++]^=t[i++];this.pos===n&&this.keccak()}return this}finish(){if(this.finished)return;this.finished=!0;let{state:t,suffix:n,pos:o,blockLen:r}=this;t[o]^=n,(n&128)!==0&&o===r-1&&this.keccak(),t[r-1]^=128,this.keccak()}writeInto(t){Ye(this,!1),H(t),this.finish();let n=this.state,{blockLen:o}=this;for(let r=0,i=t.length;r<i;){this.posOut>=o&&this.keccak();let s=Math.min(o-this.posOut,i-r);t.set(n.subarray(this.posOut,this.posOut+s),r),this.posOut+=s,r+=s}return t}xofInto(t){if(!this.enableXOF)throw new Error("XOF is not possible for this instance");return this.writeInto(t)}xof(t){return Xe(t),this.xofInto(new Uint8Array(t))}digestInto(t){if(xt(t,this),this.finished)throw new Error("digest() was already called");return this.writeInto(t),this.destroy(),t}digest(){return this.digestInto(new Uint8Array(this.outputLen))}destroy(){this.destroyed=!0,Je(this.state)}_cloneInto(t){let{blockLen:n,suffix:o,outputLen:r,rounds:i,enableXOF:s}=this;return t||=new e(n,o,r,s,i),t.state32.set(this.state32),t.pos=this.pos,t.posOut=this.posOut,t.finished=this.finished,t.rounds=i,t.suffix=o,t.outputLen=r,t.enableXOF=s,t.destroyed=this.destroyed,t}};var Nt=(e,t,n,o={})=>bt((r={})=>new Ze(t,e,r.dkLen===void 0?n:r.dkLen,!0),o),_t=Nt(31,168,16,We(11)),W=Nt(31,136,32,We(12));function Qe(e){if(!Number.isSafeInteger(e)||e<0||e>4294967295)throw new Error("wrong u32 integer:"+e);return e}function Ht(e){return Qe(e),(e&e-1)===0&&e!==0}function et(e,t){Qe(e);let n=0;for(let o=0;o<t;o++,e>>>=1)n=n<<1|e&1;return n}function Ut(e){return Qe(e),31-Math.clz32(e)}function Pt(e){let t=e.length;if(t<2||!Ht(t))throw new Error("n must be a power of 2 and greater than 1. Got "+t);let n=Ut(t);for(let o=0;o<t;o++){let r=et(o,n);if(o<r){let i=e[o];e[o]=e[r],e[r]=i}}return e}var tt=(e,t)=>{let{N:n,roots:o,dit:r,invertButterflies:i=!1,skipStages:s=0,brp:a=!0}=t,y=Ut(n);if(!Ht(n))throw new Error("FFT: Polynomial size should be power of two");let A=r!==i;return d=>{if(d.length!==n)throw new Error("FFT: wrong Polynomial length");r&&a&&Pt(d);for(let S=0,U=1;S<y-s;S++){let k=r?S+1+s:y-S,P=1<<k,L=P>>1,le=n>>k;for(let D=0;D<n;D+=P)for(let x=0,p=U++;x<L;x++){let v=i?r?n-p:p:x*le,F=D+x,_=D+x+L,B=o[v],M=d[_],T=d[F];if(A){let R=e.mul(M,B);d[F]=e.add(T,R),d[_]=e.sub(T,R)}else i?(d[F]=e.add(M,T),d[_]=e.mul(e.sub(M,T),B)):(d[F]=e.add(T,M),d[_]=e.mul(e.sub(T,M),B))}}return!r&&a&&Pt(d),d}};var nt=Et;function ot(e,t){if(e.length!==t.length)return!1;let n=0;for(let o=0;o<e.length;o++)n|=e[o]^t[o];return n===0}function rt(e){if(typeof e!="object"||e===null||Ge(e))throw new Error("expected opts to be an object")}function He(e){rt(e),e.context!==void 0&&H(e.context,void 0,"opts.context")}function Ue(e){He(e),e.extraEntropy!==!1&&e.extraEntropy!==void 0&&H(e.extraEntropy,void 0,"opts.extraEntropy")}function Be(e,...t){let n=r=>typeof r=="number"?r:r.bytesLen,o=t.reduce((r,i)=>r+n(i),0);return{bytesLen:o,encode:r=>{let i=new Uint8Array(o);for(let s=0,a=0;s<t.length;s++){let y=t[s],A=n(y),d=typeof y=="number"?r[s]:y.encode(r[s]);H(d,A,e),i.set(d,a),typeof y!="number"&&d.fill(0),a+=A}return i},decode:r=>{H(r,o,e);let i=[];for(let s of t){let a=n(s),y=r.subarray(0,a);i.push(typeof s=="number"?y:s.decode(y)),r=r.subarray(a)}return i}}}function we(e,t){let n=t*e.bytesLen;return{bytesLen:n,encode:o=>{if(o.length!==t)throw new Error(`vecCoder.encode: wrong length=${o.length}. Expected: ${t}`);let r=new Uint8Array(n);for(let i=0,s=0;i<o.length;i++){let a=e.encode(o[i]);r.set(a,s),a.fill(0),s+=a.length}return r},decode:o=>{H(o,n);let r=[];for(let i=0;i<o.length;i+=e.bytesLen)r.push(e.decode(o.subarray(i,i+e.bytesLen)));return r}}}function ae(...e){for(let t of e)if(Array.isArray(t))for(let n of t)n.fill(0);else t.fill(0)}function st(e){return(1<<e)-1}var $t=Uint8Array.of();function it(e,t=$t){if(H(e),H(t),t.length>255)throw new Error("context should be less than 255 bytes");return qe(new Uint8Array([0,t.length]),t,e)}var xn=Uint8Array.from([6,9,96,134,72,1,101,3,4,2]);function Ft(e,t=0){if(!e.oid||!ot(e.oid.subarray(0,10),xn))throw new Error("hash.oid is invalid: expected NIST hash");let n=e.outputLen*8/2;if(t>n)throw new Error("Pre-hash security strength too low: "+n+", required: "+t)}function ct(e,t,n=$t){if(H(t),H(n),n.length>255)throw new Error("context should be less than 255 bytes");let o=e(t);return qe(new Uint8Array([1,n.length]),n,e.oid,o)}var Dt=e=>{let{newPoly:t,N:n,Q:o,F:r,ROOT_OF_UNITY:i,brvBits:s,isKyber:a}=e,y=(x,p=o)=>{let v=x%p|0;return(v>=0?v|0:p+v|0)|0},A=(x,p=o)=>{let v=y(x,p)|0;return(v>p>>1?v-p|0:v)|0};function d(){let x=t(n);for(let p=0;p<n;p++){let v=et(p,s),F=BigInt(i)**BigInt(v)%BigInt(o);x[p]=Number(F)|0}return x}let S=d(),U={add:(x,p)=>y((x|0)+(p|0))|0,sub:(x,p)=>y((x|0)-(p|0))|0,mul:(x,p)=>y((x|0)*(p|0))|0,inv:x=>{throw new Error("not implemented")}},k={N:n,roots:S,invertButterflies:!0,skipStages:a?1:0,brp:!1},P=tt(U,{dit:!1,...k}),L=tt(U,{dit:!0,...k});return{mod:y,smod:A,nttZetas:S,NTT:{encode:x=>P(x),decode:x=>{L(x);for(let p=0;p<x.length;p++)x[p]=y(r*x[p]);return x}},bitsCoder:(x,p)=>{let v=st(x),F=x*(n/8);return{bytesLen:F,encode:_=>{let B=new Uint8Array(F);for(let M=0,T=0,R=0,b=0;M<_.length;M++)for(T|=(p.encode(_[M])&v)<<R,R+=x;R>=8;R-=8,T>>=8)B[b++]=T&st(R);return B},decode:_=>{let B=t(n);for(let M=0,T=0,R=0,b=0;M<_.length;M++)for(T|=_[M]<<R,R+=8;R>=x;R-=x,T>>=x)B[b++]=p.decode(T&v);return B}}}}},Kt=e=>(t,n)=>{n||(n=e.blockLen);let o=new Uint8Array(t.length+2);o.set(t);let r=t.length,i=new Uint8Array(n),s=e.create({}),a=0,y=0;return{stats:()=>({calls:a,xofs:y}),get:(A,d)=>(o[r+0]=A,o[r+1]=d,s.destroy(),s=e.create({}).update(o),a++,()=>(y++,s.xofInto(i))),clean:()=>{s.destroy(),ae(i,o)}}},$e=Kt(_t),Fe=Kt(W);function jt(e){rt(e),e.externalMu!==void 0&&wt(e.externalMu,"opts.externalMu")}var C=256,me=8380417,mn=1753,bn=8347681,ke=13,at=Math.floor((me-1)/88)|0,lt=Math.floor((me-1)/32)|0,ft={2:{K:4,L:4,D:ke,GAMMA1:2**17,GAMMA2:at,TAU:39,ETA:2,OMEGA:80},3:{K:6,L:5,D:ke,GAMMA1:2**19,GAMMA2:lt,TAU:49,ETA:4,OMEGA:55},5:{K:8,L:7,D:ke,GAMMA1:2**19,GAMMA2:lt,TAU:60,ETA:2,OMEGA:75}},ee=e=>new Int32Array(e),{mod:Ae,smod:Ke,NTT:Y,bitsCoder:En}=Dt({N:C,Q:me,F:bn,ROOT_OF_UNITY:mn,newPoly:ee,isKyber:!1,brvBits:8}),Vt=e=>e,Me=(e,t=Vt,n=Vt)=>En(e,{encode:o=>t(n(o)),decode:o=>n(t(o))}),ge=(e,t)=>{for(let n=0;n<e.length;n++)e[n]=Ae(e[n]+t[n]);return e},Gt=(e,t)=>{for(let n=0;n<e.length;n++)e[n]=Ae(e[n]-t[n]);return e},wn=e=>{for(let t=0;t<C;t++)e[t]<<=ke;return e},Oe=(e,t)=>{for(let n=0;n<C;n++)if(Math.abs(Ke(e[n]))>=t)return!0;return!1},xe=(e,t)=>{let n=ee(C);for(let o=0;o<e.length;o++)n[o]=Ae(e[o]*t[o]);return n};function De(e){let t=ee(C);for(let n=0;n<C;){let o=e();if(o.length%3)throw new Error("RejNTTPoly: unaligned block");for(let r=0;n<C&&r<=o.length-3;r+=3){let i=(o[r+0]|o[r+1]<<8|o[r+2]<<16)&8388607;i<me&&(t[n++]=i)}}return t}function ut(e){let{K:t,L:n,GAMMA1:o,GAMMA2:r,TAU:i,ETA:s,OMEGA:a}=e,{CRH_BYTES:y,TR_BYTES:A,C_TILDE_BYTES:d,XOF128:S,XOF256:U,securityLevel:k}=e;if(![2,4].includes(s))throw new Error("Wrong ETA");if(![1<<17,1<<19].includes(o))throw new Error("Wrong GAMMA1");if(![at,lt].includes(r))throw new Error("Wrong GAMMA2");let P=i*s,L=c=>{let u=Ae(c),f=Ke(u,2*r)|0;return u-f===me-1?{r1:0,r0:f-1|0}:{r1:Math.floor((u-f)/(2*r))|0,r0:f}},le=c=>L(c).r1,D=c=>L(c).r0,x=(c,u)=>c<=r||c>me-r||c===me-r&&u===0?0:1,p=(c,u)=>{let f=Math.floor((me-1)/(2*r)),{r1:l,r0:g}=L(u);return c===1?g>0?Ae(l+1,f)|0:Ae(l-1,f)|0:l|0},v=c=>{let u=Ae(c),f=Ke(u,2**ke)|0;return{r1:Math.floor((u-f)/2**ke)|0,r0:f}},F={bytesLen:a+t,encode:c=>{if(c===!1)throw new Error("hint.encode: hint is false");let u=new Uint8Array(a+t);for(let f=0,l=0;f<t;f++){for(let g=0;g<C;g++)c[f][g]!==0&&(u[l++]=g);u[a+f]=l}return u},decode:c=>{let u=[],f=0;for(let l=0;l<t;l++){let g=ee(C);if(c[a+l]<f||c[a+l]>a)return!1;for(let w=f;w<c[a+l];w++){if(w>f&&c[w]<=c[w-1])return!1;g[c[w]]=1}f=c[a+l],u.push(g)}for(let l=f;l<a;l++)if(c[l]!==0)return!1;return u}},_=Me(s===2?3:4,c=>s-c,c=>{if(!(-s<=c&&c<=s))throw new Error(`malformed key s1/s3 ${c} outside of ETA range [${-s}, ${s}]`);return c}),B=Me(13,c=>(1<<ke-1)-c),M=Me(10),T=Me(o===1<<17?18:20,c=>Ke(o-c)),R=Me(r===at?6:4),b=we(R,t),re=Be("publicKey",32,we(M,t)),oe=Be("secretKey",32,32,A,we(_,n),we(_,t),we(B,t)),se=Be("signature",d,we(T,n),F),de=s===2?c=>c<15?2-c%5:!1:c=>c<9?4-c:!1;function pe(c){let u=ee(C);for(let f=0;f<C;){let l=c();for(let g=0;f<C&&g<l.length;g+=1){let w=de(l[g]&15),K=de(l[g]>>4&15);w!==!1&&(u[f++]=w),f<C&&K!==!1&&(u[f++]=K)}}return u}let he=c=>{let u=ee(C),f=W.create({}).update(c),l=new Uint8Array(W.blockLen);f.xofInto(l);let g=l.slice(0,8);for(let w=C-i,K=8,J=0,I=0;w<C;w++){let j=w+1;for(;j>w;)j=l[K++],!(K<W.blockLen)&&(f.xofInto(l),K=0);u[w]=u[j],u[j]=1-((g[J]>>I++&1)<<1),I>=8&&(J++,I=0)}return u},m=c=>{let u=ee(C),f=ee(C);for(let l=0;l<c.length;l++){let{r0:g,r1:w}=v(c[l]);u[l]=g,f[l]=w}return{r0:u,r1:f}},E=(c,u)=>{for(let f=0;f<C;f++)c[f]=p(u[f],c[f]);return c},N=(c,u)=>{let f=ee(C),l=0;for(let g=0;g<C;g++){let w=x(c[g],u[g]);f[g]=w,l+=w}return{v:f,cnt:l}},te=32,$=Be("seed",32,64,32),G={info:{type:"internal-ml-dsa"},lengths:{secretKey:oe.bytesLen,publicKey:re.bytesLen,seed:32,signature:se.bytesLen,signRand:te},keygen:c=>{let u=new Uint8Array(34),f=c===void 0;f&&(c=nt(32)),H(c,32,"seed"),u.set(c),f&&ae(c),u[32]=t,u[33]=n;let[l,g,w]=$.decode(W(u,{dkLen:$.bytesLen})),K=U(g),J=[];for(let h=0;h<n;h++)J.push(pe(K.get(h&255,h>>8&255)));let I=[];for(let h=n;h<n+t;h++)I.push(pe(K.get(h&255,h>>8&255)));let j=J.map(h=>Y.encode(h.slice())),V=[],z=[],fe=S(l),X=ee(C);for(let h=0;h<t;h++){ae(X);for(let Q=0;Q<n;Q++){let ce=De(fe.get(Q,h));ge(X,xe(ce,j[Q]))}Y.decode(X);let{r0:ne,r1:Z}=m(ge(X,I[h]));V.push(ne),z.push(Z)}let ie=re.encode([l,z]),ue=W(ie,{dkLen:A}),ve=oe.encode([l,w,ue,J,I,V]);return fe.clean(),K.clean(),ae(l,g,w,J,I,j,X,V,z,ue,u),{publicKey:ie,secretKey:ve}},getPublicKey:c=>{let[u,f,l,g,w,K]=oe.decode(c),J=S(u),I=g.map(z=>Y.encode(z.slice())),j=[],V=ee(C);for(let z=0;z<t;z++){V.fill(0);for(let X=0;X<n;X++){let ie=De(J.get(X,z));ge(V,xe(ie,I[X]))}Y.decode(V),ge(V,w[z]);let{r1:fe}=m(V);j.push(fe)}return J.clean(),ae(V,I,K,g,w),re.encode([u,j])},sign:(c,u,f={})=>{Ue(f),jt(f);let{extraEntropy:l,externalMu:g=!1}=f,[w,K,J,I,j,V]=oe.decode(u),z=[],fe=S(w);for(let h=0;h<t;h++){let ne=[];for(let Z=0;Z<n;Z++)ne.push(De(fe.get(Z,h)));z.push(ne)}fe.clean();for(let h=0;h<n;h++)Y.encode(I[h]);for(let h=0;h<t;h++)Y.encode(j[h]),Y.encode(V[h]);let X=g?c:W.create({dkLen:y}).update(J).update(c).digest(),ie=l===!1?new Uint8Array(32):l===void 0?nt(te):l;H(ie,32,"extraEntropy");let ue=W.create({dkLen:y}).update(K).update(ie).update(X).digest();H(ue,y);let ve=U(ue,T.bytesLen);e:for(let h=0;;){let ne=[];for(let O=0;O<n;O++,h++)ne.push(T.decode(ve.get(h&255,h>>8)()));let Z=ne.map(O=>Y.encode(O.slice())),Q=[];for(let O=0;O<t;O++){let Te=ee(C);for(let ye=0;ye<n;ye++)ge(Te,xe(z[O][ye],Z[ye]));Y.decode(Te),Q.push(Te)}let ce=Q.map(O=>O.map(le)),Le=W.create({dkLen:d}).update(X).update(b.encode(ce)).digest(),Ne=Y.encode(he(Le)),_e=I.map(O=>xe(O,Ne));for(let O=0;O<n;O++)if(ge(Y.decode(_e[O]),ne[O]),Oe(_e[O],o-P))continue e;let ht=0,Ve=[];for(let O=0;O<t;O++){let Te=Y.decode(xe(j[O],Ne)),ye=Gt(Q[O],Te).map(D);if(Oe(ye,r-P))continue e;let yt=Y.decode(xe(V[O],Ne));if(Oe(yt,r))continue e;ge(ye,yt);let gt=N(ye,ce[O]);Ve.push(gt.v),ht+=gt.cnt}if(ht>a)continue;ve.clean();let on=se.encode([Le,_e,Ve]);return ae(Le,_e,Ve,Ne,ce,Q,Z,ne,ue,X,I,j,V,...z),on}throw new Error("Unreachable code path reached, report this error")},verify:(c,u,f,l={})=>{jt(l);let{externalMu:g=!1}=l,[w,K]=re.decode(f),J=W(f,{dkLen:A});if(c.length!==se.bytesLen)return!1;let[I,j,V]=se.decode(c);if(V===!1)return!1;for(let h=0;h<n;h++)if(Oe(j[h],o-P))return!1;let z=g?u:W.create({dkLen:y}).update(J).update(u).digest(),fe=Y.encode(he(I)),X=j.map(h=>h.slice());for(let h=0;h<n;h++)Y.encode(X[h]);let ie=[],ue=S(w);for(let h=0;h<t;h++){let ne=xe(Y.encode(wn(K[h])),fe),Z=ee(C);for(let ce=0;ce<n;ce++){let Le=De(ue.get(ce,h));ge(Z,xe(Le,X[ce]))}let Q=Y.decode(Gt(Z,ne));ie.push(E(Q,V[h]))}ue.clean();let ve=W.create({dkLen:d}).update(z).update(b.encode(ie)).digest();for(let h of V)if(!(h.reduce((Z,Q)=>Z+Q,0)<=a))return!1;for(let h of j)if(Oe(h,o-P))return!1;return ot(I,ve)}};return{info:{type:"ml-dsa"},internal:G,securityLevel:k,keygen:G.keygen,lengths:G.lengths,getPublicKey:G.getPublicKey,sign:(c,u,f={})=>{Ue(f);let l=it(c,f.context),g=G.sign(l,u,f);return ae(l),g},verify:(c,u,f,l={})=>(He(l),G.verify(c,it(u,l.context),f)),prehash:c=>(Ft(c,k),{info:{type:"hashml-dsa"},securityLevel:k,lengths:G.lengths,keygen:G.keygen,getPublicKey:G.getPublicKey,sign:(u,f,l={})=>{Ue(l);let g=ct(c,u,l.context),w=G.sign(g,f,l);return ae(g),w},verify:(u,f,l,g={})=>(He(g),G.verify(u,ct(c,f,g.context),l))})}}var Zn=ut({...ft[2],CRH_BYTES:64,TR_BYTES:64,C_TILDE_BYTES:32,XOF128:$e,XOF256:Fe,securityLevel:128}),be=ut({...ft[3],CRH_BYTES:64,TR_BYTES:64,C_TILDE_BYTES:48,XOF128:$e,XOF256:Fe,securityLevel:192}),Qn=ut({...ft[5],CRH_BYTES:64,TR_BYTES:64,C_TILDE_BYTES:64,XOF128:$e,XOF256:Fe,securityLevel:256});var Xt=Object.freeze(["algorithm","archive3kMerkleRoot","archiveCount","createdAt","creatorVault","genesisCount","genesisMerkleRoot","parentInscriptionId","parentInscriptionNumber","protocol"]),Yt=Object.freeze({hash:"SHA-256",leafPrefixHex:"00",nodePrefixHex:"01",oddNodeStrategy:"promote",serialization:"canonical-json-sorted-keys"}),An=/^[0-9a-f]+$/,kn=/^[0-9a-f]{64}$/;function zt(e){if(!e||typeof e!="object"||Array.isArray(e))return!1;let t=Object.keys(e).sort();if(t.length!==Xt.length)return!1;for(let n=0;n<t.length;n++)if(t[n]!==Xt[n])return!1;return!0}function qt(e){if(!e||typeof e!="object"||Array.isArray(e))return!1;let t=Object.keys(Yt).sort();if(Object.keys(e).sort().length!==t.length)return!1;for(let o of t)if(e[o]!==Yt[o])return!1;return!0}function Ie(e){if(e===null)return"null";let t=typeof e;if(t==="boolean")return e?"true":"false";if(t==="number"){if(!Number.isFinite(e))throw new TypeError("canonicalJson cannot serialize non-finite numbers");return Object.is(e,-0)?"0":JSON.stringify(e)}if(t==="string")return JSON.stringify(e);if(Array.isArray(e)){let n=new Array(e.length);for(let o=0;o<e.length;o++){let r=e[o];n[o]=Ie(r===void 0?null:r)}return"["+n.join(",")+"]"}if(t==="object")return"{"+Object.keys(e).filter(o=>e[o]!==void 0).sort().map(o=>JSON.stringify(o)+":"+Ie(e[o])).join(",")+"}";throw new TypeError(`canonicalJson unsupported type: ${t}`)}function je(e){return new TextEncoder().encode(e)}function Jt(e){if(!(e instanceof Uint8Array))throw new TypeError("bytesToHex expects Uint8Array");let t="";for(let n=0;n<e.length;n++)t+=e[n].toString(16).padStart(2,"0");return t}function Ce(e){if(typeof e!="string")throw new TypeError("hexToBytes expects a string");if(e.length===0||e.length%2!==0||!An.test(e))throw new RangeError("Invalid strict lowercase hex string");let t=new Uint8Array(e.length/2);for(let n=0;n<t.length;n++)t[n]=parseInt(e.slice(n*2,n*2+2),16);return t}function Ee(e){return typeof e=="string"&&kn.test(e)}function Wt(...e){let t=0;for(let r of e)t+=r.length;let n=new Uint8Array(t),o=0;for(let r of e)n.set(r,o),o+=r.length;return n}var vn=new Uint32Array([1116352408,1899447441,3049323471,3921009573,961987163,1508970993,2453635748,2870763221,3624381080,310598401,607225278,1426881987,1925078388,2162078206,2614888103,3248222580,3835390401,4022224774,264347078,604807628,770255983,1249150122,1555081692,1996064986,2554220882,2821834349,2952996808,3210313671,3336571891,3584528711,113926993,338241895,666307205,773529912,1294757372,1396182291,1695183700,1986661051,2177026350,2456956037,2730485921,2820302411,3259730800,3345764771,3516065817,3600352804,4094571909,275423344,430227734,506948616,659060556,883997877,958139571,1322822218,1537002063,1747873779,1955562222,2024104815,2227730452,2361852424,2428436474,2756734187,3204031479,3329325298]);function In(e){let t=e.length,n=Math.floor(t/536870912),o=t<<3>>>0,r=Math.ceil((t+9)/64)*64,i=new Uint8Array(r);i.set(e),i[t]=128;let s=new DataView(i.buffer);s.setUint32(r-8,n,!1),s.setUint32(r-4,o,!1);let a=1779033703,y=3144134277,A=1013904242,d=2773480762,S=1359893119,U=2600822924,k=528734635,P=1541459225,L=new Uint32Array(64);for(let x=0;x<r;x+=64){for(let b=0;b<16;b++)L[b]=s.getUint32(x+b*4,!1);for(let b=16;b<64;b++){let re=(L[b-15]>>>7|L[b-15]<<25)^(L[b-15]>>>18|L[b-15]<<14)^L[b-15]>>>3,oe=(L[b-2]>>>17|L[b-2]<<15)^(L[b-2]>>>19|L[b-2]<<13)^L[b-2]>>>10;L[b]=L[b-16]+re+L[b-7]+oe>>>0}let p=a,v=y,F=A,_=d,B=S,M=U,T=k,R=P;for(let b=0;b<64;b++){let re=(B>>>6|B<<26)^(B>>>11|B<<21)^(B>>>25|B<<7),oe=B&M^~B&T,se=R+re+oe+vn[b]+L[b]>>>0,de=(p>>>2|p<<30)^(p>>>13|p<<19)^(p>>>22|p<<10),pe=p&v^p&F^v&F,he=de+pe>>>0;R=T,T=M,M=B,B=_+se>>>0,_=F,F=v,v=p,p=se+he>>>0}a=a+p>>>0,y=y+v>>>0,A=A+F>>>0,d=d+_>>>0,S=S+B>>>0,U=U+M>>>0,k=k+T>>>0,P=P+R>>>0}let le=new Uint8Array(32),D=new DataView(le.buffer);return D.setUint32(0,a,!1),D.setUint32(4,y,!1),D.setUint32(8,A,!1),D.setUint32(12,d,!1),D.setUint32(16,S,!1),D.setUint32(20,U,!1),D.setUint32(24,k,!1),D.setUint32(28,P,!1),le}async function Re(e){let t=e instanceof Uint8Array?e:je(String(e));if(globalThis.crypto&&globalThis.crypto.subtle&&typeof globalThis.crypto.subtle.digest=="function"){let n=await globalThis.crypto.subtle.digest("SHA-256",t);return Jt(new Uint8Array(n))}return Jt(In(t))}async function dt(e){let t=je(Ie(e));return Re(Wt(new Uint8Array([0]),t))}async function Ln(e,t){let n=Ce(e),o=Ce(t);return Re(Wt(new Uint8Array([1]),n,o))}async function pt(e,t,n){if(!Ee(e)||!Ee(n)||!Array.isArray(t))return{valid:!1,computedRoot:null,steps:[],error:"Malformed leaf, proof, or root hash"};let o=e,r=[];for(let i=0;i<t.length;i++){let s=t[i];if(!s||s.position!=="left"&&s.position!=="right"||!Ee(s.hash))return{valid:!1,computedRoot:null,steps:r,error:`Invalid proof step at index ${i}`};let a=s.position==="left"?s.hash:o,y=s.position==="left"?o:s.hash,A=await Ln(a,y);r.push({level:i,position:s.position,sibling:s.hash,inputHash:o,outputHash:A}),o=A}return{valid:o===n,computedRoot:o,steps:r,error:o===n?null:"Computed Merkle root does not match expected root"}}var Tn="vibecoders-pqc-provenance-v1",Zt="NIST-FIPS-204-ML-DSA-65",Sn=126739508,Bn="c0de2afc06f0489ea5328e1f24c7af006ffc777dca83267a713d8374824bdfc2i0",Mn="bc1ptm54csr4aj3uhryneav6afe2k7lgvlkhzma7m8g940vrn9ftle5qds2dl6";function On(){let e=document.getElementById("pqc-manifest-data");if(!e)throw new Error("Embedded manifest script element not found");return JSON.parse(e.textContent)}function q(e){return String(e).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;").replace(/'/g,"&#39;")}function Qt(e,t=12,n=10){return typeof e!="string"||e.length<=t+n+3?String(e||""):`${e.slice(0,t)}...${e.slice(-n)}`}function Cn(e){return typeof e!="string"||e.length===0?"f":(e[0].toLowerCase()==="f"?"e":"f")+e.slice(1)}async function en(e,t,n,o){if(!e||typeof e!="object"||Array.isArray(e))return{ok:!1,error:`Malformed ${t} sample proof entry`};if(!e.record||typeof e.record!="object"||Array.isArray(e.record))return{ok:!1,error:`Sample proof for ${t} is missing record object`};if(e.tree!==t)return{ok:!1,error:`Sample proof tree mismatch: expected "${t}"`};if(e.leafCount!==o)return{ok:!1,error:`Sample proof leafCount mismatch: expected ${o}`};if(!Number.isInteger(e.leafIndex)||e.leafIndex<0||e.leafIndex>=o)return{ok:!1,error:"Sample proof leafIndex out of bounds"};let r=t==="genesis"?e.record.coderNumber:e.record.n;if(e.coderNumber!==r)return{ok:!1,error:"Sample proof coderNumber does not match record number"};if(e.root!==n)return{ok:!1,error:`Sample proof #${e.coderNumber} root does not match signed ${t} Merkle root`};let i;try{i=await dt(e.record)}catch(a){return{ok:!1,error:`Cannot hash sample proof #${e.coderNumber} record: ${a.message}`}}return i!==e.leafHash?{ok:!1,error:`Sample proof #${e.coderNumber} leafHash does not match canonical record`}:(await pt(i,e.proof,n)).valid?{ok:!0,error:null}:{ok:!1,error:`Sample proof #${e.coderNumber} Merkle inclusion path failed`}}async function Rn(e,t){let n=performance.now(),o={valid:!1,reason:"",elapsedMs:0,publicKeyBytes:0,signatureBytes:0,publicKeyFingerprint:null,payloadSha256:null,canonicalPayload:null,sigVerified:!1,expectedCountsOk:!1};if(!e||typeof e!="object"||Array.isArray(e)||!e.payload||typeof e.payload!="object"||Array.isArray(e.payload))return o.reason='Manifest JSON must be an object with a top-level "payload" object.',o.elapsedMs=performance.now()-n,o;let r,i;try{r=Ce(e.publicKeyHex),i=Ce(e.signatureHex)}catch(k){return o.reason=`Malformed strict lowercase hex in publicKeyHex or signatureHex: ${k.message}`,o.elapsedMs=performance.now()-n,o}if(o.publicKeyBytes=r.length,o.signatureBytes=i.length,r.length!==be.lengths.publicKey)return o.reason=`Invalid ML-DSA-65 public key length: expected ${be.lengths.publicKey} bytes, got ${r.length} bytes.`,o.elapsedMs=performance.now()-n,o;if(i.length!==be.lengths.signature)return o.reason=`Invalid ML-DSA-65 signature length: expected ${be.lengths.signature} bytes, got ${i.length} bytes.`,o.elapsedMs=performance.now()-n,o;let s=await Re(r);o.publicKeyFingerprint=s;let a;try{a=Ie(e.payload)}catch(k){return o.reason=`Cannot canonicalize manifest.payload: ${k.message}`,o.elapsedMs=performance.now()-n,o}let y=je(a);o.canonicalPayload=a,o.payloadSha256=await Re(y);let A=!1;try{A=be.verify(i,y,r)}catch(k){return o.reason=`ML-DSA-65 verifier threw an error: ${k.message}`,o.elapsedMs=performance.now()-n,o}if(o.sigVerified=A,o.elapsedMs=performance.now()-n,!A)return o.reason="Cryptographic ML-DSA-65 verification returned FALSE. Payload, public key, or signature was modified.",o;if(t&&s!==t)return o.reason="KEY SUBSTITUTION DETECTED: Public key does not match the pinned Vibe Coders creator key fingerprint.",o;if(e.manifestVersion!==1||e.algorithm!==Zt||e.fipsStandard!=="FIPS 204"||e.nistSecurityCategory!==3)return o.reason="Manifest envelope metadata (version, algorithm, or FIPS 204 category) was modified or missing.",o;if(!qt(e.merkleSpec))return o.reason="Manifest merkleSpec metadata was modified or missing.",o;if(e.publicKeyBytes!==be.lengths.publicKey||e.signatureBytes!==be.lengths.signature)return o.reason="Manifest declared publicKeyBytes or signatureBytes does not match NIST FIPS 204 ML-DSA-65 lengths.",o;if(!Ee(e.publicKeyFingerprint)||e.publicKeyFingerprint!==s)return o.reason="Embedded publicKeyFingerprint is missing or does not match SHA-256(publicKey).",o;if(!Ee(e.payloadSha256)||e.payloadSha256!==o.payloadSha256)return o.reason="Embedded payloadSha256 is missing or does not match SHA-256 of canonical manifest.payload.",o;let d=e.payload;if(!zt(d))return o.reason="Manifest payload contains unexpected or missing keys.",o;if(d.protocol!==Tn||d.algorithm!==Zt||d.parentInscriptionNumber!==Sn||d.parentInscriptionId!==Bn||d.creatorVault!==Mn||d.genesisCount!==150||d.archiveCount!==3e3||typeof d.createdAt!="string"||Number.isNaN(Date.parse(d.createdAt))||!Ee(d.genesisMerkleRoot)||!Ee(d.archive3kMerkleRoot))return o.reason="Payload metadata does not match Vibe Coders Parent #126739508 provenance bindings.",o;let S=e.sampleProofs?.genesis,U=e.sampleProofs?.archive3k;if(!Array.isArray(S)||S.length===0||!Array.isArray(U)||U.length===0)return o.reason="Manifest sampleProofs.genesis or sampleProofs.archive3k is missing or empty.",o;for(let k of S){let P=await en(k,"genesis",d.genesisMerkleRoot,d.genesisCount);if(!P.ok)return o.reason=`ML-DSA-65 payload signature matched, but embedded proof failed: ${P.error}`,o}for(let k of U){let P=await en(k,"archive3k",d.archive3kMerkleRoot,d.archiveCount);if(!P.ok)return o.reason=`ML-DSA-65 payload signature matched, but embedded proof failed: ${P.error}`,o}return o.valid=!0,o.expectedCountsOk=!0,o.reason="Canonical UTF-8 payload verified against 1,952-byte ML-DSA-65 public key with 3,309-byte FIPS 204 signature, plus all embedded Merkle proofs.",o}function tn(e){let t=[];if(Array.isArray(e?.sampleProofs?.genesis))for(let n of e.sampleProofs.genesis)n&&typeof n=="object"&&!Array.isArray(n)&&t.push({...n,_sourceTree:"genesis"});if(Array.isArray(e?.sampleProofs?.archive3k))for(let n of e.sampleProofs.archive3k)n&&typeof n=="object"&&!Array.isArray(n)&&t.push({...n,_sourceTree:"archive3k"});return t}function nn(){let e=On(),t=JSON.stringify(e,null,2),n=structuredClone(e),o="genesis:20",r=!1,i=document.getElementById("status-card"),s=document.getElementById("status-badge"),a=document.getElementById("status-headline"),y=document.getElementById("status-detail"),A=document.getElementById("status-meta"),d=document.getElementById("metric-pk-fp"),S=document.getElementById("metric-pk-len"),U=document.getElementById("metric-sig-len"),k=document.getElementById("metric-genesis-root"),P=document.getElementById("metric-archive-root"),L=document.getElementById("metric-genesis-count"),le=document.getElementById("metric-archive-count"),D=document.getElementById("metric-parent-info"),x=document.getElementById("metric-vault-info"),p=document.getElementById("manifest-editor"),v=document.getElementById("editor-notice"),F=document.getElementById("btn-tamper"),_=document.getElementById("btn-reverify"),B=document.getElementById("btn-restore"),M=document.getElementById("btn-copy"),T=document.getElementById("proof-buttons"),R=document.getElementById("proof-output"),b=document.getElementById("btn-tamper-leaf");p.value=t;function re(m,E){let N=m?.payload||{};d.textContent=E.publicKeyFingerprint||m?.publicKeyFingerprint||"unavailable",S.textContent=`${(E.publicKeyBytes||m?.publicKeyBytes||0).toLocaleString("en-US")} bytes`,U.textContent=`${(E.signatureBytes||m?.signatureBytes||0).toLocaleString("en-US")} bytes`,k.textContent=N.genesisMerkleRoot||"missing",P.textContent=N.archive3kMerkleRoot||"missing",L.textContent=`${N.genesisCount??"?"} Wave 01 Genesis children`,le.textContent=`${N.archiveCount??"?"} Archive 3k slots`,D.textContent=N.parentInscriptionNumber?`#${N.parentInscriptionNumber} (${Qt(N.parentInscriptionId||"",14,10)})`:"missing",x.textContent=N.creatorVault||"missing"}function oe(m){i.classList.remove("state-valid","state-invalid","state-pending"),m.valid?(i.classList.add("state-valid"),s.textContent="VERIFIED ON-CLIENT",a.textContent="NIST FIPS 204 ML-DSA-65 SIGNATURE VALID",y.textContent=m.reason):(i.classList.add("state-invalid"),s.textContent="CRYPTO CHECK FAILED",a.textContent="SIGNATURE INVALID (TAMPER DETECTED)",y.textContent=m.reason),A.textContent=`Algorithm: ML-DSA-65 (FIPS 204 / NIST Category 3) | Signature: ${m.signatureBytes.toLocaleString("en-US")} bytes | Public Key: ${m.publicKeyBytes.toLocaleString("en-US")} bytes | Verified in ${m.elapsedMs.toFixed(1)} ms`}function se(){let m=tn(n);T.innerHTML="";for(let E of m){let N=E._sourceTree,te=`${N}:${E.coderNumber}`,$=document.createElement("button");$.type="button",$.className="proof-tab"+(te===o?" active":""),$.dataset.proofKey=te;let G=N==="genesis"?"GENESIS 150":"ARCHIVE 3K";$.innerHTML=`<span class="proof-tab-num">#${q(E.coderNumber)}</span><span class="proof-tab-tree">${q(G)}</span>`,$.addEventListener("click",()=>{o=te,r=!1,de(),se(),pe()}),T.appendChild($)}}function de(){b&&(b.textContent=r?"RESTORE LEAF RECORD":"TAMPER LEAF RECORD",b.classList.toggle("btn-active-danger",r))}async function pe(){try{let m=tn(n);if(m.length===0){R.innerHTML='<div class="proof-status invalid"><div class="proof-status-title">MERKLE INCLUSION PROOF FAILED</div><div class="proof-status-sub">No valid sample Merkle inclusion proofs found in active manifest.</div></div>';return}let E=m.find(I=>`${I._sourceTree}:${I.coderNumber}`===o);if(E||(E=m[0],o=`${E._sourceTree}:${E.coderNumber}`),!E.record||typeof E.record!="object"||Array.isArray(E.record)){R.innerHTML='<div class="proof-status invalid"><div class="proof-status-title">MERKLE INCLUSION PROOF FAILED</div><div class="proof-status-sub">Selected proof entry is missing a valid record object.</div></div>';return}let N=E._sourceTree,te=N==="genesis"?n?.payload?.genesisMerkleRoot:n?.payload?.archive3kMerkleRoot,$=structuredClone(E.record);r&&($.traits&&typeof $.traits.head=="string"?$.traits.head=$.traits.head+" [TAMPERED]":typeof $.t=="string"?$.t=$.t+"_tampered":$._tampered=!0);let G=await dt($),c=G===E.leafHash,u=E.root===te,f=E.tree===N,l=await pt(G,E.proof,te||""),g=c&&u&&f&&l.valid,w=N==="genesis"?"genesisMerkleRoot (150 Wave 01 Genesis)":"archive3kMerkleRoot (3,000 Archive)",K=l.steps.map(I=>`
+  <script id="pqc-manifest-data" type="application/json">{"manifestVersion":2,"algorithm":"NIST-FIPS-204-ML-DSA-65","fipsStandard":"FIPS 204","fipsContext":"vibecoders-pqc-provenance-v2","nistSecurityCategory":3,"merkleSpec":{"archiveLeafSchema":"catalog-3k-full-traits-v2","hash":"SHA-256","leafPrefixHex":"00","nodePrefixHex":"01","oddNodeStrategy":"promote","serialization":"canonical-json-sorted-keys"},"archiveSnapshotNote":"Wave 01 Genesis (150) is final on Bitcoin L1; 3,000-slot archive commits full current traits including 203 Classified Legendary/Tribute slots reserved for Wave 02+ reveal.","publicKeyBytes":1952,"signatureBytes":3309,"publicKeyFingerprint":"62f087bee90a2ade2f05cd450b921641adc60a8c32211589952c77f85f6ef7a6","payloadSha256":"e90d67362f2d330065c1034fbdf4cf6266ba147b7f3f1cae5d6daa7b0f3a7456","publicKeyHex":"f817283aaf2764f156148acf4133238b2b9aa8393c2b36c524743ba030670777a7511dbde4aacc8311e55598ec1f5c054e5951a21c8d00746d62f18f215ece4cc2ff5760a35ec1044100259cfb26cda581bdcee22492006c4d70b6a733e464452e06d176572db432088211652ace3c477cb1a23df5d763e3ebbd7f5300372edccf130af999e208074b8e00ed10f9fc409b22ca4fb15e74ae545b81f1cee116cac6aca237b4054d9a3acfeedbb779142f3c53fc88e1785e9e8695688f7cd1c505576809af990a2d8556bdfda3277c0aecf845320e5424585f364122c55cd05d9e491369b577e437e593e5ccbc8a51ab0422a27dfd3c324bd659906de946b679ba785955ceea2bce1a803ddc2db68d5589b14ce1b6c95f58b1bafbc0472fb94e1f15783c877c5da320ef323b5e474e8702f20659f36588f7879f9e67b746ea3bbfc0936c3bf87123691a3b559246ff916c11f66a3621ebbf5abbefb7fc5c07ae7cdd7414fdcc905e587c7b2010aee3e27dab1c328ccdaabd39a9c90aa6357a254bfb4b95547b8241213f59be486fac5bb143b7333fe1b6c7fa2d97b893cc9b192651cab8e4b02cbe49bb9b711cedada727f24e13bfeef21bfadf7f51c5132a9a2b8e40b85605a592e49167aebca7820bf871942042c0adca2160196c903552dbe1411426e6bbaa3fcb1ecd9e898fed43e47ad52c5a52d912b34665f2910b5db0abbe4f2a21b19e4fc58b5ae6456d22557d83c28962e7939b6553101cbe2abaa6e1503c18d506450f26ddf4a422fc45b63a0e4fa1d23f166c330d3e1efaf244db5227d6419dd302dc2c5e9a76dd56f6b63c25a0eee8e7490e13e1593baf18df1dda7e0560c86854b24027620417d0b4b07bc5281b962ff979c494fbcd82bb4cb92dea4d4ba6246f36daead332d95a75f51d14e8964d95ff0caf83c80d7924c4980cf46cb0fcd867651e0853b8199b3863e25b0a88c446c3110c5949fa9cd3e8a2a8e0d1e7172c65b3a7491ebb3b181815a3141b538ff9af9996952583fcabe5b2a22bb952859451baf49b6ee98f270eb2139d8c0edc29f1c1b7a05099336334251e1058b2e68f06cc3d9f8fec766c358ecf04672d4249e882ee604c2254e44ece020faefbff1bf8a43b4648b45792fcf014ac227ff999955a6d687f901bfba281a4a93c654351ff77e5801170a2d2ec366a834f9b512b2723dae26d28a0da5d0baade68bc4d97ce7421a97b73a5c0f46def6ddb798370cfc63886d6532be1b8badde37d3e40f7726a8f9a66a4dfb4fdfcf22a33087fe91adae76a7f63a12b6cb8a91db42cf5d46b6b555a8bca12c0eb7c43de637169e89aed0698a76ca0d32576283ab57c597add43a14ef33d418e555566ae60abdafcc48ab050e33873b063ed45832792a3f1f9009a96e11c044e3225da436eb1b8ef8beab0594c654a9fc95a97aece33f629512d443620541d801dc0cf42e1daffa9d5773d226788f7cec6bda33f2e2c833cee2c60e7956dfea2b18a628fcc68b3c2dd2589b1694208701cb2b9c204a0ecf2bb34a1ce3da286b9dc8ebb41a3faf667c0c755a15f6766286585d54f947ef3bdfd7d7a1d436fef35fbcaac984475eadfc25e2435647c887bfa41facae7027dd5f2a8f36482ece02bf1993284c6f14601f4ba042d7a139c6c3a0a1efbc8b52d033ec57d9dc448ea720c49742552f5c956c493ff113ccd25859346f3a7bac9df6cd4bdd814010ea7f891458b4c992adb53c8941f01a55a44a4ca1e44a32298c0dd384e0ae643d608f6dd5d77590da359d609eb783b3b169946ce3c4b6b7cb2f80f0ea85598cfd8cf5587103593d3412d38deb8d4c1c9ce137804c853ceb51652f4b22fc73e42a25318beba639a1ecb26ff9ad7fa1123440b7701a5500d115fe378b8224242e73d1ccdb118fbc76dac083d0e55a45c87f587a71fc0d698860fde3a4fcf10b7a65db5efb63b6863f4c8a6c1f044f78b16facadfc5c1486d680e4316cc0b44b7c8652e5d223133a9ab140c47c41fb5794e78d70ed07ffab3e536aaa6c474e05e3d44c9f8e45fdd00ab4790c943a786d40c164d4d9a5d69a9e1116ca145e2c2d6d48866504b58294c297be440d6e315fd2347980724c730db1a191fe10093e05135dff436e3ec05cf69e350048d1d9b3105dbfb8b6e0fb9b441a503e99d62d04ec146a780bcbbca052feb71346eff682c3dcac11cb8eb7af42e877108bd323219a0ec424431ca4b7862e0d6a90a7f7ba55519b58ca9bb75fb53cb51815f9c42815d24727bd3912cc14d878503d9e2962e6e84f0bff49e2a84fd73d938e8c7d7fbc15e93cc4e40fcdd7d7788d67ba6a3a1fb5147a3234eb1500e2652a67918876b9fc408557eb1b01a71923cceeff4ad097cf98512205667835aef532888764e97ab28bdbf43b011949aa14d88f5fe39578f01aaafec20bdb13be714c9c738ef096a471b44791b72a1121bcd65f6181b029f305ab0fd9aa5f76720a29fa20aaef95fa54de6603e1a7ed7f6ed4ea969d3232567d543ecfff09c29af71b3853f17fb6a139c5d0ed5b39c7ead37bd760ea64ec85cb3c2da175e83d173f14c56f416fd57d3ccc64ef40891c0971e902ea17cf84de47e01611fcb0c9e1c95e54837acdd79f127238d5b8c26abf732e06548814fa543d9cc3aca00e15c05850d8e673138c5d7ec41779ba3b4ab5796ca12a0cfe138c312ae9de461315f1a73f3661853cdf5d98c8a62d7a967be948e390bd0fd59c77088116b668b","payload":{"protocol":"vibecoders-pqc-provenance-v2","algorithm":"NIST-FIPS-204-ML-DSA-65","parentInscriptionNumber":126739508,"parentInscriptionId":"c0de2afc06f0489ea5328e1f24c7af006ffc777dca83267a713d8374824bdfc2i0","creatorVault":"bc1ptm54csr4aj3uhryneav6afe2k7lgvlkhzma7m8g940vrn9ftle5qds2dl6","genesisCount":150,"archiveCount":3000,"genesisMerkleRoot":"8e76d582e55e72bc20f7aafa852c13b3b52b2e7ccf94b47ff3ae94a96508718e","archive3kMerkleRoot":"e6572bea5bcfb475880d187062580e4c21c0692fbfa14465ce52a8326b4544d4","createdAt":"2026-12-04T09:01:37.482Z"},"signatureHex":"6586789c697a8a9dbdab8f972d47ab2915f98785e557088c597e01117d955075abd46d9414d81083873ba8013185aeb2eda5fa07aef2147ceb39cb2bafc1dd5038b143852b6b5506d3f9723d2b8106c716126585bcc3c7278cdfaca8ed5deeab26bdc84487cae5c4fd3029f6a210f945313963196a97bd2123c8b7b0f2cc2791e6a08cbdd3b00c0669df73a36a42345b2b0118d27db583cbb80d7c3f958259dcb081a59baae036592e917629d6c2c72ff9c113d348e875b57a74d2efa84f1231bc23086208b1088c140d9c1e28d04f7630a5d4094c4c70ea98e90a961d0c52b81e441858dd109bc686cd56e00fae012844a3f4364343ac36799dcd038403586d167290cf5ace50b7cdfa82bc0557326aadaca8bd314010e34a2aeb4dfa9af9e47934e424aebb48ee11751c17d85418ed2886fef57647fe4fe97aadd98d8cc4b468657db253f588477ffea45f10ebc6704213d625b1a3f9f480bfc7abca3e64335631ecf0e2464b8293d0aded1bf3889c62e62ace5bd280ad4981f0d4db584f1e62dee021bb031c320fad776f3944713cae663e5379a82b1c62967d697b09995d9b7669fb54a7d777c4b4da60232759ce0fdc7e559ac30360c7128ddfd9474fed709ae62fe26e807e5229d974f6ab5101ab8f3ceef2603cb0f78cc99acc2e316d0ee68511121f64494f0dad4bf604a2f601486b7404986c1cd78388483e22dd421c20ecffb4c08fb2f0d9dc46581f4c312666a011e9fbf3e19c440e3430ad61f0c1d67678df40d37b2c61af819c75ccfd8abdc2d370feeb920293b136aaf6c8f6df6303e439a83ab217c936b890c057e9b646a4b9df9f1c6572c1f7778d503c926da6f136a7b11ec84b9e65d26edb6f0a1a8c2e683308e8c6b104677a233ac887ca94788c0e97cf36b214d50e79540eb9b207296700127b60b41e35c087f9cc0c7e84f77b5e335a3b06590a80ae59017764283c151cb5efa03a1f4dd6b07fb7a4cd281f806007ee5e87d50c8689506657f446d6aca5bc371b90dae4c647923d673eb351ffb5fe2911e856c5febc6ff31327b860514d85c4fbe7c2ebafc4949958b1275ee2aeb6f743b26ac1366da49699286cc36433657dfb4433caf19f400b889293238710c6598d5286e5884fe77f1cb7cecc035c191a4361ebb9e51aa40baad12455d42ce52e3c894192d08d792ae60114e4450e6b7aa26dd2312d4801e31038be5010939b4dd775e15e6ca9c37c0a0b64fbb4bd10a80767573b9a29213fde87ece997624adf4fccaeb7376e2909edd8dcb5bacdbc86d165c878ae39d87e7900e7fa73bdbb8945a3e7934ddba312532c878b6d4c8d72d29ce909fbeddb96ebaba4cbbac25ffa4eeda80cd9e76203f764a57fd667ae0b4c769f4046a38ba0aa36666f19b64989bb0243440a460fd29164e0b147948a749691ede2c083afc1ae426c7607cda52c8149ac0063a4f965a16eb40b1a7fd563f5bacc61d64295637b3286942bbea246e9a59a0ccae8442226672a5dc9664845dcbaeaf0a277f1d1d45488bf6062d5823b79841c0a6cc812c5ad6b16464f9e40c78e89f6bc248d02898b8ead439dd8b2e79ae85d3a6271c661eb0d2f9fa77268f9d3d91b1453db137d88e3f79ac0eae1b5430a6d014b025fa4c855d673eb478019f799eb2739148e1465f8f8a930a481df5b4f3f6a545327ac4f7e6c2dfda4a8db02a9a605c3d4462f011e00c73300e5d6b37fa9454990b963ce8bd0708f73bf16e4acae2fd6cd0b2b1751f962017cb0313fa578f05881ea449951726b1d86e0501ee2ea11f756d8af9a67332d424beece90995fc0c6f80141cb6d45fbc0fbc77d201b58c59c1770424a38b907cce20240cf162165959e103d18da107f7cddd1e88019458afd6caae68a697a3acea4511ea5666a7205014d3b602bef8f775be8ce46807dc9fa2443e01afa3260d43f52a711440f3cb6ebd0d6d6c0885a1e2ffc64988ad042d4529c59db303f02cf527f5843a8b1be01b3cfddfb5d68ae59dd7aa758aeabecf67e505953633efcbd5aab3755ae37f780a4bbcda8422b6f39c99b7f94f8bba17fb2ae2d24b8a343ca370301950ab53c2a1f0b8c6b248740ef8a48973cc35014fa7b7886059ad1a0394c0df411d17f63f61392dd3866e77a0e1cb2b4c598b12c9a49e0e379c06a869485d543d1c7c273c3cfb321c45fa03a479c8f57330ebd93e858c4feedec7efa06ce385bc5e5324d09fbb29f542f840780c3011d46dda9950f87927baa21cad3e6bf6ab38cc05a4a5760e0ef2d5bdc2d8720b555f19ffe0901992a4b80cf97250ac8170bfd63899fb0d9328a42fd82ec7a5224c72a78e4efc5247b257dc9a352b20faedd917df8a740930654ad618b7e637ad94b38437a090a390452dd096347efb3c299a2a6cbe2d1247f23bed3ad94695a624ca5eeb5d92583a193edf9a2e7eb1d8e3971b67fd778bb128bab408f1744fb0ddc7808b67c2e2f60908f56d25d438fc91bcfcecfec46457a59bfecd1bf94d4ca2685469cf4d2910ff8b840438021a0bd3e411c27462d9d214f87d1b3d2f33acb4d90c3c6cc047d61ec8bfdf651f0c45fbb7ec1a30c387d4730aff0c53d916d8a71ca75f53e6ce768c0bb62f09087e06f1d4691fa8b3020afdc5d0644330c3562a122c7af301cb3115002f2f4dbc3b7f691f698a8097d7470ab3f68796bc7fc92d6fff7578f186a9374f3cbf5e082dba2bc058fe73b77ec430ab69a6d06a0f62486808a5cf685ab9513122d144f5996dc34fbaaa501ce4cf258cfb59bdc127d7c15ebc17ed72d048357a16f9db63997fb8afbcbcfb8759b00eb3e36e7071169b78efafc3aaa5d2cc3279677639c756d4d47e2263e9103e84059e0dd4041a6fd50725e84fca86e1c0c15328dd1f5dabef0b6635e820d36168c5fa053c795f4a549d94d72f040f1a99cc2952969426685c892b4fd090413ce003018ce590b338ad41e9de5296d66cca68c4047e001d0d5e29ff8b9ffbb82c651d13b5cd80a1f9612e2e3cc6e28b732a641500e3227ef1ac9a0155b06db9e6ef6c8f11fcc8682a9f7549983c763d1d6f009071ddca31eab15cdf551d99ea5f80c371b6b192b34d18ac9d6dd4d720f7d04038d6f3dc3ed70bfab88f1f15cfd78da206d364c967a286a1b642a1edfbac9767782e0a96758cd89da60c57dc9ff8619a21c9f8d31f585a61254c903d116f6832ad4060018f8d3d3ae4cf91f371a1182578bdeca4f0d960ce5c7a59d4322bf1ffa645375a60d9c6182f872c23a5bc3fe9720ebd1d5e2862135fa490d64d58c36f35e91ea63ddc333fb705afd41d4296f5b573fcaa44ec04b4e87fabc6d70219be16ae9a0c7e92ec3b5d4f7918cdaf1b1204bc1602fd66f5c0adcb8899de08e1f92d62e69ecbbd7df11f6cf235bb0cecd3a183f937ae3d62d8d8b66cca4fbba9b852c173c5a233e33c0a29c205b19edf4226d5777ce6456427903f5ad9498df9e58fc3a355b5205b4dee34d32621307e0c616f6988b71a39d71d5e52ce1c3063d7100ff9d2a4af3766b0c2c32d3c802d930ebb650ca700a9e145c1007eb3d3d5f37893eeb09f7ce3c900a6f4ee83d4f17799d9fcd5f8aeba2d602769a148ffa2a286fd2d84c7abd1e4706ec14870ad7ed8f128d9e0eed4010cf046a3f8983a5fbb5e114c88fdb3dd42c93ed6d6b76747ac9bed8eb0715e1c99d42cd56713258fcd90cd699c16dff75f4ee6951ed4ccb5668241157e59dc7bf7f748f2bb092262877d207123dd6fc378eb3d2c34b29c4f7e1cf8e5ddbb86e1fb64f0f0906590ba4c8ff7694ca7258b317b16a7d98177f519906914a63fdbbf5c5132dc363b5abc251b57f8c2b34a4dec51945166128bfb74b0482bdf2887af81b63b01d249749826aa2bd603e25738f0dc7ddf4218cb3e99f0e23141049cb568358245ce2b48ad3c6df7e1a53edfeb701c4cd7755ae2c39e0b7366a1441fa5df8b268636f23b2851bfaca6389d92c03d195359a43f51ee203f70164257577a9bbc99fd3688e464ac2608febef7e06846c905a639c6b058f096ff601da06e1f2352968fcd1de8ab5943af87f35295dc295cf9da14f4cfc72630337ed2e06111dff871a4853b823bbf85a9420ccacaeed16ba907916246674130ad5d4a699d5a32759fd345711453416ca22b0adfa2e28c0700cd3e17d2af3328774673da87b9873a384d2e16b344e63d4a66db903f071a3258d2f2aa38dc6fb4b4c173afdfae6e8f21550fa6a144750af23878f009890e9714df31390fa84c4ffb741e9fefe4e548937f6e46258862995e86101c2de11944f73c40a9756d0cd3834e2e2342ca0f69ecdc316ea829fa2366c92ca9c30f2ed88f3e7a7fe549a4211717400025ff5aeb0f963456ba8953f72f5180e9a470ad21df8e32ec3e7610bd4a1690b543124f9bea7896ecf8b632cc0a9409e3c1a4a8bc557dd3125cad0c081420b18b77e8a8700b6b78f8b154ed556de5b72af97fb7dc02b3d134f5af0e7c27d93e0ee304b47cb3a98211ab42e560e60ebe5250690e8c1f43e8d239b42ac19efcf2db929a1d154540e14e5b6dd8ea7f87b49d5462fe153a0a29c4ac9708714264650779da1c0ef192a7ecbd3d94042438799c7d1070f2226627ba4d0f9023d6891d3f91c47537baec5f4fbfd000000000000000000090f161f252e","sampleProofs":{"genesis":[{"coderNumber":20,"tree":"genesis","label":"Vibe Coder #20 (Wave 01 Genesis)","leafIndex":0,"leafCount":150,"record":{"coderNumber":20,"contentType":"image/avif","id":"fcf4f92827dcc6608e9989edcffdae3c0d815b7aad9fa9f4a0f074c78308d1bbi24","inscription":126972448,"sat":1104975370686262,"traits":{"background":"Solid Classic Brown","category":"Demon","eyes":"angry","glowing_eyes":"No","head":"WAGMI","hood":"Up","hoodie":"Ship It Split Patch","mouth":"fangs"}},"leafHash":"f9002c533bacfb530740c57467c025e67c9240cd924ae281e9d18eaee1c94763","root":"8e76d582e55e72bc20f7aafa852c13b3b52b2e7ccf94b47ff3ae94a96508718e","proof":[{"position":"right","hash":"fb69618c0ac776d250897edf16f2ffd66da8cc44011b84b2c05da94e8ce76d01"},{"position":"right","hash":"4cce5c03a65f0513f795dac6d5a741b49c7457b4fbe1f5c33a22fbb56695b752"},{"position":"right","hash":"bdd519f41a773cb83c881321ec96ef2c1795c6504aeb8e9e4bda295b3b0c1122"},{"position":"right","hash":"591a1f6e89a912c8215c80cfb52c3c9427ff1df6a6f5e0d71637b4db4f851042"},{"position":"right","hash":"e0c1ac7aa7701ca22049d6804f2ffaaf251953d59f7ac2fd6325385de01e417e"},{"position":"right","hash":"ce331afe87e8270194c91e8062a23c7a7a789d4f0fceedfb8ab09400d50b46a7"},{"position":"right","hash":"1647c47c9506651e52a80ffe2aad69f2253ec26cf5af307e4ad13dee2b04c7b2"},{"position":"right","hash":"1700c5b12bedd51e4a7e7f4d7702fd4e4daed25f8791046d6603a6714b883e36"}]},{"coderNumber":2993,"tree":"genesis","label":"Vibe Coder #2993 (Wave 01 Genesis)","leafIndex":149,"leafCount":150,"record":{"coderNumber":2993,"contentType":"image/avif","id":"fcf4f92827dcc6608e9989edcffdae3c0d815b7aad9fa9f4a0f074c78308d1bbi0","inscription":126972424,"sat":1104975370678342,"traits":{"background":"Solid Classic Brown","category":"Demon","eyes":"angry","glowing_eyes":"No","head":"Synth Wave Helmet","hood":"Up","hoodie":"Up Only","mouth":"fangs"}},"leafHash":"72fbfa3be856468fec8228feeb5a580df946738e49866706eab735bdd9a8b231","root":"8e76d582e55e72bc20f7aafa852c13b3b52b2e7ccf94b47ff3ae94a96508718e","proof":[{"position":"left","hash":"11e3cc80ca39648484f3725be5b444f7a6829962cf84e99551bd981c8d8b609f"},{"position":"left","hash":"821d21f99f6dd43dfb1c1c707987861901e4c1c690f05661126e2aae8a2ab169"},{"position":"left","hash":"87b32b15d72f0222b1252f0a7c88631c6d71502e2f0baf2d1b2ec97948c04d33"},{"position":"left","hash":"2acdcce3cb55ca795a78259cd54e8b44dc37fe51a62390095b0c303efcce635c"}]}],"archive3k":[{"coderNumber":20,"tree":"archive3k","label":"Vibe Coder #20 (3,000 Archive - genesis)","leafIndex":19,"leafCount":3000,"record":{"ak":"onchain","bg":"Solid Classic Brown","cat":"Demon","ex":"angry","gl":false,"hd":"WAGMI","ho":"Ship It Split Patch","hs":"Up","id":"fcf4f92827dcc6608e9989edcffdae3c0d815b7aad9fa9f4a0f074c78308d1bbi24","img":"https://render.ord.net/v11/snapshots/fcf4f92827dcc6608e9989edcffdae3c0d815b7aad9fa9f4a0f074c78308d1bbi24/512.webp","insc":126972448,"n":20,"rr":59,"s":"genesis","t":"uncommon"},"leafHash":"6c140460937b3676b91c404fc6fef6c69a87b33d84b3f1a134812cdaa6af61c4","root":"e6572bea5bcfb475880d187062580e4c21c0692fbfa14465ce52a8326b4544d4","proof":[{"position":"left","hash":"4b2d6e41de56b794ae6bf594facb75d52a49106a8f251fb94d6b63dbc40b7973"},{"position":"left","hash":"b0b5b7cb0cc17bacc20a99cdde2fdb1b908c9ca1482ca969b092dcae2061a0d7"},{"position":"right","hash":"9f6d1ee7d04f4cf64d051cf2d7ab10be7dd9218774909d21216fbb98f5a69eb7"},{"position":"right","hash":"8006675e6da019459349617082356f60007c4bebded433bf7f6c599c896a871b"},{"position":"left","hash":"29df8def47e5e735125486f16d0bff542bce0216b8ce9c764432d963c62ce72b"},{"position":"right","hash":"ef28d19209fb3f39aa8f2cc72727ad845215aedc84467abab0757cd34266a770"},{"position":"right","hash":"61839696bf4643a490652d6b3a84949e64461461ef583ad21ae0417ab4f7e42e"},{"position":"right","hash":"46323ca1f2e7433a4586b1ce4acb9de8aed9016b27590720c0b6e2b400641baf"},{"position":"right","hash":"66de31ba675a7e67d179d4e23f09fe1a9b159c626e7e96e941a612df0653053b"},{"position":"right","hash":"f0520a113dfb14327b11f483d8b8e9f5c91ec51ac6f7b78b9d9d0c4a85a752ac"},{"position":"right","hash":"6abce8e23e10a1063b14930c8c3f0cdbba62700ba99027762f4b6499f0cdfab6"},{"position":"right","hash":"9cc1792d9bcdac39c42587329ad69a38e6ca2f13f944f99327403d3f4fb0dd1b"}]},{"coderNumber":1500,"tree":"archive3k","label":"Vibe Coder #1500 (3,000 Archive - sealed)","leafIndex":1499,"leafCount":3000,"record":{"ak":"sprite","ex":"Smug","gl":false,"hd":"Rogue Stealth","ho":"LFG Hype","hs":"Down","img":"/catalog/sprite/1500.webp","n":1500,"s":"sealed","t":"common"},"leafHash":"128c87dd766ba5f48a590a96656417e15e1098e2add723d435b2e93f7dc496e2","root":"e6572bea5bcfb475880d187062580e4c21c0692fbfa14465ce52a8326b4544d4","proof":[{"position":"left","hash":"e52280f5d31c93915a18e9acefddc6c5db673d2215728f74a531aec9cfa7863b"},{"position":"left","hash":"de950c8d69900b1723f2f785ba80de1595368564605384cb2fa3e221030f9335"},{"position":"right","hash":"c70fb2f7a7a8d8857add98420e7d1f3d50007303ac2b7a652ab0246541f875a4"},{"position":"left","hash":"c00098ba80f2d09c471691f92340fa9176027ddc49bc113652cd99b3cca766af"},{"position":"left","hash":"569ec558bb1f9a1ba12b5dd9fd260096656ac1bdd2f957c7d98237b6c442e891"},{"position":"right","hash":"f80ce6f1e3e2619dfe1fad55486f996f2e77e95c90bf8fa1a4927eea304b96ff"},{"position":"left","hash":"435cdc13582b7b5625227b99fc7db8e22069b129eab1b0524aa869da3435ab5c"},{"position":"left","hash":"0c882362fbcf202c84bb5d196763adf31a0e7434697244b98a461d34cf98fbdf"},{"position":"left","hash":"b9d2c4aa83a074fd6de8919edc5d5308f67522fe83b5d22a1539644dbc794539"},{"position":"right","hash":"c3702e0ecf5021e2ccadc3cc9ac7ab0f70253de81aacfafefe7a1f634b9634aa"},{"position":"left","hash":"ed4aa5b4c61cb51cbf0b01836b004369ba491fe36b82968dbc8bc06355c646c5"},{"position":"right","hash":"9cc1792d9bcdac39c42587329ad69a38e6ca2f13f944f99327403d3f4fb0dd1b"}]},{"coderNumber":2993,"tree":"archive3k","label":"Vibe Coder #2993 (3,000 Archive - genesis)","leafIndex":2992,"leafCount":3000,"record":{"ak":"onchain","bg":"Solid Classic Brown","cat":"Demon","ex":"angry","gl":false,"hd":"Synth Wave Helmet","ho":"Up Only","hs":"Up","id":"fcf4f92827dcc6608e9989edcffdae3c0d815b7aad9fa9f4a0f074c78308d1bbi0","img":"https://render.ord.net/v11/snapshots/fcf4f92827dcc6608e9989edcffdae3c0d815b7aad9fa9f4a0f074c78308d1bbi0/512.webp","insc":126972424,"n":2993,"rr":58,"s":"genesis","t":"uncommon"},"leafHash":"a854963819b622576d9e782f449f521ff8826fbfa235d35c171ac8160adbbf09","root":"e6572bea5bcfb475880d187062580e4c21c0692fbfa14465ce52a8326b4544d4","proof":[{"position":"right","hash":"926c44d73400c291798eb047d45f158654087873014e6ec52790eeb2b62c09c9"},{"position":"right","hash":"bee5bd5748f157a43a68858cb24ea585d97a9f07ccc456ce477d33cd954a775e"},{"position":"right","hash":"78b1191f5e5deed3ba1a410891f0fce5045a1a079698c41f4deab4d4c22b97b6"},{"position":"left","hash":"c07b1143b8c6ab78f93252d735bfea3f702b42868ec945e86e3e3a6b0844f537"},{"position":"left","hash":"a8ca739121b9d9df3959955ddc19fe0239ae10844e72cf9adffc1e43cf41f7d0"},{"position":"left","hash":"eb7b16e7a1c21e979df0d71f7a7902461d81f65e78d3b9f7bf75c913df72345e"},{"position":"left","hash":"d879777264eb1ffe4c2f0200fdea4d099b1fe49e3576a55203d437b96c0319e0"},{"position":"left","hash":"b72098e2537e561003c5712f85dd95c992211bd68ca19118492c2d94f5a078dc"},{"position":"left","hash":"940d7a0c0f5dc33284235caddd56cae99f9bda6cb0f6b445d979c6e50ea43aa3"}]}]}}</script>
+  <script>(()=>{function Xe(e){return e instanceof Uint8Array||ArrayBuffer.isView(e)&&e.constructor.name==="Uint8Array"&&"BYTES_PER_ELEMENT"in e&&e.BYTES_PER_ELEMENT===1}var ze=e=>e?`"${e}" `:"";function oe(e,t=""){if(typeof e!="number")throw new TypeError(ze(t)+"expected number, got "+typeof e);if(!Number.isSafeInteger(e)||e<0)throw new RangeError(ze(t)+"expected integer >= 0, got "+e);return e}function Ot(e,t=""){if(typeof e!="boolean")throw new TypeError(ze(t)+"expected boolean, got type="+typeof e);return e}function H(e,t,o=""){if(Xe(e)&&(t===void 0||e.length===t))return e;t!==void 0&&oe(t,"length");let n=Xe(e),s=t!==void 0?` of length ${t}`:"",r=n?`length=${e.length}`:`type=${typeof e}`,i=ze(o)+"expected Uint8Array"+s+", got "+r;throw n?new RangeError(i):new TypeError(i)}function It(e){if(typeof e!="function"||typeof e.create!="function")throw new TypeError("expected hash wrapped by utils.createHasher");if(oe(e.outputLen),oe(e.blockLen),e.outputLen<1||e.blockLen<1)throw new Error("hash blockLen / outputLen must be >= 1")}var ho=(e,t)=>{if(e===null||typeof e!="object"||Array.isArray(e))throw new TypeError((t==="object"?"":`"${t}" `)+"expected object, got type="+typeof e)},At=(e,t)=>{ho(e,t);let o=Object.getPrototypeOf(e);if(o!==Object.prototype&&o!==null)throw new TypeError(`"${t}" expected plain object`);if(Object.hasOwn(e,"__proto__"))throw new TypeError(`"${t}.__proto__" is not allowed`)};function Qe(e,t=!0){if(e.destroyed)throw new Error("hash was destroyed");if(t&&e.finished)throw new Error("digest() was already called")}function kt(e,t){H(e,void 0,"output");let o=t.outputLen;if(!(e.length>=o))throw new RangeError('"output" expected length >= '+o)}function et(e){return new Uint32Array(e.buffer,e.byteOffset,Math.floor(e.byteLength/4))}function tt(...e){for(let t=0;t<e.length;t++)e[t].fill(0)}var Lt=new Uint8Array(new Uint32Array([287454020]).buffer)[0]===68;function go(e){return e<<24&4278190080|e<<8&16711680|e>>>8&65280|e>>>24&255}function xo(e){for(let t=0;t<e.length;t++)e[t]=go(e[t]);return e}var ot=Lt?e=>e:xo,bo=typeof Uint8Array.from([]).toHex=="function"&&typeof Uint8Array.fromHex=="function",mo=Array.from({length:256},(e,t)=>t.toString(16).padStart(2,"0"));function St(e){if(H(e),bo)return e.toHex();let t="";for(let o=0;o<e.length;o++)t+=mo[e[o]];return t}function nt(...e){let t=0;for(let n=0;n<e.length;n++){let s=e[n];H(s),t+=s.length}let o=new Uint8Array(t);for(let n=0,s=0;n<e.length;n++){let r=e[n];o.set(r,s),s+=r.length}return o}function rt(e,t,o="opts"){return At(e,"defaults"),t!==void 0&&At(t,o),Object.assign(Object.create(null),e,t)}function vt(e,t={}){if(typeof e!="function")throw new TypeError('"hashCons" expected function, got type='+typeof e);t=rt({},t,"info");let o=(s,r)=>e(r).update(s).digest(),n=e(void 0);return o.outputLen=n.outputLen,o.blockLen=n.blockLen,o.canXOF=n.canXOF,o.create=s=>e(s),Object.assign(o,t),Object.freeze(o)}function Mt(e=32){oe(e,"bytesLength");let t=typeof globalThis=="object"?globalThis.crypto:null;if(typeof t?.getRandomValues!="function")throw new Error("crypto.getRandomValues must be defined");if(e>65536)throw new RangeError(`"bytesLength" expected <= 65536, got ${e}`);return t.getRandomValues(new Uint8Array(e))}var st=e=>({oid:Uint8Array.from([6,9,96,134,72,1,101,3,4,2,e])});function it(e,t="object"){if(e===null||typeof e!="object"||Array.isArray(e))throw new TypeError(t==="object"?"expected valid options object":`"${t}" expected object, got type=${typeof e}`);return e}var Eo=e=>e?`"${e}" `:"";function Bt(e,t=""){if(typeof e!="boolean")throw new TypeError(Eo(t)+"expected boolean, got type="+typeof e);return e}function Rt(e,t={},o={},n="object"){it(e,n),it(t,"fields"),it(o,"optFields");function s(i,p,a){let l=n==="object"?`param "${String(i)}"`:`"${n}.${String(i)}"`,b=e[i];if(!Object.hasOwn(e,i)&&(a?b!==void 0:p!=="function"))throw new TypeError(`${l} is invalid: expected own property`);if(a&&b===void 0)return;let E=typeof b;if(E!==p||b===null)throw new TypeError(`${l} is invalid: expected ${p}, got ${E}`)}let r=(i,p)=>Object.entries(i).forEach(([a,l])=>s(a,l,p));r(t,!1),r(o,!0)}var Ge=BigInt(4294967295),$t=BigInt(32);function wo(e,t=!1){return t?{h:Number(e&Ge),l:Number(e>>$t&Ge)}:{h:Number(e>>$t&Ge)|0,l:Number(e&Ge)|0}}function Nt(e,t=!1){let o=e.length,n=new Uint32Array(o),s=new Uint32Array(o);for(let r=0;r<o;r++){let{h:i,l:p}=wo(e[r],t);[n[r],s[r]]=[i,p]}return[n,s]}var To=BigInt(0),Pe=BigInt(1),Ao=BigInt(2),Oo=BigInt(7),Io=BigInt(256),ko=BigInt(113),Pt=[],jt=[],Ut=[];for(let e=0,t=Pe,o=1,n=0;e<24;e++){[o,n]=[n,(2*o+3*n)%5],Pt.push(2*(5*n+o)),jt.push((e+1)*(e+2)/2%64);let s=To;for(let r=0;r<7;r++)t=(t<<Pe^(t>>Oo)*ko)%Io,t&Ao&&(s^=Pe<<(Pe<<BigInt(r))-Pe);Ut.push(s)}var Ft=Nt(Ut,!0),Lo=Ft[0],So=Ft[1],vo=(e,t,o)=>e<<o|t>>>32-o,Mo=(e,t,o)=>t<<o|e>>>32-o,Bo=(e,t,o)=>t<<o-32|e>>>64-o,Ro=(e,t,o)=>e<<o-32|t>>>64-o,Ct=(e,t,o)=>o>32?Bo(e,t,o):vo(e,t,o),_t=(e,t,o)=>o>32?Ro(e,t,o):Mo(e,t,o),Ce=new Uint32Array(10);function $o(e,t=24){if(!(e instanceof Uint32Array))throw new TypeError('"s" expected Uint32Array(50), got type='+typeof e);if(e.length!==50)throw new RangeError('"s" expected Uint32Array(50), got length='+e.length);if(oe(t,"rounds"),t<1||t>24)throw new Error('"rounds" expected integer 1..24');for(let o=24-t;o<24;o++){for(let r=0;r<10;r++)Ce[r]=e[r]^e[r+10]^e[r+20]^e[r+30]^e[r+40];for(let r=0;r<10;r+=2){let i=(r+8)%10,p=(r+2)%10,a=Ce[p],l=Ce[p+1],b=Ct(a,l,1)^Ce[i],E=_t(a,l,1)^Ce[i+1];for(let O=0;O<50;O+=10)e[r+O]^=b,e[r+O+1]^=E}let n=e[2],s=e[3];for(let r=0;r<24;r++){let i=jt[r],p=Ct(n,s,i),a=_t(n,s,i),l=Pt[r];n=e[l],s=e[l+1],e[l]=p,e[l+1]=a}for(let r=0;r<50;r+=10){let i=e[r],p=e[r+1],a=e[r+2],l=e[r+3];e[r]^=~e[r+2]&e[r+4],e[r+1]^=~e[r+3]&e[r+5],e[r+2]^=~e[r+4]&e[r+6],e[r+3]^=~e[r+5]&e[r+7],e[r+4]^=~e[r+6]&e[r+8],e[r+5]^=~e[r+7]&e[r+9],e[r+6]^=~e[r+8]&i,e[r+7]^=~e[r+9]&p,e[r+8]^=~i&a,e[r+9]^=~p&l}e[0]^=Lo[o],e[1]^=So[o]}tt(Ce)}var ct=class e{state;pos=0;posOut=0;finished=!1;state32;destroyed=!1;blockLen;suffix;outputLen;canXOF;enableXOF=!1;rounds;constructor(t,o,n,s=!1,r=24){if(oe(t,"blockLen"),oe(o,"suffix"),oe(r,"rounds"),Ot(s,"enableXOF"),this.blockLen=t,this.suffix=o,this.outputLen=n,this.enableXOF=s,this.canXOF=s,this.rounds=r,oe(n,"outputLen"),!(0<t&&t<200))throw new Error('"blockLen" must be 1..199');this.state=new Uint8Array(200),this.state32=et(this.state)}clone(){return this._cloneInto()}keccak(){ot(this.state32),$o(this.state32,this.rounds),ot(this.state32),this.posOut=0,this.pos=0}update(t){Qe(this),H(t);let{blockLen:o,state:n,state32:s}=this,r=t.length,i=o%4===0&&t.byteOffset%4===0,p=o/4,a=i&&r>=o?et(t):void 0;for(let l=0;l<r;){if(a!==void 0&&this.pos===0&&l%4===0&&r-l>=o){for(let E=0,O=l/4;E<p;E++)s[E]^=a[O+E];l+=o,this.pos=o,this.keccak();continue}let b=Math.min(o-this.pos,r-l);for(let E=0;E<b;E++)n[this.pos++]^=t[l++];this.pos===o&&this.keccak()}return this}finish(){if(this.finished)return;this.finished=!0;let{state:t,suffix:o,pos:n,blockLen:s}=this;t[n]^=o,(o&128)!==0&&n===s-1&&this.keccak(),t[s-1]^=128,this.keccak()}writeInto(t){Qe(this,!1),H(t),this.finish();let o=this.state,{blockLen:n}=this;for(let s=0,r=t.length;s<r;){this.posOut>=n&&this.keccak();let i=Math.min(n-this.posOut,r-s);t.set(o.subarray(this.posOut,this.posOut+i),s),this.posOut+=i,s+=i}return t}xofInto(t){if(!this.enableXOF)throw new Error("XOF is not enabled");return this.writeInto(t)}xof(t){return oe(t),this.xofInto(new Uint8Array(t))}digestInto(t){if(kt(t,this),this.finished)throw new Error("digest() was already called");this.writeInto(t.length===this.outputLen?t:t.subarray(0,this.outputLen)),this.destroy()}digest(){let t=new Uint8Array(this.outputLen);return this.digestInto(t),t}destroy(){this.destroyed=!0,tt(this.state)}_cloneInto(t){let{blockLen:o,suffix:n,outputLen:s,rounds:r,enableXOF:i}=this;return t||=new e(o,n,s,i,r),t.blockLen=o,t.state32.set(this.state32),t.pos=this.pos,t.posOut=this.posOut,t.finished=this.finished,t.rounds=r,t.suffix=n,t.outputLen=s,t.enableXOF=i,t.canXOF=this.canXOF,t.destroyed=this.destroyed,t}};var Ht=(e,t,o,n={})=>vt((s={})=>(s=rt({},s),new ct(t,e,s.dkLen===void 0?o:s.dkLen,!0)),n),Dt=Ht(31,168,16,st(11)),ne=Ht(31,136,32,st(12));function je(e,t="n"){if(typeof e!="number")throw new TypeError(`wrong u32 integer "${t}": expected number, got type=${typeof e}`);if(!Number.isSafeInteger(e)||e<0||e>4294967295)throw new RangeError(`wrong u32 integer "${t}": expected 0..4294967295, got ${e}`);return e}function Vt(e){return je(e,"x"),(e&e-1)===0&&e!==0}function at(e,t){if(je(e),typeof t!="number")throw new TypeError('"bits" expected number, got type='+typeof t);if(!Number.isSafeInteger(t)||t<0||t>32)throw new Error(`expected integer 0 <= bits <= 32, got ${t}`);let o=0;for(let n=0;n<t;n++,e>>>=1)o=o<<1|e&1;return o>>>0}function Xt(e){return je(e),31-Math.clz32(e)}function Kt(e){if(!e||typeof e!="object"||typeof e.length!="number")throw new TypeError('"values" expected array-like, got type='+typeof e);let t=e.length;if(!Vt(t))throw new Error("expected positive power-of-two length, got "+t);let o=Xt(t);for(let n=0;n<t;n++){let s=at(n,o);if(n<s){let r=e[n];e[n]=e[s],e[s]=r}}return e}var ft=(e,t)=>{Rt(t,{N:"number",roots:"object",dit:"boolean"},{invertButterflies:"boolean",skipStages:"number",brp:"boolean"},"coreOpts");let{N:o,roots:n,dit:s,invertButterflies:r=!1,skipStages:i=0,brp:p=!0}=t;je(o,"coreOpts.N");let a=Xt(o);if(!Vt(o))throw new Error("FFT: Polynomial size should be power of two");je(i,"coreOpts.skipStages");let l=a===0?0:a-1;if(i>l)throw new Error(`FFT: wrong skipStages: expected 0 <= skipStages <= ${l}`);if(n.length!==o)throw new Error(`FFT: wrong roots length: expected ${o}, got ${n.length}`);let b=s!==r;return E=>{if(E.length!==o)throw new Error("FFT: wrong Polynomial length");s&&p&&Kt(E);for(let O=0,P=1;O<a-i;O++){let j=s?O+1+i:a-O,v=1<<j,re=v>>1,J=o>>j;for(let se=0;se<o;se+=v)for(let f=0,g=P++;f<re;f++){let k=r?s?o-g:g:f*J,D=se+f,S=se+f+re,M=n[k],U=E[S],R=E[D];if(b){let m=e.mul(U,M);E[D]=e.add(R,m),E[S]=e.sub(R,m)}else r?(E[D]=e.add(U,R),E[S]=e.mul(e.sub(U,R),M)):(E[D]=e.add(R,U),E[S]=e.mul(e.sub(R,U),M))}}return!s&&p&&Kt(E),E}};var Ee=H;var lt=Mt;function No(e,t,o=()=>{}){if(!Array.isArray(e))throw new TypeError(`"${t}" expected array, got type=${typeof e}`);for(let n=0;n<e.length;n++)o(e[n],`${t}[${n}]`);return e}function Co(e,t="object"){if(e===null||typeof e!="object"||Array.isArray(e))throw new TypeError(t==="object"?"expected valid options object":`"${t}" expected object, got type=${typeof e}`);return e}function ut(e,t){if(e=H(e),t=H(t),e.length!==t.length)return!1;let o=0;for(let n=0;n<e.length;n++)o|=e[n]^t[n];return o===0}function _o(e){if(Xe(e))throw new TypeError('"opts" expected object, got Uint8Array');Co(e,"opts");let t=Object.getPrototypeOf(e);if(t!==null&&t!==Object.prototype)throw new TypeError('"opts" expected a plain object')}var Po=Object.freeze(["context"]),jo=Object.freeze(["context","extraEntropy"]);function Ye(e,t){_o(e);let o=Object.assign(Object.create(null),e);for(let[n,s]of Object.entries(o))if(s!==void 0&&!t.includes(n))throw new TypeError('unexpected option "'+String(n)+'"; expected one of: '+t.join(", "));return Object.freeze(o)}function dt(e,t=Po){let o=Ye(e,t);return o.context!==void 0&&H(o.context,void 0,"opts.context"),o}function Je(e,t=jo){let o=Ye(e,t);return o.context!==void 0&&H(o.context,void 0,"opts.context"),o.extraEntropy!==!1&&o.extraEntropy!==void 0&&H(o.extraEntropy,void 0,"opts.extraEntropy"),o}function Ue(e,...t){let o=s=>typeof s=="number"?s:s.bytesLen,n=t.reduce((s,r)=>s+o(r),0);return{bytesLen:n,encode:s=>{let r=new Uint8Array(n);for(let i=0,p=0;i<t.length;i++){let a=t[i],l=o(a),b=typeof a=="number"?s[i]:a.encode(s[i]);H(b,l,e),r.set(b,p),typeof a!="number"&&b.fill(0),p+=l}return r},decode:s=>{H(s,n,e);let r=[];for(let i of t){let p=o(i),a=s.subarray(0,p);r.push(typeof i=="number"?a:i.decode(a)),s=s.subarray(p)}return r}}}function Be(e,t){let o=e,n=t*o.bytesLen;return{bytesLen:n,encode:s=>{let r=No(s,"u");if(r.length!==t)throw new RangeError(`vecCoder.encode: wrong length=${r.length}. Expected: ${t}`);let i=new Uint8Array(n);for(let p=0,a=0;p<r.length;p++){let l=o.encode(r[p]);i.set(l,a),l.fill(0),a+=l.length}return i},decode:s=>{H(s,n);let r=[];for(let i=0;i<s.length;i+=o.bytesLen)r.push(o.decode(s.subarray(i,i+o.bytesLen)));return r}}}function W(...e){for(let t of e)if(Array.isArray(t))for(let o of t)o.fill(0);else t.fill(0)}function pt(e){if(oe(e,"bits"),e>32)throw new RangeError('"bits" expected <= 32, got '+e);return e===32?4294967295:~(-1<<e)>>>0}var zt=Uint8Array.of();function yt(e,t=zt){if(H(e,void 0,"msg"),H(t,void 0,"ctx"),t.length>255)throw new RangeError("context should be 255 bytes or less");return nt(new Uint8Array([0,t.length]),t,e)}var Uo=Uint8Array.from([6,9,96,134,72,1,101,3,4,2]),Fo={"060960864801650304020b":32,"060960864801650304020c":64};function ht(e,t=0){if(typeof e!="function"||typeof e.create!="function")throw new TypeError('"hash" expected hash function, got type='+typeof e);It(e),oe(t,"requiredStrength");let o=e.oid;if(H(o,void 0,"hash.oid"),!ut(o.subarray(0,10),Uo))throw new Error('"hash.oid" is invalid: expected NIST hash');let n=Fo[St(o)];if(n!==void 0&&e.outputLen!==n)throw new Error("Pre-hash XOF output length must be "+n+" bytes for this OID, got: "+e.outputLen);let s=e.outputLen*8/2;if(t>s)throw new Error("Pre-hash security strength too low: "+s+", required: "+t)}function gt(e,t,o=zt){if(ht(e),H(t,void 0,"msg"),H(o,void 0,"ctx"),o.length>255)throw new RangeError("context should be 255 bytes or less");let n=e(t);return nt(new Uint8Array([1,o.length]),o,e.oid,n)}var Gt=e=>{let{newPoly:t,N:o,Q:n,F:s,ROOT_OF_UNITY:r,brvBits:i,isKyber:p}=e,a=(f,g=n)=>{let k=f%g|0;return(k>=0?k|0:g+k|0)|0},l=(f,g=n)=>{let k=a(f,g)|0;return(k>g>>1?k-g|0:k)|0};function b(){let f=t(o);for(let g=0;g<o;g++){let k=at(g,i),D=BigInt(r)**BigInt(k)%BigInt(n);f[g]=Number(D)|0}return f}let E=b(),O=f=>{throw new Error("not implemented")},P=p?{add:(f,g)=>{let k=f+g|0;return k>=n?k-n|0:k},sub:(f,g)=>{let k=f-g|0;return k<0?k+n|0:k},mul:(f,g)=>a((f|0)*(g|0))|0,inv:O}:{add:(f,g)=>a((f|0)+(g|0))|0,sub:(f,g)=>a((f|0)-(g|0))|0,mul:(f,g)=>a((f|0)*(g|0))|0,inv:O},j={N:o,roots:E,invertButterflies:!0,skipStages:p?1:0,brp:!1},v=ft(P,{dit:!1,...j}),re=ft(P,{dit:!0,...j}),J={encode:f=>v(f),decode:f=>{re(f);for(let g=0;g<f.length;g++)f[g]=a(s*f[g]);return f}};return{mod:a,smod:l,nttZetas:E,NTT:{encode:f=>J.encode(f),decode:f=>J.decode(f)},bitsCoder:(f,g)=>{for(let S=0,M=0;S<o;S++)M+=f,M>32&&pt(M),M%=8;let k=pt(f),D=f*(o/8);return{bytesLen:D,encode:S=>{let M=S,U=new Uint8Array(D);for(let R=0,m=0,te=0,ae=0;R<M.length;R++)for(m|=(g.encode(M[R])&k)<<te,te+=f;te>=8;te-=8,m>>=8)U[ae++]=m&255;return U},decode:S=>{let M=t(o);for(let U=0,R=0,m=0,te=0;U<S.length;U++)for(R|=S[U]<<m,m+=8;m>=f;m-=f,R>>=f)M[te++]=g.decode(R&k);return M}}}}},Yt=e=>(t,o)=>{o||(o=e.blockLen);let n=new Uint8Array(t.length+2);n.set(t);let s=t.length,r=new Uint8Array(o),i=e.create({}),p=0,a=0;return{stats:()=>({calls:p,xofs:a}),get:(l,b)=>(n[s+0]=l,n[s+1]=b,i.destroy(),i=e.create({}).update(n),p++,()=>(a++,i.xofInto(r))),clean:()=>{i.destroy(),W(r,n)}}},Jt=Yt(Dt),qt=Yt(ne);var Zt=Object.freeze(["extraEntropy","externalMu"]),Ho=Object.freeze(["externalMu"]);function Wt(e,t){let o=Ye(e,t);return o.externalMu!==void 0&&Bt(o.externalMu,"opts.externalMu"),o}var _=256,Ae=8380417,Do=1753,Ko=8347681,Re=13,xt=Math.floor((Ae-1)/88)|0,bt=Math.floor((Ae-1)/32)|0,Vo=Object.freeze({2:Object.freeze({K:4,L:4,D:Re,GAMMA1:2**17,GAMMA2:xt,TAU:39,ETA:2,OMEGA:80}),3:Object.freeze({K:6,L:5,D:Re,GAMMA1:2**19,GAMMA2:bt,TAU:49,ETA:4,OMEGA:55}),5:Object.freeze({K:8,L:7,D:Re,GAMMA1:2**19,GAMMA2:bt,TAU:60,ETA:2,OMEGA:75})}),ie=e=>new Int32Array(e),L=Gt({N:_,Q:Ae,F:Ko,ROOT_OF_UNITY:Do,newPoly:ie,isKyber:!1,brvBits:8}),Qt=e=>e,Fe=(e,t=Qt,o=Qt)=>L.bitsCoder(e,{encode:n=>t(o(n)),decode:n=>o(t(n))}),we=(e,t)=>{let o=e,n=t;for(let s=0;s<o.length;s++)o[s]=L.mod(o[s]+n[s]);return o},eo=(e,t)=>{let o=e,n=t;for(let s=0;s<o.length;s++)o[s]=L.mod(o[s]-n[s]);return o},Xo=e=>{let t=e;for(let o=0;o<_;o++)t[o]<<=Re;return t},He=(e,t)=>{let o=e;for(let n=0;n<_;n++)if(Math.abs(L.smod(o[n]))>=t)return!0;return!1},Te=(e,t)=>{let o=e,n=t,s=ie(_);for(let r=0;r<o.length;r++)s[r]=L.mod(o[r]*n[r]);return s};function qe(e){let t=e,o=ie(_);for(let n=0;n<_;){let s=t();if(s.length%3)throw new Error("RejNTTPoly: unaligned block");for(let r=0;n<_&&r<=s.length-3;r+=3){let i=(s[r+0]|s[r+1]<<8|s[r+2]<<16)&8388607;i<Ae&&(o[n++]=i)}}return o}function zo(e){let t=e,{K:o,L:n,GAMMA1:s,GAMMA2:r,TAU:i,ETA:p,OMEGA:a}=t,{CRH_BYTES:l,TR_BYTES:b,C_TILDE_BYTES:E,XOF128:O,XOF256:P,securityLevel:j}=t;if(![2,4].includes(p))throw new Error("Wrong ETA");if(![1<<17,1<<19].includes(s))throw new Error("Wrong GAMMA1");if(![xt,bt].includes(r))throw new Error("Wrong GAMMA2");let v=i*p,re=c=>{let y=L.mod(c),u=L.smod(y,2*r)|0;return y-u===Ae-1?{r1:0,r0:u-1|0}:{r1:Math.floor((y-u)/(2*r))|0,r0:u}},J=c=>re(c).r1,se=c=>re(c).r0,f=(c,y)=>c<=r||c>Ae-r||c===Ae-r&&y===0?0:1,g=Math.floor((Ae-1)/(2*r)),k=(c,y)=>{let{r1:u,r0:d}=re(y);return c===1?d>0?L.mod(u+1,g)|0:L.mod(u-1,g)|0:u|0},D=c=>{let y=L.mod(c),u=L.smod(y,2**Re)|0;return{r1:Math.floor((y-u)/2**Re)|0,r0:u}},S={bytesLen:a+o,encode:c=>{let y=c;if(y===!1)throw new Error("hint.encode: hint is false");let u=new Uint8Array(a+o);for(let d=0,x=0;d<o;d++){for(let h=0;h<_;h++)y[d][h]!==0&&(u[x++]=h);u[a+d]=x}return u},decode:c=>{let y=[],u=0;for(let d=0;d<o;d++){let x=ie(_);if(c[a+d]<u||c[a+d]>a)return!1;for(let h=u;h<c[a+d];h++){if(h>u&&c[h]<=c[h-1])return!1;x[c[h]]=1}u=c[a+d],y.push(x)}for(let d=u;d<a;d++)if(c[d]!==0)return!1;return y}},M=Fe(p===2?3:4,c=>p-c,c=>{if(!(-p<=c&&c<=p))throw new Error(`malformed key s1/s3 ${c} outside of ETA range [${-p}, ${p}]`);return c}),U=Fe(13,c=>(1<<Re-1)-c),R=Fe(10),m=Fe(s===1<<17?18:20,c=>L.smod(s-c)),te=Fe(r===xt?6:4),ae=Be(te,o),ue=Ue("publicKey",32,Be(R,o)),de=Ue("secretKey",32,32,b,Be(M,n),Be(M,o),Be(U,o)),pe=Ue("signature",E,Be(m,n),S),ge=p===2?c=>c<15?2-c%5:!1:c=>c<9?4-c:!1;function T(c){let y=c,u=ie(_);for(let d=0;d<_;){let x=y();for(let h=0;d<_&&h<x.length;h+=1){let I=ge(x[h]&15),F=ge(x[h]>>4&15);I!==!1&&(u[d++]=I),d<_&&F!==!1&&(u[d++]=F)}}return u}let w=c=>{let y=ie(_),u=ne.create({}).update(c),d=new Uint8Array(ne.blockLen);u.xofInto(d);let x=d.slice(0,8);for(let h=_-i,I=8,F=0,z=0;h<_;h++){let G=h+1;for(;G>h;)G=d[I++],!(I<ne.blockLen)&&(u.xofInto(d),I=0);y[h]=y[G],y[G]=1-((x[F]>>z++&1)<<1),z>=8&&(F++,z=0)}return y},B=c=>{let y=c,u=ie(_),d=ie(_);for(let x=0;x<y.length;x++){let{r0:h,r1:I}=D(y[x]);u[x]=h,d[x]=I}return{r0:u,r1:d}},fe=(c,y)=>{let u=c,d=y;for(let x=0;x<_;x++)u[x]=k(d[x],u[x]);return u},ce=(c,y)=>{let u=c,d=y,x=ie(_),h=0;for(let I=0;I<_;I++){let F=f(u[I],d[I]);x[I]=F,h+=F}return{v:x,cnt:h}},X=32,$e=Ue("seed",32,64,32),Q=Object.freeze({info:Object.freeze({type:"internal-ml-dsa"}),lengths:Object.freeze({secretKey:de.bytesLen,publicKey:ue.bytesLen,seed:32,signature:pe.bytesLen,signRand:X}),keygen:c=>{let y=new Uint8Array(34),u=c===void 0;u&&(c=lt(32)),Ee(c,32,"seed"),y.set(c),u&&W(c),y[32]=o,y[33]=n;let[d,x,h]=$e.decode(ne(y,{dkLen:$e.bytesLen})),I=P(x),F=[];for(let A=0;A<n;A++)F.push(T(I.get(A&255,A>>8&255)));let z=[];for(let A=n;A<n+o;A++)z.push(T(I.get(A&255,A>>8&255)));let G=F.map(A=>L.NTT.encode(A.slice())),$=[],Y=[],V=O(d),q=ie(_);for(let A=0;A<o;A++){W(q);for(let K=0;K<n;K++){let Z=qe(V.get(K,A));we(q,Te(Z,G[K]))}L.NTT.decode(q);let{r0:Le,r1:N}=B(we(q,z[A]));$.push(Le),Y.push(N)}let le=ue.encode([d,Y]),xe=ne(le,{dkLen:b}),ke=de.encode([d,h,xe,F,z,$]);return V.clean(),I.clean(),W(d,x,h,F,z,G,q,$,Y,xe,y),{publicKey:le,secretKey:ke}},getPublicKey:c=>{let[y,u,d,x,h,I]=de.decode(c),F=O(y),z=x.map(Y=>L.NTT.encode(Y.slice())),G=[],$=ie(_);for(let Y=0;Y<o;Y++){$.fill(0);for(let q=0;q<n;q++){let le=qe(F.get(q,Y));we($,Te(le,z[q]))}L.NTT.decode($),we($,h[Y]);let{r1:V}=B($);G.push(V)}return F.clean(),W($,z,I,x,h),ue.encode([y,G])},sign:(c,y,u={})=>{u=Je(u,Zt),u=Wt(u,Zt);let{extraEntropy:d,externalMu:x=!1}=u;x&&Ee(c,l,"mu");let h=d===!1||d===void 0,I=d===!1?new Uint8Array(32):d===void 0?lt(X):d;Ee(I,32,"extraEntropy");let F=(()=>{try{return de.decode(y)}catch(N){throw h&&W(I),N}})(),[z,G,$,Y,V,q]=F,le=[],xe=O(z);for(let N=0;N<o;N++){let K=[];for(let Z=0;Z<n;Z++)K.push(qe(xe.get(Z,N)));le.push(K)}xe.clean();for(let N=0;N<n;N++)L.NTT.encode(Y[N]);for(let N=0;N<o;N++)L.NTT.encode(V[N]),L.NTT.encode(q[N]);let ke=x?c:ne.create({dkLen:l}).update($).update(c).digest(),A=ne.create({dkLen:l}).update(G).update(I).update(ke).digest();h&&W(I),Ee(A,l);let Le=P(A,m.bytesLen);e:for(let N=0;;){let K=[];for(let C=0;C<n;C++,N++)K.push(m.decode(Le.get(N&255,N>>8)()));let Z=K.map(C=>L.NTT.encode(C.slice())),ye=[];for(let C=0;C<o;C++){let Me=ie(_);for(let he=0;he<n;he++)we(Me,Te(le[C][he],Z[he]));L.NTT.decode(Me),ye.push(Me)}let Se=ye.map(C=>C.map(J)),ve=ne.create({dkLen:E}).update(ke).update(ae.encode(Se)).digest(),be=L.NTT.encode(w(ve)),me=Y.map(C=>Te(C,be));for(let C=0;C<n;C++)if(we(L.NTT.decode(me[C]),K[C]),He(me[C],s-v)){W(ve,me,be,Se,ye,Z,K);continue e}let wt=0,Ne=[];for(let C=0;C<o;C++){let Me=L.NTT.decode(Te(V[C],be)),he=eo(ye[C],Me).map(se);if(He(he,r-v)){W(ve,me,be,Se,ye,Z,K,Ne,Me,he);continue e}let We=L.NTT.decode(Te(q[C],be));if(He(We,r)){W(ve,me,be,Se,ye,Z,K,Ne,Me,he,We);continue e}we(he,We);let Tt=ce(he,Se[C]);Ne.push(Tt.v),wt+=Tt.cnt}if(wt>a){W(ve,me,be,Se,ye,Z,K,Ne);continue}Le.clean();let yo=pe.encode([ve,me,Ne]);return W(ve,me,Ne,be,Se,ye,Z,K,A,Y,V,q,...le),x||W(ke),yo}throw new Error("Unreachable code path reached, report this error")},verify:(c,y,u,d={})=>{d=Wt(d,Ho);let{externalMu:x=!1}=d;x&&Ee(y,l,"mu");let[h,I]=ue.decode(u),F=ne(u,{dkLen:b});if(c.length!==pe.bytesLen)return!1;let[z,G,$]=pe.decode(c);if($===!1)return!1;for(let A=0;A<n;A++)if(He(G[A],s-v))return!1;let Y=x?y:ne.create({dkLen:l}).update(F).update(y).digest(),V=L.NTT.encode(w(z)),q=G.map(A=>A.slice());for(let A=0;A<n;A++)L.NTT.encode(q[A]);let le=[],xe=O(h);for(let A=0;A<o;A++){let Le=Te(L.NTT.encode(Xo(I[A])),V),N=ie(_);for(let Z=0;Z<n;Z++){let ye=qe(xe.get(Z,A));we(N,Te(ye,q[Z]))}let K=L.NTT.decode(eo(N,Le));le.push(fe(K,$[A]))}xe.clean();let ke=ne.create({dkLen:E}).update(Y).update(ae.encode(le)).digest();for(let A of $)if(!(A.reduce((N,K)=>N+K,0)<=a))return!1;for(let A of G)if(He(A,s-v))return!1;return ut(z,ke)}});return Object.freeze({info:Object.freeze({type:"ml-dsa"}),internal:Q,securityLevel:j,keygen:Q.keygen,lengths:Q.lengths,getPublicKey:Q.getPublicKey,sign:(c,y,u={})=>{u=Je(u);let d=yt(c,u.context),x=Q.sign(d,y,{extraEntropy:u.extraEntropy,externalMu:!1});return W(d),x},verify:(c,y,u,d={})=>(d=dt(d),Ee(c,void 0,"signature"),Q.verify(c,yt(y,d.context),u,{externalMu:!1})),prehash:c=>{ht(c,j);let y=c;return Object.freeze({info:Object.freeze({type:"hashml-dsa"}),securityLevel:j,lengths:Q.lengths,keygen:Q.keygen,getPublicKey:Q.getPublicKey,sign:(u,d,x={})=>{x=Je(x);let h=gt(y,u,x.context),I=Q.sign(h,d,{extraEntropy:x.extraEntropy,externalMu:!1});return W(h),I},verify:(u,d,x,h={})=>(h=dt(h),Ee(u,void 0,"signature"),Q.verify(u,gt(y,d,h.context),x,{externalMu:!1}))})}})}var Oe=zo({...Vo[3],CRH_BYTES:64,TR_BYTES:64,C_TILDE_BYTES:48,XOF128:Jt,XOF256:qt,securityLevel:192});var to=Object.freeze(["algorithm","archive3kMerkleRoot","archiveCount","createdAt","creatorVault","genesisCount","genesisMerkleRoot","parentInscriptionId","parentInscriptionNumber","protocol"]),oo=Object.freeze({archiveLeafSchema:"catalog-3k-full-traits-v2",hash:"SHA-256",leafPrefixHex:"00",nodePrefixHex:"01",oddNodeStrategy:"promote",serialization:"canonical-json-sorted-keys"}),Ln=Object.freeze(["ak","bg","cat","ex","gl","hd","ho","hs","id","img","insc","n","rr","s","t"]),Go=/^[0-9a-f]+$/,Yo=/^[0-9a-f]{64}$/;function ro(e){if(!e||typeof e!="object"||Array.isArray(e))return!1;let t=Object.keys(e).sort();if(t.length!==to.length)return!1;for(let o=0;o<t.length;o++)if(t[o]!==to[o])return!1;return!0}function so(e){if(!e||typeof e!="object"||Array.isArray(e))return!1;let t=Object.keys(oo).sort();if(Object.keys(e).sort().length!==t.length)return!1;for(let n of t)if(e[n]!==oo[n])return!1;return!0}function _e(e){if(e===null)return"null";let t=typeof e;if(t==="boolean")return e?"true":"false";if(t==="number"){if(!Number.isFinite(e))throw new TypeError("canonicalJson cannot serialize non-finite numbers");return Object.is(e,-0)?"0":JSON.stringify(e)}if(t==="string")return JSON.stringify(e);if(Array.isArray(e)){let o=new Array(e.length);for(let n=0;n<e.length;n++){let s=e[n];o[n]=_e(s===void 0?null:s)}return"["+o.join(",")+"]"}if(t==="object")return"{"+Object.keys(e).filter(n=>e[n]!==void 0).sort().map(n=>JSON.stringify(n)+":"+_e(e[n])).join(",")+"}";throw new TypeError(`canonicalJson unsupported type: ${t}`)}function Ke(e){return new TextEncoder().encode(e)}function no(e){if(!(e instanceof Uint8Array))throw new TypeError("bytesToHex expects Uint8Array");let t="";for(let o=0;o<e.length;o++)t+=e[o].toString(16).padStart(2,"0");return t}function De(e){if(typeof e!="string")throw new TypeError("hexToBytes expects a string");if(e.length===0||e.length%2!==0||!Go.test(e))throw new RangeError("Invalid strict lowercase hex string");let t=new Uint8Array(e.length/2);for(let o=0;o<t.length;o++)t[o]=parseInt(e.slice(o*2,o*2+2),16);return t}function Ie(e){return typeof e=="string"&&Yo.test(e)}function io(...e){let t=0;for(let s of e)t+=s.length;let o=new Uint8Array(t),n=0;for(let s of e)o.set(s,n),n+=s.length;return o}var Jo=new Uint32Array([1116352408,1899447441,3049323471,3921009573,961987163,1508970993,2453635748,2870763221,3624381080,310598401,607225278,1426881987,1925078388,2162078206,2614888103,3248222580,3835390401,4022224774,264347078,604807628,770255983,1249150122,1555081692,1996064986,2554220882,2821834349,2952996808,3210313671,3336571891,3584528711,113926993,338241895,666307205,773529912,1294757372,1396182291,1695183700,1986661051,2177026350,2456956037,2730485921,2820302411,3259730800,3345764771,3516065817,3600352804,4094571909,275423344,430227734,506948616,659060556,883997877,958139571,1322822218,1537002063,1747873779,1955562222,2024104815,2227730452,2361852424,2428436474,2756734187,3204031479,3329325298]);function qo(e){let t=e.length,o=Math.floor(t/536870912),n=t<<3>>>0,s=Math.ceil((t+9)/64)*64,r=new Uint8Array(s);r.set(e),r[t]=128;let i=new DataView(r.buffer);i.setUint32(s-8,o,!1),i.setUint32(s-4,n,!1);let p=1779033703,a=3144134277,l=1013904242,b=2773480762,E=1359893119,O=2600822924,P=528734635,j=1541459225,v=new Uint32Array(64);for(let se=0;se<s;se+=64){for(let m=0;m<16;m++)v[m]=i.getUint32(se+m*4,!1);for(let m=16;m<64;m++){let te=(v[m-15]>>>7|v[m-15]<<25)^(v[m-15]>>>18|v[m-15]<<14)^v[m-15]>>>3,ae=(v[m-2]>>>17|v[m-2]<<15)^(v[m-2]>>>19|v[m-2]<<13)^v[m-2]>>>10;v[m]=v[m-16]+te+v[m-7]+ae>>>0}let f=p,g=a,k=l,D=b,S=E,M=O,U=P,R=j;for(let m=0;m<64;m++){let te=(S>>>6|S<<26)^(S>>>11|S<<21)^(S>>>25|S<<7),ae=S&M^~S&U,ue=R+te+ae+Jo[m]+v[m]>>>0,de=(f>>>2|f<<30)^(f>>>13|f<<19)^(f>>>22|f<<10),pe=f&g^f&k^g&k,ge=de+pe>>>0;R=U,U=M,M=S,S=D+ue>>>0,D=k,k=g,g=f,f=ue+ge>>>0}p=p+f>>>0,a=a+g>>>0,l=l+k>>>0,b=b+D>>>0,E=E+S>>>0,O=O+M>>>0,P=P+U>>>0,j=j+R>>>0}let re=new Uint8Array(32),J=new DataView(re.buffer);return J.setUint32(0,p,!1),J.setUint32(4,a,!1),J.setUint32(8,l,!1),J.setUint32(12,b,!1),J.setUint32(16,E,!1),J.setUint32(20,O,!1),J.setUint32(24,P,!1),J.setUint32(28,j,!1),re}async function Ve(e){let t=e instanceof Uint8Array?e:Ke(String(e));if(globalThis.crypto&&globalThis.crypto.subtle&&typeof globalThis.crypto.subtle.digest=="function"){let o=await globalThis.crypto.subtle.digest("SHA-256",t);return no(new Uint8Array(o))}return no(qo(t))}async function mt(e){let t=Ke(_e(e));return Ve(io(new Uint8Array([0]),t))}async function Zo(e,t){let o=De(e),n=De(t);return Ve(io(new Uint8Array([1]),o,n))}function Wo(e,t){if(!Number.isSafeInteger(t)||t<1||!Number.isSafeInteger(e)||e<0||e>=t)return null;let o=[],n=e,s=t;for(;s>1;){let r=n%2===1;(r?n-1:n+1)<s&&o.push(r?"left":"right"),n=Math.floor(n/2),s=Math.ceil(s/2)}return o}async function Et(e,t,o,n,s){if(!Ie(e)||!Ie(o)||!Array.isArray(t))return{valid:!1,computedRoot:null,steps:[],error:"Malformed leaf, proof, or root hash"};let r=Wo(n,s);if(r===null)return{valid:!1,computedRoot:null,steps:[],error:`Invalid leafIndex (${n}) for leafCount (${s})`};if(t.length!==r.length)return{valid:!1,computedRoot:null,steps:[],error:`Proof length (${t.length}) does not match expected path depth (${r.length}) for leafIndex ${n} of ${s}`};let i=e,p=[];for(let a=0;a<t.length;a++){let l=t[a];if(!l||l.position!=="left"&&l.position!=="right"||!Ie(l.hash))return{valid:!1,computedRoot:null,steps:p,error:`Invalid proof step at index ${a}`};if(l.position!==r[a])return{valid:!1,computedRoot:null,steps:p,error:`Proof direction mismatch at hop ${a}: expected "${r[a]}" for leafIndex ${n}, got "${l.position}"`};let b=l.position==="left"?l.hash:i,E=l.position==="left"?i:l.hash,O=await Zo(b,E);p.push({level:a,position:l.position,sibling:l.hash,inputHash:i,outputHash:O}),i=O}return{valid:i===o,computedRoot:i,steps:p,error:i===o?null:"Computed Merkle root does not match expected root"}}var Qo=2,po="vibecoders-pqc-provenance-v2",Ze=po,co="NIST-FIPS-204-ML-DSA-65",en=126739508,tn="c0de2afc06f0489ea5328e1f24c7af006ffc777dca83267a713d8374824bdfc2i0",on="bc1ptm54csr4aj3uhryneav6afe2k7lgvlkhzma7m8g940vrn9ftle5qds2dl6";function nn(){let e=document.getElementById("pqc-manifest-data");if(!e)throw new Error("Embedded manifest script element not found");return JSON.parse(e.textContent)}function ee(e){return String(e).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;").replace(/'/g,"&#39;")}function ao(e,t=12,o=10){return typeof e!="string"||e.length<=t+o+3?String(e||""):`${e.slice(0,t)}...${e.slice(-o)}`}function rn(e){return typeof e!="string"||e.length===0?"f":(e[0].toLowerCase()==="f"?"e":"f")+e.slice(1)}async function fo(e,t,o,n){if(!e||typeof e!="object"||Array.isArray(e))return{ok:!1,error:`Malformed ${t} sample proof entry`};if(!e.record||typeof e.record!="object"||Array.isArray(e.record))return{ok:!1,error:`Sample proof for ${t} is missing record object`};if(e.tree!==t)return{ok:!1,error:`Sample proof tree mismatch: expected "${t}"`};if(e.leafCount!==n)return{ok:!1,error:`Sample proof leafCount mismatch: expected ${n}`};if(!Number.isInteger(e.leafIndex)||e.leafIndex<0||e.leafIndex>=n)return{ok:!1,error:"Sample proof leafIndex out of bounds"};let s=t==="genesis"?e.record.coderNumber:e.record.n;if(e.coderNumber!==s)return{ok:!1,error:"Sample proof coderNumber does not match record number"};if(e.root!==o)return{ok:!1,error:`Sample proof #${e.coderNumber} root does not match signed ${t} Merkle root`};let r;try{r=await mt(e.record)}catch(p){return{ok:!1,error:`Cannot hash sample proof #${e.coderNumber} record: ${p.message}`}}if(r!==e.leafHash)return{ok:!1,error:`Sample proof #${e.coderNumber} leafHash does not match canonical record`};let i=await Et(r,e.proof,o,e.leafIndex,e.leafCount);return i.valid?{ok:!0,error:null}:{ok:!1,error:`Sample proof #${e.coderNumber} positioned Merkle path failed: ${i.error}`}}async function sn(e,t){let o=performance.now(),n={valid:!1,reason:"",elapsedMs:0,publicKeyBytes:0,signatureBytes:0,publicKeyFingerprint:null,payloadSha256:null,canonicalPayload:null,sigVerified:!1,expectedCountsOk:!1};if(!e||typeof e!="object"||Array.isArray(e)||!e.payload||typeof e.payload!="object"||Array.isArray(e.payload))return n.reason='Manifest JSON must be an object with a top-level "payload" object.',n.elapsedMs=performance.now()-o,n;let s,r;try{s=De(e.publicKeyHex),r=De(e.signatureHex)}catch(P){return n.reason=`Malformed strict lowercase hex in publicKeyHex or signatureHex: ${P.message}`,n.elapsedMs=performance.now()-o,n}if(n.publicKeyBytes=s.length,n.signatureBytes=r.length,s.length!==Oe.lengths.publicKey)return n.reason=`Invalid ML-DSA-65 public key length: expected ${Oe.lengths.publicKey} bytes, got ${s.length} bytes.`,n.elapsedMs=performance.now()-o,n;if(r.length!==Oe.lengths.signature)return n.reason=`Invalid ML-DSA-65 signature length: expected ${Oe.lengths.signature} bytes, got ${r.length} bytes.`,n.elapsedMs=performance.now()-o,n;let i=await Ve(s);n.publicKeyFingerprint=i;let p;try{p=_e(e.payload)}catch(P){return n.reason=`Cannot canonicalize manifest.payload: ${P.message}`,n.elapsedMs=performance.now()-o,n}let a=Ke(p);if(n.canonicalPayload=p,n.payloadSha256=await Ve(a),e.fipsContext!==Ze)return n.reason=`Manifest fipsContext must equal "${Ze}".`,n.elapsedMs=performance.now()-o,n;let l=!1;try{l=Oe.verify(r,a,s,{context:Ke(Ze)})}catch(P){return n.reason=`ML-DSA-65 verifier threw an error: ${P.message}`,n.elapsedMs=performance.now()-o,n}if(n.sigVerified=l,n.elapsedMs=performance.now()-o,!l)return n.reason="Cryptographic ML-DSA-65 verification returned FALSE. Payload, public key, or signature was modified.",n;if(t&&i!==t)return n.reason="KEY SUBSTITUTION DETECTED: Public key does not match the embedded creator key fingerprint.",n;if(e.manifestVersion!==Qo||e.algorithm!==co||e.fipsStandard!=="FIPS 204"||e.nistSecurityCategory!==3)return n.reason="Manifest envelope metadata (version, algorithm, or FIPS 204 category) was modified or missing.",n;if(!so(e.merkleSpec))return n.reason="Manifest merkleSpec metadata was modified or missing.",n;if(e.publicKeyBytes!==Oe.lengths.publicKey||e.signatureBytes!==Oe.lengths.signature)return n.reason="Manifest declared publicKeyBytes or signatureBytes does not match NIST FIPS 204 ML-DSA-65 lengths.",n;if(!Ie(e.publicKeyFingerprint)||e.publicKeyFingerprint!==i)return n.reason="Embedded publicKeyFingerprint is missing or does not match SHA-256(publicKey).",n;if(!Ie(e.payloadSha256)||e.payloadSha256!==n.payloadSha256)return n.reason="Embedded payloadSha256 is missing or does not match SHA-256 of canonical manifest.payload.",n;let b=e.payload;if(!ro(b))return n.reason="Manifest payload contains unexpected or missing keys.",n;if(b.protocol!==po||b.algorithm!==co||b.parentInscriptionNumber!==en||b.parentInscriptionId!==tn||b.creatorVault!==on||b.genesisCount!==150||b.archiveCount!==3e3||typeof b.createdAt!="string"||Number.isNaN(Date.parse(b.createdAt))||!Ie(b.genesisMerkleRoot)||!Ie(b.archive3kMerkleRoot))return n.reason="Payload metadata does not match Vibe Coders Parent #126739508 provenance bindings.",n;let E=e.sampleProofs?.genesis,O=e.sampleProofs?.archive3k;if(!Array.isArray(E)||E.length===0||!Array.isArray(O)||O.length===0)return n.reason="Manifest sampleProofs.genesis or sampleProofs.archive3k is missing or empty.",n;for(let P of E){let j=await fo(P,"genesis",b.genesisMerkleRoot,b.genesisCount);if(!j.ok)return n.reason=`ML-DSA-65 payload signature matched, but embedded proof failed: ${j.error}`,n}for(let P of O){let j=await fo(P,"archive3k",b.archive3kMerkleRoot,b.archiveCount);if(!j.ok)return n.reason=`ML-DSA-65 payload signature matched, but embedded proof failed: ${j.error}`,n}return n.valid=!0,n.expectedCountsOk=!0,n.reason="Canonical UTF-8 payload verified against 1,952-byte ML-DSA-65 public key with 3,309-byte FIPS 204 signature (domain context bound), plus all positioned Merkle proofs.",n}function lo(e){let t=[];if(Array.isArray(e?.sampleProofs?.genesis))for(let o of e.sampleProofs.genesis)o&&typeof o=="object"&&!Array.isArray(o)&&t.push({...o,_sourceTree:"genesis"});if(Array.isArray(e?.sampleProofs?.archive3k))for(let o of e.sampleProofs.archive3k)o&&typeof o=="object"&&!Array.isArray(o)&&t.push({...o,_sourceTree:"archive3k"});return t}function uo(){let e=nn(),t=JSON.stringify(e,null,2),o=structuredClone(e),n="genesis:20",s=!1,r=document.getElementById("status-card"),i=document.getElementById("status-badge"),p=document.getElementById("status-headline"),a=document.getElementById("status-detail"),l=document.getElementById("status-meta"),b=document.getElementById("metric-pk-fp"),E=document.getElementById("metric-pk-len"),O=document.getElementById("metric-sig-len"),P=document.getElementById("metric-genesis-root"),j=document.getElementById("metric-archive-root"),v=document.getElementById("metric-genesis-count"),re=document.getElementById("metric-archive-count"),J=document.getElementById("metric-parent-info"),se=document.getElementById("metric-vault-info"),f=document.getElementById("manifest-editor"),g=document.getElementById("editor-notice"),k=document.getElementById("btn-tamper"),D=document.getElementById("btn-reverify"),S=document.getElementById("btn-restore"),M=document.getElementById("btn-copy"),U=document.getElementById("proof-buttons"),R=document.getElementById("proof-output"),m=document.getElementById("btn-tamper-leaf");f.value=t;function te(T,w){let B=T?.payload||{};b.textContent=w.publicKeyFingerprint||T?.publicKeyFingerprint||"unavailable",E.textContent=`${(w.publicKeyBytes||T?.publicKeyBytes||0).toLocaleString("en-US")} bytes`,O.textContent=`${(w.signatureBytes||T?.signatureBytes||0).toLocaleString("en-US")} bytes`,P.textContent=B.genesisMerkleRoot||"missing",j.textContent=B.archive3kMerkleRoot||"missing",v.textContent=`${B.genesisCount??"?"} Wave 01 Genesis children (final on L1)`,re.textContent=`${B.archiveCount??"?"} Archive 3k slots (full traits; 203 Classified)`,J.textContent=B.parentInscriptionNumber?`#${B.parentInscriptionNumber} (${ao(B.parentInscriptionId||"",14,10)})`:"missing",se.textContent=B.creatorVault||"missing"}function ae(T){r.classList.remove("state-valid","state-invalid","state-pending"),T.valid?(r.classList.add("state-valid"),i.textContent="VERIFIED ON-CLIENT",p.textContent="NIST FIPS 204 ML-DSA-65 SIGNATURE VALID",a.textContent=T.reason):(r.classList.add("state-invalid"),i.textContent="CRYPTO CHECK FAILED",p.textContent="SIGNATURE INVALID (TAMPER DETECTED)",a.textContent=T.reason),l.textContent=`Algorithm: ML-DSA-65 (FIPS 204 / NIST Category 3 / AES-192 equiv) | Context: ${Ze} | Signature: ${T.signatureBytes.toLocaleString("en-US")} bytes | Public Key: ${T.publicKeyBytes.toLocaleString("en-US")} bytes | Anchor: Pre-L1 (verify key FP until inscribed under Parent #126739508) | Verified in ${T.elapsedMs.toFixed(1)} ms`}function ue(){let T=lo(o);U.innerHTML="";for(let w of T){let B=w._sourceTree,fe=`${B}:${w.coderNumber}`,ce=document.createElement("button");ce.type="button",ce.className="proof-tab"+(fe===n?" active":""),ce.dataset.proofKey=fe;let X=B==="genesis"?"GENESIS 150":"ARCHIVE 3K";ce.innerHTML=`<span class="proof-tab-num">#${ee(w.coderNumber)}</span><span class="proof-tab-tree">${ee(X)}</span>`,ce.addEventListener("click",()=>{n=fe,s=!1,de(),ue(),pe()}),U.appendChild(ce)}}function de(){m&&(m.textContent=s?"RESTORE LEAF RECORD":"TAMPER LEAF RECORD",m.classList.toggle("btn-active-danger",s))}async function pe(){try{let T=lo(o);if(T.length===0){R.innerHTML='<div class="proof-status invalid"><div class="proof-status-title">MERKLE INCLUSION PROOF FAILED</div><div class="proof-status-sub">No valid sample Merkle inclusion proofs found in active manifest.</div></div>';return}let w=T.find(V=>`${V._sourceTree}:${V.coderNumber}`===n);if(w||(w=T[0],n=`${w._sourceTree}:${w.coderNumber}`),!w.record||typeof w.record!="object"||Array.isArray(w.record)){R.innerHTML='<div class="proof-status invalid"><div class="proof-status-title">MERKLE INCLUSION PROOF FAILED</div><div class="proof-status-sub">Selected proof entry is missing a valid record object.</div></div>';return}let B=w._sourceTree,fe=B==="genesis"?o?.payload?.genesisMerkleRoot:o?.payload?.archive3kMerkleRoot,ce=B==="genesis"?o?.payload?.genesisCount:o?.payload?.archiveCount,X=structuredClone(w.record);s&&(X.traits&&typeof X.traits.head=="string"?X.traits.head=X.traits.head+" [TAMPERED]":typeof X.hd=="string"?X.hd=X.hd+" [TAMPERED]":typeof X.t=="string"?X.t=X.t+"_tampered":X._tampered=!0);let $e=await mt(X),Q=$e===w.leafHash,c=w.root===fe,y=w.tree===B,u=w.leafCount===ce,d=B==="genesis"?w.record.coderNumber:w.record.n,x=w.coderNumber===d,h=await Et($e,w.proof,fe||"",w.leafIndex,ce),I=Q&&c&&y&&u&&x&&h.valid,F=B==="genesis"?"genesisMerkleRoot (150 Wave 01 Genesis)":"archive3kMerkleRoot (3,000 Archive Full Traits)",z=h.steps.map(V=>`
         <div class="hop-row">
-          <span class="hop-level">HOP ${I.level+1}</span>
-          <span class="hop-pos ${q(I.position)}">${q(I.position.toUpperCase())} SIBLING</span>
-          <code class="hop-hash">${q(I.sibling)}</code>
+          <span class="hop-level">HOP ${V.level+1}</span>
+          <span class="hop-pos ${ee(V.position)}">${ee(V.position.toUpperCase())} SIBLING</span>
+          <code class="hop-hash">${ee(V.sibling)}</code>
           <span class="hop-arrow">-></span>
-          <code class="hop-out">${q(Qt(I.outputHash,14,12))}</code>
+          <code class="hop-out">${ee(ao(V.outputHash,14,12))}</code>
         </div>
-      `).join(""),J=Ie($);R.innerHTML=`
-        <div class="proof-status ${g?"valid":"invalid"}">
-          <div class="proof-status-title">${g?"MERKLE INCLUSION PROOF VALID":"MERKLE INCLUSION PROOF FAILED"}</div>
+      `).join(""),G=_e(X),$=[];x||$.push(`coderNumber (${w.coderNumber}) does not match record (${d})`),y||$.push("proof tree mismatch"),u||$.push(`declared leafCount (${w.leafCount}) !== expected (${ce})`),c||$.push("declared proof root does not match signed root"),Q||$.push("recomputed leaf hash mismatch"),h.error&&$.push(h.error);let Y=!I&&$.length>0?` | Error: ${ee($.join("; "))}`:"";R.innerHTML=`
+        <div class="proof-status ${I?"valid":"invalid"}">
+          <div class="proof-status-title">${I?"POSITIONED MERKLE INCLUSION PROOF VALID":"MERKLE INCLUSION PROOF FAILED"}</div>
           <div class="proof-status-sub">
-            ${q(E.label||`Vibe Coder #${E.coderNumber}`)} |
-            Leaf index ${q(E.leafIndex)} of ${q(E.leafCount)} |
-            Target: ${q(w)}
+            ${ee(w.label||`Vibe Coder #${w.coderNumber}`)} |
+            Leaf index ${ee(w.leafIndex)} of ${ee(w.leafCount)} |
+            Target: ${ee(F)}${Y}
           </div>
         </div>
 
         <div class="proof-grid">
           <div class="proof-kv">
             <div class="kv-label">CANONICAL LEAF RECORD (PREFIXED WITH 0x00 BEFORE SHA-256)</div>
-            <pre class="mono-box">${q(J)}</pre>
+            <pre class="mono-box">${ee(G)}</pre>
           </div>
           <div class="proof-kv">
-            <div class="kv-label">RECOMPUTED LEAF SHA-256 ${c?"(MATCHES COMMITTED LEAF)":"(MISMATCH - LEAF RECORD ALTERED)"}</div>
-            <code class="hash-line ${c?"ok":"bad"}">${q(G)}</code>
+            <div class="kv-label">RECOMPUTED LEAF SHA-256 ${Q?"(MATCHES COMMITTED LEAF)":"(MISMATCH - LEAF RECORD ALTERED)"}</div>
+            <code class="hash-line ${Q?"ok":"bad"}">${ee($e)}</code>
           </div>
           <div class="proof-kv">
-            <div class="kv-label">MERKLE PATH (${l.steps.length} SHA-256 INTERNAL HOPS, PREFIX 0x01)</div>
-            <div class="hops-list">${K}</div>
+            <div class="kv-label">POSITIONED MERKLE PATH (${h.steps.length} SHA-256 INTERNAL HOPS, PREFIX 0x01)</div>
+            <div class="hops-list">${z}</div>
           </div>
           <div class="proof-kv two-col">
             <div>
               <div class="kv-label">COMPUTED ROOT FROM PATH</div>
-              <code class="hash-line ${l.valid?"ok":"bad"}">${q(l.computedRoot||"invalid")}</code>
+              <code class="hash-line ${h.valid?"ok":"bad"}">${ee(h.computedRoot||"invalid")}</code>
             </div>
             <div>
-              <div class="kv-label">ACTIVE MANIFEST ${N==="genesis"?"GENESIS":"ARCHIVE 3K"} ROOT</div>
-              <code class="hash-line ${u?"":"bad"}">${q(te||"missing")}</code>
+              <div class="kv-label">ACTIVE MANIFEST ${B==="genesis"?"GENESIS":"ARCHIVE 3K"} ROOT</div>
+              <code class="hash-line ${c?"":"bad"}">${ee(fe||"missing")}</code>
             </div>
           </div>
         </div>
-      `}catch(m){R.innerHTML=`<div class="proof-status invalid"><div class="proof-status-title">MERKLE INCLUSION PROOF FAILED</div><div class="proof-status-sub">Error inspecting proof: ${q(m.message)}</div></div>`}}async function he(){let m;try{m=JSON.parse(p.value)}catch(N){let te={valid:!1,reason:`Manifest JSON syntax error: ${N.message}`,elapsedMs:0,publicKeyBytes:0,signatureBytes:0,publicKeyFingerprint:null,payloadSha256:null,canonicalPayload:null,sigVerified:!1};oe(te),p.classList.add("editor-dirty"),v.className="editor-notice danger",v.textContent=`JSON parse error: ${N.message}`;return}n=m;let E=await Rn(m,e.publicKeyFingerprint);re(m,E),oe(E),se(),await pe(),E.valid?(p.classList.remove("editor-dirty"),v.className="editor-notice ok",v.textContent=`Live ML-DSA-65 verification passed (${E.elapsedMs.toFixed(1)} ms). Edit any byte or click TAMPER TEST to challenge the signature.`):(p.classList.add("editor-dirty"),v.className="editor-notice danger",v.textContent=`Tamper detected by ML-DSA-65 (${E.elapsedMs.toFixed(1)} ms). Click RESTORE ORIGINAL to reset the signed manifest.`)}F.addEventListener("click",()=>{let m;try{m=JSON.parse(p.value)}catch{m=structuredClone(e)}(!m||typeof m!="object"||!m.payload||typeof m.payload!="object")&&(m=structuredClone(e));let E=String(m.payload.genesisMerkleRoot||""),N=Cn(E);m.payload.genesisMerkleRoot=N,p.value=JSON.stringify(m,null,2),p.classList.add("editor-dirty"),v.className="editor-notice warn",v.textContent=`TAMPER APPLIED: Flipped 1 hex char in payload.genesisMerkleRoot ('${E[0]||""}' -> '${N[0]}'). Click RE-VERIFY now to watch ML-DSA-65 reject it.`,_.classList.add("pulse-cta"),_.focus()}),_.addEventListener("click",async()=>{_.classList.remove("pulse-cta"),await he()}),B.addEventListener("click",async()=>{_.classList.remove("pulse-cta"),r=!1,de(),p.value=t,await he()}),M.addEventListener("click",async()=>{try{await navigator.clipboard.writeText(p.value);let m=M.textContent;M.textContent="COPIED",setTimeout(()=>{M.textContent=m},1400)}catch{p.select()}}),b.addEventListener("click",()=>{r=!r,de(),pe()}),he()}document.readyState==="loading"?document.addEventListener("DOMContentLoaded",nn):nn();})();
+      `}catch(T){R.innerHTML=`<div class="proof-status invalid"><div class="proof-status-title">MERKLE INCLUSION PROOF FAILED</div><div class="proof-status-sub">Error inspecting proof: ${ee(T.message)}</div></div>`}}async function ge(){let T;try{T=JSON.parse(f.value)}catch(B){let fe={valid:!1,reason:`Manifest JSON syntax error: ${B.message}`,elapsedMs:0,publicKeyBytes:0,signatureBytes:0,publicKeyFingerprint:null,payloadSha256:null,canonicalPayload:null,sigVerified:!1};ae(fe),f.classList.add("editor-dirty"),g.className="editor-notice danger",g.textContent=`JSON parse error: ${B.message}`;return}o=T;let w=await sn(T,e.publicKeyFingerprint);te(T,w),ae(w),ue(),await pe(),w.valid?(f.classList.remove("editor-dirty"),g.className="editor-notice ok",g.textContent=`Live ML-DSA-65 verification passed (${w.elapsedMs.toFixed(1)} ms). Edit any byte or click TAMPER TEST to challenge the signature.`):(f.classList.add("editor-dirty"),g.className="editor-notice danger",g.textContent=`Tamper detected by ML-DSA-65 (${w.elapsedMs.toFixed(1)} ms). Click RESTORE ORIGINAL to reset the signed manifest.`)}k.addEventListener("click",()=>{let T;try{T=JSON.parse(f.value)}catch{T=structuredClone(e)}(!T||typeof T!="object"||!T.payload||typeof T.payload!="object")&&(T=structuredClone(e));let w=String(T.payload.genesisMerkleRoot||""),B=rn(w);T.payload.genesisMerkleRoot=B,f.value=JSON.stringify(T,null,2),f.classList.add("editor-dirty"),g.className="editor-notice warn",g.textContent=`TAMPER APPLIED: Flipped 1 hex char in payload.genesisMerkleRoot ('${w[0]||""}' -> '${B[0]}'). Click RE-VERIFY now to watch ML-DSA-65 reject it.`,D.classList.add("pulse-cta"),D.focus()}),D.addEventListener("click",async()=>{D.classList.remove("pulse-cta"),await ge()}),S.addEventListener("click",async()=>{D.classList.remove("pulse-cta"),s=!1,de(),f.value=t,await ge()}),M.addEventListener("click",async()=>{try{await navigator.clipboard.writeText(f.value);let T=M.textContent;M.textContent="COPIED",setTimeout(()=>{M.textContent=T},1400)}catch{f.select()}}),m.addEventListener("click",()=>{s=!s,de(),pe()}),ge()}document.readyState==="loading"?document.addEventListener("DOMContentLoaded",uo):uo();})();
 </script>
 </body>
 </html>

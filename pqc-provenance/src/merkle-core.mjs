@@ -18,12 +18,31 @@ export const EXPECTED_PAYLOAD_KEYS = Object.freeze([
 ]);
 
 export const EXPECTED_MERKLE_SPEC = Object.freeze({
+  archiveLeafSchema: 'catalog-3k-full-traits-v2',
   hash: 'SHA-256',
   leafPrefixHex: '00',
   nodePrefixHex: '01',
   oddNodeStrategy: 'promote',
   serialization: 'canonical-json-sorted-keys',
 });
+
+export const ARCHIVE_RECORD_KEYS = Object.freeze([
+  'ak',
+  'bg',
+  'cat',
+  'ex',
+  'gl',
+  'hd',
+  'ho',
+  'hs',
+  'id',
+  'img',
+  'insc',
+  'n',
+  'rr',
+  's',
+  't',
+]);
 
 const HEX_RE = /^[0-9a-f]+$/;
 const SHA256_HEX_RE = /^[0-9a-f]{64}$/;
@@ -58,7 +77,7 @@ export function hasValidMerkleSpec(spec) {
 /**
  * Deterministic canonical JSON serializer.
  * Sorts object keys recursively by UTF-16 code unit order (RFC 8785 / JCS style)
- * with no extra whitespace. Rejects non-finite numbers and undefined object values.
+ * with no extra whitespace. Rejects non-finite numbers and omits undefined object properties.
  */
 export function canonicalJson(value) {
   if (value === null) return 'null';
@@ -285,6 +304,92 @@ export async function verifyInclusionProofAsync(leafHex, proof, rootHex) {
 }
 
 /**
+ * Computes the expected sequence of sibling directions ('left' | 'right') for a given
+ * leafIndex inside a tree of leafCount leaves using odd-trailing-node promotion.
+ */
+export function expectedProofDirections(leafIndex, leafCount) {
+  if (!Number.isSafeInteger(leafCount) || leafCount < 1) {
+    return null;
+  }
+  if (!Number.isSafeInteger(leafIndex) || leafIndex < 0 || leafIndex >= leafCount) {
+    return null;
+  }
+  const directions = [];
+  let idx = leafIndex;
+  let levelCount = leafCount;
+  while (levelCount > 1) {
+    const isRight = (idx % 2) === 1;
+    const siblingIdx = isRight ? idx - 1 : idx + 1;
+    if (siblingIdx < levelCount) {
+      directions.push(isRight ? 'left' : 'right');
+    }
+    idx = Math.floor(idx / 2);
+    levelCount = Math.ceil(levelCount / 2);
+  }
+  return directions;
+}
+
+/**
+ * Browser-compatible Merkle inclusion proof verifier that cryptographically binds
+ * proof step directions and length to (leafIndex, leafCount).
+ */
+export async function verifyPositionedInclusionProofDetailedAsync(leafHex, proof, rootHex, leafIndex, leafCount) {
+  if (!isValidSha256Hex(leafHex) || !isValidSha256Hex(rootHex) || !Array.isArray(proof)) {
+    return { valid: false, computedRoot: null, steps: [], error: 'Malformed leaf, proof, or root hash' };
+  }
+  const expectedDirs = expectedProofDirections(leafIndex, leafCount);
+  if (expectedDirs === null) {
+    return { valid: false, computedRoot: null, steps: [], error: `Invalid leafIndex (${leafIndex}) for leafCount (${leafCount})` };
+  }
+  if (proof.length !== expectedDirs.length) {
+    return {
+      valid: false,
+      computedRoot: null,
+      steps: [],
+      error: `Proof length (${proof.length}) does not match expected path depth (${expectedDirs.length}) for leafIndex ${leafIndex} of ${leafCount}`,
+    };
+  }
+  let current = leafHex;
+  const steps = [];
+  for (let i = 0; i < proof.length; i++) {
+    const step = proof[i];
+    if (!step || (step.position !== 'left' && step.position !== 'right') || !isValidSha256Hex(step.hash)) {
+      return { valid: false, computedRoot: null, steps, error: `Invalid proof step at index ${i}` };
+    }
+    if (step.position !== expectedDirs[i]) {
+      return {
+        valid: false,
+        computedRoot: null,
+        steps,
+        error: `Proof direction mismatch at hop ${i}: expected "${expectedDirs[i]}" for leafIndex ${leafIndex}, got "${step.position}"`,
+      };
+    }
+    const left = step.position === 'left' ? step.hash : current;
+    const right = step.position === 'left' ? current : step.hash;
+    const next = await hashNodeAsync(left, right);
+    steps.push({
+      level: i,
+      position: step.position,
+      sibling: step.hash,
+      inputHash: current,
+      outputHash: next,
+    });
+    current = next;
+  }
+  return {
+    valid: current === rootHex,
+    computedRoot: current,
+    steps,
+    error: current === rootHex ? null : 'Computed Merkle root does not match expected root',
+  };
+}
+
+export async function verifyPositionedInclusionProofAsync(leafHex, proof, rootHex, leafIndex, leafCount) {
+  const res = await verifyPositionedInclusionProofDetailedAsync(leafHex, proof, rootHex, leafIndex, leafCount);
+  return res.valid;
+}
+
+/**
  * Normalize a single Wave 01 Genesis child record for Merkle commitment.
  * Binds coderNumber, inscription, id, sat, contentType, and lexicographically sorted traits.
  */
@@ -305,14 +410,16 @@ export function normalizeGenesisRecord(item) {
 }
 
 /**
- * Normalize a single 3,000 Archive catalog slot record for Merkle commitment.
- * Binds n (slot number), s (status), t (rarity tier), and ak (art kind).
+ * Normalize a single 3,000 Archive catalog slot record for Merkle commitment (v2).
+ * Commits all defined catalog fields including fighter-determining traits (hd, ho, hs, ex, gl, cat)
+ * and explicitly preserves Classified status on unreleased Legendary/Tribute Wave 02+ slots.
  */
 export function normalizeArchiveRecord(item) {
-  return {
-    ak: item.ak,
-    n: item.n,
-    s: item.s,
-    t: item.t,
-  };
+  const out = {};
+  for (const key of ARCHIVE_RECORD_KEYS) {
+    if (item[key] !== undefined) {
+      out[key] = item[key];
+    }
+  }
+  return out;
 }

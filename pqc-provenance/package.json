@@ -13,7 +13,7 @@
     "all": "npm run sign && npm run build:web && npm run verify && npm test"
   },
   "dependencies": {
-    "@noble/post-quantum": "^0.5.4"
+    "@noble/post-quantum": "^0.7.1"
   },
   "devDependencies": {
     "esbuild": "^0.25.0"

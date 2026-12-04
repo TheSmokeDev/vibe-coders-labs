@@ -1,5 +1,5 @@
 import { readFileSync } from 'node:fs';
-import { dirname, resolve } from 'node:path';
+import { resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { ml_dsa65 } from '@noble/post-quantum/ml-dsa.js';
 import {
@@ -13,7 +13,7 @@ import {
   isValidSha256Hex,
   sha256Hex,
   utf8ToBytes,
-  verifyInclusionProof,
+  verifyPositionedInclusionProof,
 } from './merkle.mjs';
 import {
   ALGORITHM_ID,
@@ -21,11 +21,12 @@ import {
   EXPECTED_CREATOR_VAULT,
   EXPECTED_PARENT_ID,
   EXPECTED_PARENT_NUMBER,
+  FIPS_CONTEXT_STRING,
+  MANIFEST_VERSION,
   PROTOCOL_ID,
 } from './sign.mjs';
 
 const __filename = fileURLToPath(import.meta.url);
-const __dirname = dirname(__filename);
 
 export function verifyManifest(options = {}) {
   const manifestPath = options.manifestPath || DEFAULT_PATHS.manifestPath;
@@ -56,8 +57,8 @@ export function verifyManifest(options = {}) {
   }
 
   // 1. Validate required top-level manifest metadata (no silent spoofing or missing-field bypass)
-  if (manifest.manifestVersion !== 1) {
-    return fail('manifest-version', `Expected manifestVersion 1, got ${JSON.stringify(manifest.manifestVersion)}`);
+  if (manifest.manifestVersion !== MANIFEST_VERSION) {
+    return fail('manifest-version', `Expected manifestVersion ${MANIFEST_VERSION}, got ${JSON.stringify(manifest.manifestVersion)}`);
   }
   if (manifest.algorithm !== ALGORITHM_ID) {
     return fail('manifest-algorithm', `Expected top-level algorithm "${ALGORITHM_ID}", got ${JSON.stringify(manifest.algorithm)}`);
@@ -65,8 +66,11 @@ export function verifyManifest(options = {}) {
   if (manifest.fipsStandard !== 'FIPS 204' || manifest.nistSecurityCategory !== 3) {
     return fail('manifest-fips-meta', 'Manifest fipsStandard must be "FIPS 204" and nistSecurityCategory must be 3');
   }
+  if (manifest.fipsContext !== FIPS_CONTEXT_STRING) {
+    return fail('manifest-fips-context', `Expected fipsContext "${FIPS_CONTEXT_STRING}", got ${JSON.stringify(manifest.fipsContext)}`);
+  }
   if (!hasValidMerkleSpec(manifest.merkleSpec)) {
-    return fail('manifest-merkle-spec', 'Manifest merkleSpec does not match canonical SHA-256 RFC 6962 specification');
+    return fail('manifest-merkle-spec', 'Manifest merkleSpec does not match canonical SHA-256 RFC 6962 v2 specification');
   }
   if (manifest.publicKeyBytes !== ml_dsa65.lengths.publicKey || manifest.signatureBytes !== ml_dsa65.lengths.signature) {
     return fail(
@@ -80,7 +84,7 @@ export function verifyManifest(options = {}) {
   if (!isValidSha256Hex(manifest.payloadSha256)) {
     return fail('payload-sha256', 'Manifest payloadSha256 is missing or not valid 64-char lowercase hex');
   }
-  pass('manifest-envelope', 'Top-level version, algorithm, FIPS metadata, merkleSpec, and declared lengths verified');
+  pass('manifest-envelope', `Top-level v${MANIFEST_VERSION}, algorithm, FIPS 204 context, merkleSpec, and declared lengths verified`);
 
   // 2. Validate exact payload key allowlist & canonical protocol/parent bindings
   const p = manifest.payload;
@@ -134,7 +138,7 @@ export function verifyManifest(options = {}) {
   if (p.archive3kMerkleRoot !== archiveTree.root) {
     return fail('archive-merkle-root', `Manifest archive3kMerkleRoot does not match recomputed root (${archiveTree.root})`);
   }
-  pass('archive-merkle-root', `Recomputed 3000-leaf root matches ${archiveTree.root}`);
+  pass('archive-merkle-root', `Recomputed 3000-leaf full-trait root matches ${archiveTree.root}`);
 
   // 4. Decode ML-DSA-65 public key and signature and check exact NIST FIPS 204 byte lengths + optional key pin
   let publicKeyBytes;
@@ -170,7 +174,7 @@ export function verifyManifest(options = {}) {
   }
   pass('ml-dsa-65-sizes', `Public key ${publicKeyBytes.length} B, signature ${signatureBytes.length} B, fingerprint ${computedPkFp.slice(0, 16)}...`);
 
-  // 5. Verify real NIST FIPS 204 ML-DSA-65 signature over canonical UTF-8 payload
+  // 5. Verify real NIST FIPS 204 ML-DSA-65 signature over canonical UTF-8 payload with FIPS 204 context
   let canonicalPayload;
   try {
     canonicalPayload = canonicalJson(p);
@@ -183,18 +187,19 @@ export function verifyManifest(options = {}) {
     return fail('payload-sha256', 'Manifest payloadSha256 does not match canonical payload hash');
   }
 
+  const contextBytes = utf8ToBytes(manifest.fipsContext);
   let sigValid = false;
   try {
-    sigValid = ml_dsa65.verify(signatureBytes, payloadBytes, publicKeyBytes);
+    sigValid = ml_dsa65.verify(signatureBytes, payloadBytes, publicKeyBytes, { context: contextBytes });
   } catch (err) {
     return fail('ml-dsa-65-signature', `ML-DSA-65 verification threw error: ${err.message}`);
   }
   if (!sigValid) {
     return fail('ml-dsa-65-signature', 'NIST FIPS 204 ML-DSA-65 signature is INVALID');
   }
-  pass('ml-dsa-65-signature', 'NIST FIPS 204 ML-DSA-65 signature VERIFIED');
+  pass('ml-dsa-65-signature', `NIST FIPS 204 ML-DSA-65 signature VERIFIED (context="${manifest.fipsContext}")`);
 
-  // 6. Verify all embedded sample Merkle inclusion proofs defensively
+  // 6. Verify all embedded sample Merkle inclusion proofs defensively with strict positional index binding
   const genesisProofs = manifest.sampleProofs?.genesis;
   const archiveProofs = manifest.sampleProofs?.archive3k;
   if (!Array.isArray(genesisProofs) || genesisProofs.length === 0) {
@@ -236,10 +241,10 @@ export function verifyManifest(options = {}) {
     if (genesisTree.leaves[entry.leafIndex] !== entry.leafHash) {
       return fail(`genesis-proof-#${entry.coderNumber}`, `Live dataset leaf at index ${entry.leafIndex} does not match proof leaf`);
     }
-    if (!verifyInclusionProof(entry.leafHash, entry.proof, p.genesisMerkleRoot)) {
-      return fail(`genesis-proof-#${entry.coderNumber}`, `Merkle inclusion path INVALID for Genesis #${entry.coderNumber}`);
+    if (!verifyPositionedInclusionProof(entry.leafHash, entry.proof, p.genesisMerkleRoot, entry.leafIndex, entry.leafCount)) {
+      return fail(`genesis-proof-#${entry.coderNumber}`, `Positioned Merkle inclusion path INVALID for Genesis #${entry.coderNumber}`);
     }
-    pass(`genesis-proof-#${entry.coderNumber}`, `Verified ${entry.proof.length}-step SHA-256 path to genesisMerkleRoot`);
+    pass(`genesis-proof-#${entry.coderNumber}`, `Verified positioned ${entry.proof.length}-step SHA-256 path (idx ${entry.leafIndex}/${entry.leafCount}) to genesisMerkleRoot`);
   }
 
   for (let i = 0; i < archiveProofs.length; i++) {
@@ -274,10 +279,10 @@ export function verifyManifest(options = {}) {
     if (archiveTree.leaves[entry.leafIndex] !== entry.leafHash) {
       return fail(`archive-proof-#${entry.coderNumber}`, `Live dataset leaf at index ${entry.leafIndex} does not match proof leaf`);
     }
-    if (!verifyInclusionProof(entry.leafHash, entry.proof, p.archive3kMerkleRoot)) {
-      return fail(`archive-proof-#${entry.coderNumber}`, `Merkle inclusion path INVALID for Archive #${entry.coderNumber}`);
+    if (!verifyPositionedInclusionProof(entry.leafHash, entry.proof, p.archive3kMerkleRoot, entry.leafIndex, entry.leafCount)) {
+      return fail(`archive-proof-#${entry.coderNumber}`, `Positioned Merkle inclusion path INVALID for Archive #${entry.coderNumber}`);
     }
-    pass(`archive-proof-#${entry.coderNumber}`, `Verified ${entry.proof.length}-step SHA-256 path to archive3kMerkleRoot`);
+    pass(`archive-proof-#${entry.coderNumber}`, `Verified positioned ${entry.proof.length}-step SHA-256 path (idx ${entry.leafIndex}/${entry.leafCount}) to archive3kMerkleRoot`);
   }
 
   return {
@@ -290,30 +295,28 @@ export function verifyManifest(options = {}) {
 
 function parseCliArgs(argv) {
   let manifestPath = DEFAULT_PATHS.manifestPath;
+  let genesisPath = DEFAULT_PATHS.genesisPath;
+  let catalogPath = DEFAULT_PATHS.catalogPath;
   let expectedPublicKeyFingerprint = null;
 
   for (let i = 0; i < argv.length; i++) {
     const arg = argv[i];
-    if (arg === '--manifest') {
+    if (arg === '--manifest' || arg === '--genesis' || arg === '--catalog' || arg === '--expected-fingerprint') {
       const next = argv[i + 1];
       if (!next || next.startsWith('--')) {
-        throw new Error('Option --manifest requires a file path argument');
+        throw new Error(`Option ${arg} requires an argument`);
       }
-      manifestPath = resolve(next);
-      i += 1;
-    } else if (arg === '--expected-fingerprint') {
-      const next = argv[i + 1];
-      if (!next || next.startsWith('--')) {
-        throw new Error('Option --expected-fingerprint requires a 64-char SHA-256 hex argument');
-      }
-      expectedPublicKeyFingerprint = next;
+      if (arg === '--manifest') manifestPath = resolve(next);
+      if (arg === '--genesis') genesisPath = resolve(next);
+      if (arg === '--catalog') catalogPath = resolve(next);
+      if (arg === '--expected-fingerprint') expectedPublicKeyFingerprint = next;
       i += 1;
     } else {
       throw new Error(`Unknown CLI argument: ${arg}`);
     }
   }
 
-  return { manifestPath, expectedPublicKeyFingerprint };
+  return { manifestPath, genesisPath, catalogPath, expectedPublicKeyFingerprint };
 }
 
 function isDirectRun() {
@@ -327,12 +330,12 @@ if (isDirectRun()) {
     parsedArgs = parseCliArgs(process.argv.slice(2));
   } catch (err) {
     console.error(`[ERROR] ${err.message}`);
-    console.error('Usage: node src/verify.mjs [--manifest <path>] [--expected-fingerprint <sha256hex>]');
+    console.error('Usage: node src/verify.mjs [--manifest <path>] [--genesis <path>] [--catalog <path>] [--expected-fingerprint <sha256hex>]');
     process.exit(1);
   }
 
   const result = verifyManifest(parsedArgs);
-  console.log('=== Vibe Coders PQC Provenance Verifier (NIST FIPS 204 ML-DSA-65) ===');
+  console.log('=== Vibe Coders PQC Provenance Verifier (NIST FIPS 204 ML-DSA-65 v2) ===');
   for (const c of result.checks) {
     const tag = c.ok ? '[PASS]' : '[FAIL]';
     console.log(`${tag} ${c.name}: ${c.detail}`);
@@ -343,7 +346,7 @@ if (isDirectRun()) {
         `[INFO] Key pinning not specified. To pin against key substitution, pass: --expected-fingerprint ${result.publicKeyFingerprint}`
       );
     }
-    console.log('\nRESULT: ALL CHECKS PASSED (ML-DSA-65 SIGNATURE + MERKLE ROOTS + PROOFS VALID)');
+    console.log('\nRESULT: ALL CHECKS PASSED (ML-DSA-65 SIGNATURE + FULL-TRAIT MERKLE ROOTS + POSITIONED PROOFS VALID)');
     process.exit(0);
   } else {
     console.error('\nRESULT: VERIFICATION FAILED');
