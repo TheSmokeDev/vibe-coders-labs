@@ -48,14 +48,14 @@ ord wallet inscribe --fee-rate <SATS_PER_VBYTE> inscription.html
 
 `ord 0.29.1` introduces the recursive `/r/block/<QUERY>` endpoint, where `<QUERY>` is either a block height (for example `/r/block/900000`) or a 64-character lowercase block hash. The endpoint returns the raw serialized Bitcoin block encoded as hexadecimal bytes.
 
-`inscription.html` combines four recursive endpoints:
+`inscription.html` combines four `/r/*` recursive JSON endpoints plus `/content/<childId>`:
 
 | Endpoint | Purpose |
 | --- | --- |
 | `/r/blockheight` | Fetches live chain tip height and polls for newly mined blocks |
 | `/r/blockhash/<height>` | Fetches the 64-char display-order block hash for the active height |
 | `/r/block/<height>` | Fetches raw serialized block hex (new in `ord 0.29.1`) |
-| `/r/children/c0de2afc06f0489ea5328e1f24c7af006ffc777dca83267a713d8374824bdfc2i0` | Loads all 150 Genesis child IDs (with automatic `/<page>` pagination when `more: true`) |
+| `/r/children/c0de2afc06f0489ea5328e1f24c7af006ffc777dca83267a713d8374824bdfc2i0` | Loads paginated Genesis & Wave 02 child IDs (100/page, up to 10,000 children; skips self and non-image utility children) |
 | `/content/<childId>` | Displays the block-selected Genesis Vibe Coder inside the taped street-photo frame |
 
 ### Parsing the 80-Byte Bitcoin Block Header
@@ -68,7 +68,7 @@ The first 160 hex characters (80 bytes) of `/r/block/<height>` are the standard 
 | `4..35` | `8..72` | `prevBlockHash` (32B, reversed for display) | Positions aerosol mist clouds across the brick wall |
 | `36..67` | `72..136` | `merkleRoot` (32B, reversed for display) | Drives palette selection and the 32-column neon skyline equalizer |
 | `68..71` | `136..144` | `timestamp` (uint32 LE Unix epoch) | Mixed into the deterministic PRNG seed and UTC telemetry strip |
-| `72..75` | `144..152` | `bits` (uint32 LE compact target) | Tilts the diagonal stencil hazard band behind `VIBECODERS` |
+| `72..75` | `144..152` | `bits` (uint32 LE compact target) | Drives the graffiti tag slant angle and compact difficulty telemetry readout |
 | `76..79` | `152..160` | `nonce` (uint32 LE PoW nonce) | Seeds paint drips, splatter geometry, and featured Genesis Child selection |
 | `80+` | `160..` | VarInt `txCount` + raw tx bytes | Displayed in telemetry strip and Block Hash Inspector |
 
@@ -85,6 +85,6 @@ The first 160 hex characters (80 bytes) of `/r/block/<height>` are the standard 
 ## Files
 
 - `inscription.html`: Self-contained recursive inscription (< 18 KB, zero external requests)
-- `preview-server.mjs`: Zero-dependency local `ord 0.29.1` mock server loading real 150 Genesis children from `../../src/data/genesis-collection.json`
+- `preview-server.mjs`: Zero-dependency local `ord 0.29.1` mock server loading real 150 Genesis children from `genesis-collection.json`
 - `test.mjs`: Automated verification suite (byte budget, CSP/URL audit, dash audit, live endpoint tests)
 - `package.json`: ESM scripts (`npm run preview`, `npm test`)

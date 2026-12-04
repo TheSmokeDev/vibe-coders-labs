@@ -136,6 +136,20 @@ async function run() {
     assert.ok(readme.includes('/r/block/<QUERY>'), 'Missing /r/block/<QUERY> docs in README.md');
   });
 
+  check('inscription.html hardening: AbortController, LRU block cache, O(1) header parse, Wave 02 pagination, self/non-image skip, bits tilt, bounded spray & drag release', () => {
+    assert.ok(inscription.includes('AbortController'), 'Missing AbortController cancellation for rapid block stepping');
+    assert.ok(inscription.includes('S.th=h') && inscription.includes('S.th+d'), 'Missing synchronous target-height stepping (S.th)');
+    assert.ok(inscription.includes('BC=new Map()') && inscription.includes('BC.size>63') && inscription.includes('BC.delete(h),BC.set(h,blk)'), 'Missing bounded 64-entry LRU block cache');
+    assert.ok(inscription.includes('raw.slice(0,180)') && inscription.includes('rw.slice(0,160)'), 'Missing O(1) 80-byte header prefix parsing');
+    assert.equal(/\/\^\[0-9a-f\]\+\$\/i\.test\(rw\)/.test(inscription), false, 'Must not regex-scan multi-MB full block hex');
+    assert.ok(inscription.includes('pg<100'), 'Pagination cap must support Wave 02 (3,000+ children)');
+    assert.ok(inscription.includes('!==SELF') && inscription.includes('BAD=new Set()') && inscription.includes('!BAD.has(cid)'), 'Missing self-ID exclusion and non-image child skip');
+    assert.ok(inscription.includes('b.bt&255'), 'Missing bits (b.bt) visual binding in drawWall');
+    assert.ok(inscription.includes('CAP(S.pt,360)'), 'Missing particle array cap');
+    assert.ok(inscription.includes('e.buttons&1') && inscription.includes('onpointercancel=onblur='), 'Missing iframe drag-release guard');
+    assert.ok(inscription.includes('e.ctrlKey||e.metaKey||e.altKey'), 'Missing modifier-key guard on keyboard shortcuts');
+  });
+
   const proc = await startPreviewServer();
   try {
     await checkAsync(`GET / returns HTTP 200 HTML with strict ord CSP (port ${proc.port})`, async () => {
@@ -201,35 +215,44 @@ async function run() {
     });
 
     let firstChildId = '';
-    await checkAsync(`GET /r/children/${PARENT_ID} returns all 150 real Genesis child IDs`, async () => {
+    await checkAsync(`GET /r/children/${PARENT_ID} matches real ord 0.29.1 pagination (100/page -> 150 unique Genesis children)`, async () => {
       const res = await fetch(`${proc.baseUrl}/r/children/${PARENT_ID}`);
       assert.equal(res.status, 200);
       assert.ok((res.headers.get('content-type') || '').includes('application/json'));
       const data = await res.json();
       assert.ok(Array.isArray(data.ids));
-      assert.equal(data.ids.length, 150, `Expected 150 Genesis child IDs, got ${data.ids.length}`);
-      assert.equal(data.more, false);
+      assert.equal(data.ids.length, 100, `Expected real ord page-0 size 100, got ${data.ids.length}`);
+      assert.equal(data.more, true);
       assert.equal(data.page, 0);
       assert.match(data.ids[0], /^[0-9a-f]{64}i\d+$/);
       firstChildId = data.ids[0];
 
-      // Verify ord-style pagination routes /0 and /1
+      // Verify ord-style pagination routes /0 and /1 match unpaged /r/children/:id and total 150 unique children
       const [p0Res, p1Res] = await Promise.all([
         fetch(`${proc.baseUrl}/r/children/${PARENT_ID}/0`),
         fetch(`${proc.baseUrl}/r/children/${PARENT_ID}/1`),
       ]);
+      assert.equal(p0Res.status, 200);
+      assert.equal(p1Res.status, 200);
       const p0 = await p0Res.json();
       const p1 = await p1Res.json();
+      assert.deepEqual(p0, data);
       assert.equal(p0.ids.length, 100);
       assert.equal(p0.more, true);
+      assert.equal(p0.page, 0);
       assert.equal(p1.ids.length, 50);
       assert.equal(p1.more, false);
+      assert.equal(p1.page, 1);
+      const allIds = [...p0.ids, ...p1.ids];
+      assert.equal(new Set(allIds).size, 150, 'Expected 150 unique real Genesis child IDs across pages 0 and 1');
     });
 
     await checkAsync('GET /content/<childId> returns crisp HTTP 200 local SVG art with zero external URLs', async () => {
       const res = await fetch(`${proc.baseUrl}/content/${firstChildId}`);
       assert.equal(res.status, 200);
       assert.ok((res.headers.get('content-type') || '').includes('image/svg+xml'));
+      assert.ok((res.headers.get('content-security-policy') || '').includes("default-src 'none'"));
+      assert.equal(res.headers.get('x-content-type-options'), 'nosniff');
       const svg = await res.text();
       assert.ok(svg.includes('<svg') && svg.includes('</svg>'));
       assert.equal(/https?:\/\/(?!www\.w3\.org\/2000\/svg)/i.test(svg), false, 'Unexpected external URL in SVG');
