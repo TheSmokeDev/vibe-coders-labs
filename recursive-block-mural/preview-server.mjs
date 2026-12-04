@@ -20,11 +20,19 @@ const GENESIS_HEADER_HEX =
   '1dac2b7c';
 
 const INSCRIPTION_PATH = path.join(__dirname, 'inscription.html');
-const COLLECTION_PATH = path.resolve(__dirname, '../../src/data/genesis-collection.json');
+const COLLECTION_CANDIDATES = [
+  path.resolve(__dirname, '../../src/data/genesis-collection.json'),
+  path.resolve(__dirname, 'genesis-collection.json'),
+  path.resolve(__dirname, '../pqc-provenance/data/genesis-collection.json'),
+];
 
 function loadGenesisCollection() {
   try {
-    const raw = fs.readFileSync(COLLECTION_PATH, 'utf8');
+    const collectionPath = COLLECTION_CANDIDATES.find((p) => fs.existsSync(p));
+    if (!collectionPath) {
+      throw new Error('genesis-collection.json not found');
+    }
+    const raw = fs.readFileSync(collectionPath, 'utf8');
     const parsed = JSON.parse(raw);
     const items = Array.isArray(parsed.items) ? parsed.items : [];
     const byId = new Map();
@@ -362,23 +370,13 @@ export function createPreviewServer(options = {}) {
       return;
     }
 
-    // ord recursive: /r/children/:id and /r/children/:id/:page
+    // ord recursive: /r/children/:id (page 0, 100/page) and /r/children/:id/:page
     const chMatch = pathname.match(/^\/r\/children\/([0-9a-fA-F]{64}i\d+)(?:\/(\d+))?$/);
     if (chMatch) {
       const parentId = chMatch[1].toLowerCase();
       const pageArg = chMatch[2];
       const allIds = parentId === PARENT_ID ? collection.ids : [];
-      if (pageArg === undefined) {
-        send(
-          req,
-          res,
-          200,
-          'application/json; charset=utf-8',
-          JSON.stringify({ ids: allIds, more: false, page: 0 }),
-        );
-        return;
-      }
-      const page = Number.parseInt(pageArg, 10);
+      const page = pageArg === undefined ? 0 : Number.parseInt(pageArg, 10);
       if (!Number.isSafeInteger(page) || page < 0 || page > 1000000) {
         send(req, res, 400, 'application/json; charset=utf-8', JSON.stringify({ error: 'Invalid page index' }));
         return;
@@ -402,7 +400,10 @@ export function createPreviewServer(options = {}) {
       const childId = contentMatch[1].toLowerCase();
       const item = collection.byId.get(childId) || null;
       const svg = renderChildSvg(childId, item);
-      send(req, res, 200, 'image/svg+xml; charset=utf-8', svg);
+      send(req, res, 200, 'image/svg+xml; charset=utf-8', svg, {
+        'Content-Security-Policy': "default-src 'none'",
+        'X-Content-Type-Options': 'nosniff',
+      });
       return;
     }
 
