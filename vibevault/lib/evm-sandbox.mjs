@@ -97,7 +97,7 @@ export class VibeVaultEvmSandbox {
   }
 
   _resolveActor(actor) {
-    if (typeof actor === 'string' && this.accounts[actor]) {
+    if (typeof actor === 'string' && Object.hasOwn(this.accounts, actor)) {
       return this.accounts[actor];
     }
     if (actor && actor.privateKey && actor.evmAddress) {
@@ -198,15 +198,19 @@ export class VibeVaultEvmSandbox {
     symbol = 'VVG',
     custodyVaultBtcAddress,
     parentInscriptionId,
+    maxSupply = 3000,
+    initialOwner = null,
     from = 'deployer',
   }) {
     const actor = this._resolveActor(from);
+    const ownerAddress = initialOwner || actor.address;
     const encodedArgs = this.iface.encodeDeploy([
       name,
       symbol,
       custodyVaultBtcAddress,
       parentInscriptionId,
-      actor.address,
+      BigInt(maxSupply),
+      ownerAddress,
     ]);
     const deployDataHex = `${this.artifact.bytecode}${encodedArgs.slice(2)}`;
 

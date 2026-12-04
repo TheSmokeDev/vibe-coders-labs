@@ -1,8 +1,8 @@
 node_modules/
-**/keys/
-**/*.local.json
-**/relayer/state/
+keys/
+*.local.json
 .env
-.env.*
+.env.local
 *.log
 .DS_Store
+Thumbs.db

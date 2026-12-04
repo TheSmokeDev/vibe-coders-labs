@@ -1,6 +1,7 @@
 /**
- * Reference Genesis Bitcoin Ordinals dataset for VibeVault tests and live EVM demo.
- * All inscription IDs, numbers, and traits come from the real OrdVibeHQ Vibe Coders: Genesis collection.
+ * Reference Genesis Bitcoin Ordinals dataset for VibeVault v2 tests and live EVM demo.
+ * All inscription IDs, numbers, traits, and live 330-sat Taproot UTXO outpoints come from
+ * the real OrdVibeHQ Vibe Coders: Genesis collection (verified against Bitcoin L1).
  */
 
 export const PARENT_INSCRIPTION_NUMBER = 126739508;
@@ -8,6 +9,23 @@ export const PARENT_INSCRIPTION_ID =
   'c0de2afc06f0489ea5328e1f24c7af006ffc777dca83267a713d8374824bdfc2i0';
 export const CUSTODY_VAULT_BTC_ADDRESS =
   'bc1ptm54csr4aj3uhryneav6afe2k7lgvlkhzma7m8g940vrn9ftle5qds2dl6';
+
+/**
+ * Non-vault BIP-350 mainnet Taproot reference address for sandbox claimant demos and tests.
+ * (Self-claiming back to CUSTODY_VAULT_BTC_ADDRESS is strictly rejected on-chain and off-chain.)
+ */
+export const SAMPLE_CLAIMANT_BTC_ADDRESS =
+  'bc1p0xlxvlhemja6c4dqv22uapctqupfhlxm9h8z3k2e72q4k9hcz7vqzk5jj0';
+
+/**
+ * Default immutable maxSupply ceiling for VibeVaultERC721 v2 deployments (full 3,000-slot collection).
+ */
+export const DEFAULT_MAX_SUPPLY = 3000;
+
+/**
+ * Bitcoin Core P2TR (Taproot) dust threshold: (43 + 67) * 3 sat/vB = 330 sats.
+ */
+export const MIN_TAPROOT_POSTAGE_SATS = 330;
 
 export const SUPPORTED_CHAINS = [
   {
@@ -19,6 +37,8 @@ export const SUPPORTED_CHAINS = [
     rpcExample: 'https://mainnet.base.org',
     explorerUrl: 'https://basescan.org',
     openseaSlug: 'base',
+    finalityMode: 'finalized',
+    recommendedMinConfirmations: 12,
   },
   {
     id: 'robinhood',
@@ -26,9 +46,12 @@ export const SUPPORTED_CHAINS = [
     shortName: 'ROBINHOOD CHAIN',
     chainId: 4663,
     layer: 'Arbitrum Orbit L2',
-    rpcExample: 'https://rpc.robinhoodchain.com',
-    explorerUrl: 'https://explorer.robinhoodchain.com',
+    rpcExample: 'https://rpc.mainnet.chain.robinhood.com',
+    explorerUrl: 'https://robinhoodchain.blockscout.com',
+    blockscoutVerifierUrl: 'https://robinhoodchain.blockscout.com/api/',
     openseaSlug: 'robinhood-chain',
+    finalityMode: 'finalized',
+    recommendedMinConfirmations: 64,
   },
   {
     id: 'ethereum',
@@ -39,6 +62,8 @@ export const SUPPORTED_CHAINS = [
     rpcExample: 'https://eth.llamarpc.com',
     explorerUrl: 'https://etherscan.io',
     openseaSlug: 'ethereum',
+    finalityMode: 'finalized',
+    recommendedMinConfirmations: 12,
   },
 ];
 
@@ -53,8 +78,14 @@ export const SAMPLE_GENESIS_ITEMS = [
       'b399bc06d26f1e6ec3e15e93f3f1b5d6b61ba8e5db87ec423d897a0db0fbf2e9i17',
     previewImage:
       'https://render.ord.net/v11/snapshots/b399bc06d26f1e6ec3e15e93f3f1b5d6b61ba8e5db87ec423d897a0db0fbf2e9i17/512.webp',
+    txid: 'b399bc06d26f1e6ec3e15e93f3f1b5d6b61ba8e5db87ec423d897a0db0fbf2e9',
     vout: 17,
-    valueSats: 546,
+    satpointOffset: 0,
+    satpoint: 'b399bc06d26f1e6ec3e15e93f3f1b5d6b61ba8e5db87ec423d897a0db0fbf2e9:17:0',
+    valueSats: MIN_TAPROOT_POSTAGE_SATS,
+    utxoAddress: CUSTODY_VAULT_BTC_ADDRESS,
+    inscriptionsOnUtxo: 1,
+    spent: false,
     traits: {
       background: 'Halving II',
       category: 'Beast',
@@ -73,8 +104,14 @@ export const SAMPLE_GENESIS_ITEMS = [
       'f827f9978e0c9a1186dd3abb3e96403dbfbcc491a11504ac789c89ac6c33894fi4',
     previewImage:
       'https://render.ord.net/v11/snapshots/f827f9978e0c9a1186dd3abb3e96403dbfbcc491a11504ac789c89ac6c33894fi4/512.webp',
+    txid: 'f827f9978e0c9a1186dd3abb3e96403dbfbcc491a11504ac789c89ac6c33894f',
     vout: 4,
-    valueSats: 546,
+    satpointOffset: 0,
+    satpoint: 'f827f9978e0c9a1186dd3abb3e96403dbfbcc491a11504ac789c89ac6c33894f:4:0',
+    valueSats: MIN_TAPROOT_POSTAGE_SATS,
+    utxoAddress: CUSTODY_VAULT_BTC_ADDRESS,
+    inscriptionsOnUtxo: 1,
+    spent: false,
     traits: {
       background: 'Cursed Inscriptions',
       category: 'Coder',
@@ -93,8 +130,14 @@ export const SAMPLE_GENESIS_ITEMS = [
       '22ab4102a9281875369edc7ac1c38e1cff6f1b9ac7675469d76a4272d29ea2b0i13',
     previewImage:
       'https://render.ord.net/v11/snapshots/22ab4102a9281875369edc7ac1c38e1cff6f1b9ac7675469d76a4272d29ea2b0i13/512.webp',
+    txid: '22ab4102a9281875369edc7ac1c38e1cff6f1b9ac7675469d76a4272d29ea2b0',
     vout: 13,
-    valueSats: 546,
+    satpointOffset: 0,
+    satpoint: '22ab4102a9281875369edc7ac1c38e1cff6f1b9ac7675469d76a4272d29ea2b0:13:0',
+    valueSats: MIN_TAPROOT_POSTAGE_SATS,
+    utxoAddress: CUSTODY_VAULT_BTC_ADDRESS,
+    inscriptionsOnUtxo: 1,
+    spent: false,
     traits: {
       background: 'Solid Classic Brown',
       category: 'Bitcoin',
@@ -113,8 +156,14 @@ export const SAMPLE_GENESIS_ITEMS = [
       '2252689d144663fe987f1ff0f1029b451a57e67c320e16bab0f6666d9a7e67fdi11',
     previewImage:
       'https://render.ord.net/v11/snapshots/2252689d144663fe987f1ff0f1029b451a57e67c320e16bab0f6666d9a7e67fdi11/512.webp',
+    txid: '2252689d144663fe987f1ff0f1029b451a57e67c320e16bab0f6666d9a7e67fd',
     vout: 11,
-    valueSats: 546,
+    satpointOffset: 0,
+    satpoint: '2252689d144663fe987f1ff0f1029b451a57e67c320e16bab0f6666d9a7e67fd:11:0',
+    valueSats: MIN_TAPROOT_POSTAGE_SATS,
+    utxoAddress: CUSTODY_VAULT_BTC_ADDRESS,
+    inscriptionsOnUtxo: 1,
+    spent: false,
     traits: {
       background: 'Vibe Code',
       category: 'Robot',
@@ -133,8 +182,14 @@ export const SAMPLE_GENESIS_ITEMS = [
       '2252689d144663fe987f1ff0f1029b451a57e67c320e16bab0f6666d9a7e67fdi17',
     previewImage:
       'https://render.ord.net/v11/snapshots/2252689d144663fe987f1ff0f1029b451a57e67c320e16bab0f6666d9a7e67fdi17/512.webp',
+    txid: '2252689d144663fe987f1ff0f1029b451a57e67c320e16bab0f6666d9a7e67fd',
     vout: 17,
-    valueSats: 546,
+    satpointOffset: 0,
+    satpoint: '2252689d144663fe987f1ff0f1029b451a57e67c320e16bab0f6666d9a7e67fd:17:0',
+    valueSats: MIN_TAPROOT_POSTAGE_SATS,
+    utxoAddress: CUSTODY_VAULT_BTC_ADDRESS,
+    inscriptionsOnUtxo: 1,
+    spent: false,
     traits: {
       background: 'Collage Bear',
       category: 'Beast',
@@ -153,8 +208,14 @@ export const SAMPLE_GENESIS_ITEMS = [
       'fcf4f92827dcc6608e9989edcffdae3c0d815b7aad9fa9f4a0f074c78308d1bbi24',
     previewImage:
       'https://render.ord.net/v11/snapshots/fcf4f92827dcc6608e9989edcffdae3c0d815b7aad9fa9f4a0f074c78308d1bbi24/512.webp',
+    txid: 'fcf4f92827dcc6608e9989edcffdae3c0d815b7aad9fa9f4a0f074c78308d1bb',
     vout: 24,
-    valueSats: 546,
+    satpointOffset: 0,
+    satpoint: 'fcf4f92827dcc6608e9989edcffdae3c0d815b7aad9fa9f4a0f074c78308d1bb:24:0',
+    valueSats: MIN_TAPROOT_POSTAGE_SATS,
+    utxoAddress: CUSTODY_VAULT_BTC_ADDRESS,
+    inscriptionsOnUtxo: 1,
+    spent: false,
     traits: {
       background: 'Solid Classic Brown',
       category: 'Demon',

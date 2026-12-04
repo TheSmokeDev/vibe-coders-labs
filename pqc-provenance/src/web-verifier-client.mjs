@@ -8,10 +8,12 @@ import {
   isValidSha256Hex,
   sha256HexAsync,
   utf8ToBytes,
-  verifyInclusionProofDetailedAsync,
+  verifyPositionedInclusionProofDetailedAsync,
 } from './merkle-core.mjs';
 
-const EXPECTED_PROTOCOL = 'vibecoders-pqc-provenance-v1';
+const EXPECTED_MANIFEST_VERSION = 2;
+const EXPECTED_PROTOCOL = 'vibecoders-pqc-provenance-v2';
+const EXPECTED_FIPS_CONTEXT = EXPECTED_PROTOCOL;
 const EXPECTED_ALGORITHM = 'NIST-FIPS-204-ML-DSA-65';
 const EXPECTED_PARENT_NUMBER = 126739508;
 const EXPECTED_PARENT_ID = 'c0de2afc06f0489ea5328e1f24c7af006ffc777dca83267a713d8374824bdfc2i0';
@@ -58,11 +60,11 @@ async function verifySingleSampleProof(entry, expectedTree, expectedRoot, expect
     return { ok: false, error: `Sample proof leafCount mismatch: expected ${expectedLeafCount}` };
   }
   if (!Number.isInteger(entry.leafIndex) || entry.leafIndex < 0 || entry.leafIndex >= expectedLeafCount) {
-    return { ok: false, error: `Sample proof leafIndex out of bounds` };
+    return { ok: false, error: 'Sample proof leafIndex out of bounds' };
   }
   const recordNum = expectedTree === 'genesis' ? entry.record.coderNumber : entry.record.n;
   if (entry.coderNumber !== recordNum) {
-    return { ok: false, error: `Sample proof coderNumber does not match record number` };
+    return { ok: false, error: 'Sample proof coderNumber does not match record number' };
   }
   if (entry.root !== expectedRoot) {
     return { ok: false, error: `Sample proof #${entry.coderNumber} root does not match signed ${expectedTree} Merkle root` };
@@ -76,9 +78,15 @@ async function verifySingleSampleProof(entry, expectedTree, expectedRoot, expect
   if (recomputedLeaf !== entry.leafHash) {
     return { ok: false, error: `Sample proof #${entry.coderNumber} leafHash does not match canonical record` };
   }
-  const pathCheck = await verifyInclusionProofDetailedAsync(recomputedLeaf, entry.proof, expectedRoot);
+  const pathCheck = await verifyPositionedInclusionProofDetailedAsync(
+    recomputedLeaf,
+    entry.proof,
+    expectedRoot,
+    entry.leafIndex,
+    entry.leafCount
+  );
   if (!pathCheck.valid) {
-    return { ok: false, error: `Sample proof #${entry.coderNumber} Merkle inclusion path failed` };
+    return { ok: false, error: `Sample proof #${entry.coderNumber} positioned Merkle path failed: ${pathCheck.error}` };
   }
   return { ok: true, error: null };
 }
@@ -146,9 +154,17 @@ async function verifyManifestInBrowser(manifest, expectedPkFingerprint) {
   details.canonicalPayload = canonicalPayload;
   details.payloadSha256 = await sha256HexAsync(payloadBytes);
 
+  if (manifest.fipsContext !== EXPECTED_FIPS_CONTEXT) {
+    details.reason = `Manifest fipsContext must equal "${EXPECTED_FIPS_CONTEXT}".`;
+    details.elapsedMs = performance.now() - t0;
+    return details;
+  }
+
   let sigOk = false;
   try {
-    sigOk = ml_dsa65.verify(sigBytes, payloadBytes, pkBytes);
+    sigOk = ml_dsa65.verify(sigBytes, payloadBytes, pkBytes, {
+      context: utf8ToBytes(EXPECTED_FIPS_CONTEXT),
+    });
   } catch (err) {
     details.reason = `ML-DSA-65 verifier threw an error: ${err.message}`;
     details.elapsedMs = performance.now() - t0;
@@ -164,11 +180,16 @@ async function verifyManifestInBrowser(manifest, expectedPkFingerprint) {
   }
 
   if (expectedPkFingerprint && pkFingerprint !== expectedPkFingerprint) {
-    details.reason = 'KEY SUBSTITUTION DETECTED: Public key does not match the pinned Vibe Coders creator key fingerprint.';
+    details.reason = 'KEY SUBSTITUTION DETECTED: Public key does not match the embedded creator key fingerprint.';
     return details;
   }
 
-  if (manifest.manifestVersion !== 1 || manifest.algorithm !== EXPECTED_ALGORITHM || manifest.fipsStandard !== 'FIPS 204' || manifest.nistSecurityCategory !== 3) {
+  if (
+    manifest.manifestVersion !== EXPECTED_MANIFEST_VERSION ||
+    manifest.algorithm !== EXPECTED_ALGORITHM ||
+    manifest.fipsStandard !== 'FIPS 204' ||
+    manifest.nistSecurityCategory !== 3
+  ) {
     details.reason = 'Manifest envelope metadata (version, algorithm, or FIPS 204 category) was modified or missing.';
     return details;
   }
@@ -216,7 +237,7 @@ async function verifyManifestInBrowser(manifest, expectedPkFingerprint) {
     return details;
   }
 
-  // Verify embedded sampleProofs integrity so tampering inside sampleProofs cannot pass silently
+  // Verify embedded sampleProofs integrity with strict positional leafIndex/leafCount binding
   const gProofs = manifest.sampleProofs?.genesis;
   const aProofs = manifest.sampleProofs?.archive3k;
   if (!Array.isArray(gProofs) || gProofs.length === 0 || !Array.isArray(aProofs) || aProofs.length === 0) {
@@ -240,7 +261,8 @@ async function verifyManifestInBrowser(manifest, expectedPkFingerprint) {
 
   details.valid = true;
   details.expectedCountsOk = true;
-  details.reason = 'Canonical UTF-8 payload verified against 1,952-byte ML-DSA-65 public key with 3,309-byte FIPS 204 signature, plus all embedded Merkle proofs.';
+  details.reason =
+    'Canonical UTF-8 payload verified against 1,952-byte ML-DSA-65 public key with 3,309-byte FIPS 204 signature (domain context bound), plus all positioned Merkle proofs.';
   return details;
 }
 
@@ -307,8 +329,8 @@ function initApp() {
     sigLenEl.textContent = `${(verifyRes.signatureBytes || manifest?.signatureBytes || 0).toLocaleString('en-US')} bytes`;
     genesisRootEl.textContent = p.genesisMerkleRoot || 'missing';
     archiveRootEl.textContent = p.archive3kMerkleRoot || 'missing';
-    genesisCountEl.textContent = `${p.genesisCount ?? '?'} Wave 01 Genesis children`;
-    archiveCountEl.textContent = `${p.archiveCount ?? '?'} Archive 3k slots`;
+    genesisCountEl.textContent = `${p.genesisCount ?? '?'} Wave 01 Genesis children (final on L1)`;
+    archiveCountEl.textContent = `${p.archiveCount ?? '?'} Archive 3k slots (full traits; 203 Classified)`;
     parentInfoEl.textContent = p.parentInscriptionNumber
       ? `#${p.parentInscriptionNumber} (${formatShortHex(p.parentInscriptionId || '', 14, 10)})`
       : 'missing';
@@ -328,7 +350,7 @@ function initApp() {
       statusHeadline.textContent = 'SIGNATURE INVALID (TAMPER DETECTED)';
       statusDetail.textContent = verifyRes.reason;
     }
-    statusMeta.textContent = `Algorithm: ML-DSA-65 (FIPS 204 / NIST Category 3) | Signature: ${verifyRes.signatureBytes.toLocaleString('en-US')} bytes | Public Key: ${verifyRes.publicKeyBytes.toLocaleString('en-US')} bytes | Verified in ${verifyRes.elapsedMs.toFixed(1)} ms`;
+    statusMeta.textContent = `Algorithm: ML-DSA-65 (FIPS 204 / NIST Category 3 / AES-192 equiv) | Context: ${EXPECTED_FIPS_CONTEXT} | Signature: ${verifyRes.signatureBytes.toLocaleString('en-US')} bytes | Public Key: ${verifyRes.publicKeyBytes.toLocaleString('en-US')} bytes | Anchor: Pre-L1 (verify key FP until inscribed under Parent #126739508) | Verified in ${verifyRes.elapsedMs.toFixed(1)} ms`;
   }
 
   function renderProofButtons() {
@@ -382,11 +404,16 @@ function initApp() {
       const expectedRoot = treeKind === 'genesis'
         ? activeManifest?.payload?.genesisMerkleRoot
         : activeManifest?.payload?.archive3kMerkleRoot;
+      const expectedLeafCount = treeKind === 'genesis'
+        ? activeManifest?.payload?.genesisCount
+        : activeManifest?.payload?.archiveCount;
 
       const recordToHash = structuredClone(selected.record);
       if (tamperedLeafOverride) {
         if (recordToHash.traits && typeof recordToHash.traits.head === 'string') {
           recordToHash.traits.head = recordToHash.traits.head + ' [TAMPERED]';
+        } else if (typeof recordToHash.hd === 'string') {
+          recordToHash.hd = recordToHash.hd + ' [TAMPERED]';
         } else if (typeof recordToHash.t === 'string') {
           recordToHash.t = recordToHash.t + '_tampered';
         } else {
@@ -398,10 +425,25 @@ function initApp() {
       const leafMatchesEmbedded = recomputedLeaf === selected.leafHash;
       const declaredRootMatches = selected.root === expectedRoot;
       const declaredTreeMatches = selected.tree === treeKind;
-      const verification = await verifyInclusionProofDetailedAsync(recomputedLeaf, selected.proof, expectedRoot || '');
-      const allOk = leafMatchesEmbedded && declaredRootMatches && declaredTreeMatches && verification.valid;
+      const declaredCountMatches = selected.leafCount === expectedLeafCount;
+      const recordNum = treeKind === 'genesis' ? selected.record.coderNumber : selected.record.n;
+      const recordNumMatches = selected.coderNumber === recordNum;
+      const verification = await verifyPositionedInclusionProofDetailedAsync(
+        recomputedLeaf,
+        selected.proof,
+        expectedRoot || '',
+        selected.leafIndex,
+        expectedLeafCount
+      );
+      const allOk =
+        leafMatchesEmbedded &&
+        declaredRootMatches &&
+        declaredTreeMatches &&
+        declaredCountMatches &&
+        recordNumMatches &&
+        verification.valid;
 
-      const targetRootLabel = treeKind === 'genesis' ? 'genesisMerkleRoot (150 Wave 01 Genesis)' : 'archive3kMerkleRoot (3,000 Archive)';
+      const targetRootLabel = treeKind === 'genesis' ? 'genesisMerkleRoot (150 Wave 01 Genesis)' : 'archive3kMerkleRoot (3,000 Archive Full Traits)';
 
       const stepsHtml = verification.steps.map((s) => `
         <div class="hop-row">
@@ -414,14 +456,22 @@ function initApp() {
       `).join('');
 
       const canonicalRecordStr = canonicalJson(recordToHash);
+      const failureReasons = [];
+      if (!recordNumMatches) failureReasons.push(`coderNumber (${selected.coderNumber}) does not match record (${recordNum})`);
+      if (!declaredTreeMatches) failureReasons.push(`proof tree mismatch`);
+      if (!declaredCountMatches) failureReasons.push(`declared leafCount (${selected.leafCount}) !== expected (${expectedLeafCount})`);
+      if (!declaredRootMatches) failureReasons.push(`declared proof root does not match signed root`);
+      if (!leafMatchesEmbedded) failureReasons.push(`recomputed leaf hash mismatch`);
+      if (verification.error) failureReasons.push(verification.error);
+      const errorNote = !allOk && failureReasons.length > 0 ? ` | Error: ${escapeHtml(failureReasons.join('; '))}` : '';
 
       proofOutputEl.innerHTML = `
         <div class="proof-status ${allOk ? 'valid' : 'invalid'}">
-          <div class="proof-status-title">${allOk ? 'MERKLE INCLUSION PROOF VALID' : 'MERKLE INCLUSION PROOF FAILED'}</div>
+          <div class="proof-status-title">${allOk ? 'POSITIONED MERKLE INCLUSION PROOF VALID' : 'MERKLE INCLUSION PROOF FAILED'}</div>
           <div class="proof-status-sub">
             ${escapeHtml(selected.label || `Vibe Coder #${selected.coderNumber}`)} |
             Leaf index ${escapeHtml(selected.leafIndex)} of ${escapeHtml(selected.leafCount)} |
-            Target: ${escapeHtml(targetRootLabel)}
+            Target: ${escapeHtml(targetRootLabel)}${errorNote}
           </div>
         </div>
 
@@ -435,7 +485,7 @@ function initApp() {
             <code class="hash-line ${leafMatchesEmbedded ? 'ok' : 'bad'}">${escapeHtml(recomputedLeaf)}</code>
           </div>
           <div class="proof-kv">
-            <div class="kv-label">MERKLE PATH (${verification.steps.length} SHA-256 INTERNAL HOPS, PREFIX 0x01)</div>
+            <div class="kv-label">POSITIONED MERKLE PATH (${verification.steps.length} SHA-256 INTERNAL HOPS, PREFIX 0x01)</div>
             <div class="hops-list">${stepsHtml}</div>
           </div>
           <div class="proof-kv two-col">

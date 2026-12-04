@@ -5,6 +5,7 @@ import {
   NODE_DOMAIN_PREFIX,
   EXPECTED_PAYLOAD_KEYS,
   EXPECTED_MERKLE_SPEC,
+  ARCHIVE_RECORD_KEYS,
   hasExactPayloadKeys,
   hasValidMerkleSpec,
   canonicalJson,
@@ -16,8 +17,11 @@ import {
   sha256HexAsync,
   hashLeafAsync,
   hashNodeAsync,
+  expectedProofDirections,
   verifyInclusionProofAsync,
   verifyInclusionProofDetailedAsync,
+  verifyPositionedInclusionProofAsync,
+  verifyPositionedInclusionProofDetailedAsync,
   normalizeGenesisRecord,
   normalizeArchiveRecord,
 } from './merkle-core.mjs';
@@ -27,6 +31,7 @@ export {
   NODE_DOMAIN_PREFIX,
   EXPECTED_PAYLOAD_KEYS,
   EXPECTED_MERKLE_SPEC,
+  ARCHIVE_RECORD_KEYS,
   hasExactPayloadKeys,
   hasValidMerkleSpec,
   canonicalJson,
@@ -38,8 +43,11 @@ export {
   sha256HexAsync,
   hashLeafAsync,
   hashNodeAsync,
+  expectedProofDirections,
   verifyInclusionProofAsync,
   verifyInclusionProofDetailedAsync,
+  verifyPositionedInclusionProofAsync,
+  verifyPositionedInclusionProofDetailedAsync,
   normalizeGenesisRecord,
   normalizeArchiveRecord,
 };
@@ -144,6 +152,31 @@ export function verifyInclusionProof(leafHex, proof, rootHex) {
   let current = leafHex;
   for (const step of proof) {
     if (!step || (step.position !== 'left' && step.position !== 'right') || !isValidSha256Hex(step.hash)) {
+      return false;
+    }
+    current = step.position === 'left'
+      ? hashNode(step.hash, current)
+      : hashNode(current, step.hash);
+  }
+  return current === rootHex;
+}
+
+/**
+ * Verifies a Merkle inclusion proof synchronously while cryptographically binding
+ * proof step directions and length to (leafIndex, leafCount).
+ */
+export function verifyPositionedInclusionProof(leafHex, proof, rootHex, leafIndex, leafCount) {
+  if (!isValidSha256Hex(leafHex) || !isValidSha256Hex(rootHex) || !Array.isArray(proof)) {
+    return false;
+  }
+  const expectedDirs = expectedProofDirections(leafIndex, leafCount);
+  if (expectedDirs === null || proof.length !== expectedDirs.length) {
+    return false;
+  }
+  let current = leafHex;
+  for (let i = 0; i < proof.length; i++) {
+    const step = proof[i];
+    if (!step || step.position !== expectedDirs[i] || !isValidSha256Hex(step.hash)) {
       return false;
     }
     current = step.position === 'left'

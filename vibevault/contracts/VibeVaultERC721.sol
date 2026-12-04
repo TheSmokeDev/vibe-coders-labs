@@ -1,36 +1,52 @@
 // SPDX-License-Identifier: MIT
-pragma solidity ^0.8.24;
+pragma solidity 0.8.39;
 
 import {ERC721} from "@openzeppelin/contracts/token/ERC721/ERC721.sol";
 import {Ownable} from "@openzeppelin/contracts/access/Ownable.sol";
+import {Ownable2Step} from "@openzeppelin/contracts/access/Ownable2Step.sol";
 import {Base64} from "@openzeppelin/contracts/utils/Base64.sol";
-import {Strings} from "@openzeppelin/contracts/utils/Strings.sol";
 
 /**
  * @title VibeVaultERC721
  * @notice Open-source cross-chain 1:1 burnAndClaim ERC-721 protocol bridging
  *         EVM liquidity (Base 8453, Robinhood Chain 4663, Ethereum Mainnet 1)
  *         directly to Bitcoin L1 Ordinals with zero IPFS and zero middleman fees.
- * @dev Security guarantees:
- *      1. Every tokenId is permanently bound 1:1 to a unique Bitcoin inscriptionId.
+ * @dev Security guarantees (v2):
+ *      1. Every tokenId is permanently bound 1:1 to a canonical Bitcoin inscriptionId
+ *         (<64-lowercase-hex>i<u32>, no leading zeros) up to immutable maxSupply.
  *         Duplicate inscription bindings and re-minting burned tokenIds revert.
- *      2. On-chain metadata (tokenURI) uses zero IPFS and points directly to
- *         https://ordinals.com/content/<inscriptionId>.
- *      3. burnAndClaim() enforces authorization via _isAuthorized, strictly validates
- *         mainnet Bitcoin Taproot addresses (bc1p..., length 62, BIP-173/350 charset,
- *         zero-padding, and full BIP-350 Bech32m checksum 0x2bc830a3), burns the token
- *         FIRST (Checks-Effects-Interactions), records the immutable ClaimRecord, and
- *         emits ClaimRequested for the Bitcoin L1 PSBT relayer.
- *      4. Once burned, ownerOf, transferFrom, and repeat burnAndClaim calls revert.
+ *      2. On-chain metadata (tokenURI & contractURI) uses zero IPFS, rejects JSON
+ *         injection bytes (quotes, backslashes, ASCII control bytes < 0x20, DEL 0x7f),
+ *         and points directly to https://ordinals.com/content/<inscriptionId>.
+ *      3. burnAndClaim() enforces strict owner-only authorization (msg.sender == ownerOf,
+ *         blocking setApprovalForAll marketplace conduits and approved operators from
+ *         irreversibly burning tokens), validates mainnet Bitcoin Taproot addresses
+ *         (bc1p..., length 62, O(1) BIP-173/350 charset lookup, zero-padding, and full
+ *         BIP-350 Bech32m checksum 0x2bc830a3), blocks self-claims back to the custody
+ *         vault itself, burns FIRST (Checks-Effects-Interactions), records the immutable
+ *         ClaimRecord, and emits ClaimRequested for the Bitcoin L1 PSBT relayer.
+ *      4. Governance uses Ownable2Step to prevent accidental single-tx ownership loss.
+ *      5. Once burned, ownerOf, transferFrom, and repeat burnAndClaim calls revert.
  */
-contract VibeVaultERC721 is ERC721, Ownable {
-    using Strings for uint256;
+contract VibeVaultERC721 is ERC721, Ownable2Step {
+    /// @dev O(1) BIP-173/350 reverse lookup for ASCII digits '0'..'9' (0x30..0x39); 0xff = invalid.
+    bytes32 private constant BECH32_DIGIT_REV =
+        0x0fff0a1115141a1e0705ffffffffffffffffffffffffffffffffffffffffffff;
 
-    /// @dev BIP-173 / BIP-350 Bech32 lowercase character set (32 characters).
-    bytes32 private constant BECH32_CHARSET = "qpzry9x8gf2tvdw0s3jn54khce6mua7l";
+    /// @dev O(1) BIP-173/350 reverse lookup for ASCII lowercase 'a'..'z' (0x61..0x7a); 0xff = invalid.
+    bytes32 private constant BECH32_ALPHA_REV =
+        0x1dff180d19090817ff12161f1b13ff010003100b1c0c0e060402ffffffffffff;
 
     /// @dev BIP-350 Bech32m final polymod constant for SegWit v1+ (Taproot).
     uint32 private constant BECH32M_CONST = 0x2bc830a3;
+
+    /// @dev secp256k1 field prime P = 2^256 - 2^32 - 977 (BIP-340 / BIP-341).
+    uint256 private constant SECP256K1_P =
+        0xFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFEFFFFFC2F;
+
+    /// @dev Square root exponent (P + 1) / 4 for Tonelli-Shanks on secp256k1 (P ≡ 3 mod 4).
+    uint256 private constant SECP256K1_SQRT_EXP =
+        0x3FFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFBFFFFF0C;
 
     struct PairedOrdinal {
         string inscriptionId;
@@ -49,9 +65,15 @@ contract VibeVaultERC721 is ERC721, Ownable {
     /// @dev Set once in the constructor with no setter (effectively immutable on-chain).
     string public custodyVaultBtcAddress;
 
+    /// @dev Precomputed keccak256 hash of custodyVaultBtcAddress for cheap self-claim rejection.
+    bytes32 private immutable _custodyVaultBtcAddressHash;
+
     /// @notice Parent Bitcoin Ordinal inscription ID anchoring the provenance tree.
     /// @dev Set once in the constructor with no setter (effectively immutable on-chain).
     string public parentInscriptionId;
+
+    /// @notice Hard immutable ceiling on total 1:1 paired passes this contract can ever mint.
+    uint256 public immutable maxSupply;
 
     /// @notice Total number of 1:1 paired passes ever minted.
     uint256 public totalMinted;
@@ -69,12 +91,15 @@ contract VibeVaultERC721 is ERC721, Ownable {
     mapping(uint256 tokenId => ClaimRecord) public claims;
 
     error InvalidTaprootAddress();
+    error CannotClaimToCustodyVault();
     error InvalidInscriptionId();
+    error InvalidMaxSupply();
+    error MaxSupplyExceeded(uint256 maxSupply);
     error EmptyMetadataField();
     error UnsafeMetadataCharacters();
     error InscriptionAlreadyBound(bytes32 inscriptionHash);
     error TokenAlreadyBound(uint256 tokenId);
-    error NotTokenOwnerOrApproved(address caller, uint256 tokenId);
+    error NotTokenOwner(address caller, uint256 tokenId);
 
     event PairedMinted(
         uint256 indexed tokenId,
@@ -96,7 +121,8 @@ contract VibeVaultERC721 is ERC721, Ownable {
      * @param name_ ERC-721 collection name (e.g., "VibeVault: Vibe Coders Genesis")
      * @param symbol_ ERC-721 collection symbol (e.g., "VVG")
      * @param custodyVaultBtcAddress_ Auditable Bitcoin mainnet Taproot vault address (bc1p...)
-     * @param parentInscriptionId_ Bitcoin parent inscription ID (e.g., c0de...i0)
+     * @param parentInscriptionId_ Canonical Bitcoin parent inscription ID (<64-hex>i<u32>)
+     * @param maxSupply_ Immutable maximum total mint cap (e.g., 3000)
      * @param initialOwner Admin address authorized to mint paired wave passes
      */
     constructor(
@@ -104,27 +130,40 @@ contract VibeVaultERC721 is ERC721, Ownable {
         string memory symbol_,
         string memory custodyVaultBtcAddress_,
         string memory parentInscriptionId_,
+        uint256 maxSupply_,
         address initialOwner
     ) ERC721(name_, symbol_) Ownable(initialOwner) {
+        if (bytes(name_).length == 0 || bytes(symbol_).length == 0) {
+            revert EmptyMetadataField();
+        }
+        _assertSafeJsonString(name_);
+        _assertSafeJsonString(symbol_);
+
         if (!_isValidTaprootAddress(custodyVaultBtcAddress_)) {
             revert InvalidTaprootAddress();
         }
-        if (bytes(parentInscriptionId_).length == 0) {
+        if (!_isValidInscriptionId(parentInscriptionId_)) {
             revert InvalidInscriptionId();
         }
-        _assertSafeJsonString(parentInscriptionId_);
+        if (maxSupply_ == 0) {
+            revert InvalidMaxSupply();
+        }
 
         custodyVaultBtcAddress = custodyVaultBtcAddress_;
+        _custodyVaultBtcAddressHash = keccak256(bytes(custodyVaultBtcAddress_));
         parentInscriptionId = parentInscriptionId_;
+        // Reserve parent provenance inscription so it can never be minted as a child pass.
+        inscriptionBound[keccak256(bytes(parentInscriptionId_))] = true;
+        maxSupply = maxSupply_;
     }
 
     /**
      * @notice Mint a new ERC-721 permanently paired 1:1 to a Bitcoin L1 Ordinal inscription.
-     * @dev Owner-only. Rejects duplicate inscription IDs and prevents re-using any tokenId
-     *      (including previously burned tokenIds).
+     * @dev Owner-only. Enforces maxSupply, strict canonical inscriptionId syntax, duplicate
+     *      binding guards, and emits PairedMinted before _safeMint (CEI ordering).
      * @param to Recipient EVM address
      * @param tokenId Unique EVM token ID
-     * @param inscriptionId Bitcoin inscription ID (<txid>i<index>)
+     * @param inscriptionId Canonical Bitcoin inscription ID (<64-lowercase-hex>i<u32>)
      * @param displayName Human-readable token name (e.g., "Vibe Coder #1263")
      * @param tier Collection wave or rarity tier label (e.g., "Genesis Wave 01")
      */
@@ -135,14 +174,16 @@ contract VibeVaultERC721 is ERC721, Ownable {
         string calldata displayName,
         string calldata tier
     ) external onlyOwner {
-        if (bytes(inscriptionId).length == 0) {
+        if (totalMinted >= maxSupply) {
+            revert MaxSupplyExceeded(maxSupply);
+        }
+        if (!_isValidInscriptionId(inscriptionId)) {
             revert InvalidInscriptionId();
         }
         if (bytes(displayName).length == 0 || bytes(tier).length == 0) {
             revert EmptyMetadataField();
         }
 
-        _assertSafeJsonString(inscriptionId);
         _assertSafeJsonString(displayName);
         _assertSafeJsonString(tier);
 
@@ -165,29 +206,34 @@ contract VibeVaultERC721 is ERC721, Ownable {
             totalMinted += 1;
         }
 
-        _safeMint(to, tokenId);
-
+        // Emit PairedMinted before _safeMint so event ordering precedes any IERC721Receiver callback.
         emit PairedMinted(tokenId, to, inscriptionId, displayName, tier);
+
+        _safeMint(to, tokenId);
     }
 
     /**
      * @notice Permanently burn this ERC-721 to claim its paired 1:1 Bitcoin L1 Ordinal.
      * @dev Enforces Checks-Effects-Interactions:
-     *      1. Verifies token exists and caller is owner or approved operator.
-     *      2. Validates btcTaprootAddress on-chain (length 62, "bc1p" prefix, BIP-173/350
+     *      1. Verifies token exists and caller is strictly tokenOwner (no operator burns).
+     *      2. Validates btcTaprootAddress on-chain (length 62, "bc1p" prefix, O(1) BIP-173/350
      *         charset, canonical padding, and BIP-350 Bech32m checksum 0x2bc830a3).
-     *      3. Permanently burns tokenId FIRST so transferring or re-claiming is impossible.
-     *      4. Stores the immutable ClaimRecord and emits ClaimRequested.
+     *      3. Rejects self-claims back to custodyVaultBtcAddress.
+     *      4. Permanently burns tokenId FIRST so transferring or re-claiming is impossible.
+     *      5. Stores the immutable ClaimRecord and emits ClaimRequested.
      * @param tokenId The ERC-721 token ID to burn
      * @param btcTaprootAddress Mainnet Bitcoin Taproot address (bc1p..., 62 lowercase chars)
      */
     function burnAndClaim(uint256 tokenId, string calldata btcTaprootAddress) external {
         address tokenOwner = ownerOf(tokenId);
-        if (!_isAuthorized(tokenOwner, msg.sender, tokenId)) {
-            revert NotTokenOwnerOrApproved(msg.sender, tokenId);
+        if (msg.sender != tokenOwner) {
+            revert NotTokenOwner(msg.sender, tokenId);
         }
         if (!_isValidTaprootAddress(btcTaprootAddress)) {
             revert InvalidTaprootAddress();
+        }
+        if (keccak256(bytes(btcTaprootAddress)) == _custodyVaultBtcAddressHash) {
+            revert CannotClaimToCustodyVault();
         }
 
         string memory inscriptionId = pairedOrdinals[tokenId].inscriptionId;
@@ -270,21 +316,82 @@ contract VibeVaultERC721 is ERC721, Ownable {
     }
 
     /**
-     * @notice Public pure validator for mainnet Bitcoin Taproot addresses (bc1p..., BIP-350).
+     * @notice Public view validator for mainnet Bitcoin Taproot addresses (bc1p..., BIP-350 + BIP-341 lift_x).
      */
-    function isValidTaprootAddress(string calldata btcTaprootAddress) external pure returns (bool) {
+    function isValidTaprootAddress(string calldata btcTaprootAddress) external view returns (bool) {
         return _isValidTaprootAddress(btcTaprootAddress);
+    }
+
+    /**
+     * @notice Public pure validator for canonical Bitcoin Ordinal inscription IDs (<64-hex>i<u32>).
+     */
+    function isValidInscriptionId(string calldata inscriptionId) external pure returns (bool) {
+        return _isValidInscriptionId(inscriptionId);
+    }
+
+    /**
+     * @dev Strictly validates a canonical Bitcoin Ordinal inscription ID per ord 0.29.1:
+     *      - First 64 bytes: lowercase hex [0-9a-f] (canonical uniqueness for inscriptionBound)
+     *      - Byte 64: exact ASCII 'i' (0x69)
+     *      - Remaining 1..10 bytes: canonical decimal u32 (0..4294967295), no leading zeros
+     */
+    function _isValidInscriptionId(string memory id) internal pure returns (bool) {
+        bytes memory b = bytes(id);
+        uint256 len = b.length;
+        if (len < 66 || len > 75) {
+            return false;
+        }
+
+        for (uint256 i = 0; i < 64; ) {
+            uint8 ch = uint8(b[i]);
+            bool isDigit = ch >= 0x30 && ch <= 0x39;
+            bool isLowerHex = ch >= 0x61 && ch <= 0x66;
+            if (!isDigit && !isLowerHex) {
+                return false;
+            }
+            unchecked {
+                i += 1;
+            }
+        }
+
+        if (b[64] != 0x69) {
+            return false;
+        }
+
+        // Forbid leading zeros on multi-digit indices (e.g., "i00" or "i01")
+        if (len > 66 && b[65] == 0x30) {
+            return false;
+        }
+
+        uint64 indexVal = 0;
+        for (uint256 i = 65; i < len; ) {
+            uint8 ch = uint8(b[i]);
+            if (ch < 0x30 || ch > 0x39) {
+                return false;
+            }
+            indexVal = indexVal * 10 + uint64(ch - 0x30);
+            if (indexVal > type(uint32).max) {
+                return false;
+            }
+            unchecked {
+                i += 1;
+            }
+        }
+
+        return true;
     }
 
     /**
      * @dev Strictly validates a Bitcoin mainnet Taproot (P2TR, SegWit v1) address:
      *      - Exact length of 62 ASCII characters
      *      - Exact lowercase prefix "bc1p"
-     *      - All remaining 58 characters strictly inside BIP-173/350 charset
+     *      - All remaining 58 characters strictly inside BIP-173/350 charset (O(1) lookup)
      *      - Canonical 4-bit zero padding on the 52nd payload character (index 55)
      *      - Exact BIP-350 Bech32m polymod checksum == 0x2bc830a3
+     *      - Decoded 32-byte witness program x satisfies BIP-341 secp256k1 lift_x(x)
+     *        (prevents burning an ERC-721 to a provably unspendable off-curve output)
      */
-    function _isValidTaprootAddress(string memory addr) internal pure returns (bool) {
+    function _isValidTaprootAddress(string memory addr) internal view returns (bool) {
         bytes memory b = bytes(addr);
         if (b.length != 62) {
             return false;
@@ -303,14 +410,22 @@ contract VibeVaultERC721 is ERC721, Ownable {
         chk = _polymodStep(chk, 3);
         chk = _polymodStep(chk, 1);
 
+        uint256 xOnly = 0;
+
         for (uint256 i = 4; i < 62; ) {
             uint8 val = _bech32Index(b[i]);
             if (val == 255) {
                 return false;
             }
-            // Index 55 is the 52nd 5-bit payload symbol (260 bits = 256-bit pubkey + 4 zero bits)
-            if (i == 55 && (val & 0x0f) != 0) {
-                return false;
+            if (i < 55) {
+                // First 51 payload words = 255 MSBs of the 256-bit Taproot output key
+                xOnly = (xOnly << 5) | uint256(val);
+            } else if (i == 55) {
+                // Index 55 is the 52nd 5-bit payload word (1 LSB of pubkey + 4 zero padding bits)
+                if ((val & 0x0f) != 0) {
+                    return false;
+                }
+                xOnly = (xOnly << 1) | uint256(val >> 4);
             }
             chk = _polymodStep(chk, val);
             unchecked {
@@ -318,17 +433,48 @@ contract VibeVaultERC721 is ERC721, Ownable {
             }
         }
 
-        return chk == BECH32M_CONST;
+        if (chk != BECH32M_CONST) {
+            return false;
+        }
+
+        return _isOnSecp256k1X(xOnly);
+    }
+
+    /**
+     * @dev Verifies BIP-340/341 lift_x(x): x < P and (x^3 + 7) is a quadratic residue mod P
+     *      via EIP-198 modexp precompile (0x05): y = (x^3 + 7)^((P + 1) / 4) mod P, y^2 == rhs.
+     */
+    function _isOnSecp256k1X(uint256 x) internal view returns (bool) {
+        if (x >= SECP256K1_P) {
+            return false;
+        }
+        uint256 rhs = addmod(mulmod(mulmod(x, x, SECP256K1_P), x, SECP256K1_P), 7, SECP256K1_P);
+        uint256 y;
+        bool ok;
+        assembly {
+            let ptr := mload(0x40)
+            mstore(ptr, 32) // base length
+            mstore(add(ptr, 0x20), 32) // exponent length
+            mstore(add(ptr, 0x40), 32) // modulus length
+            mstore(add(ptr, 0x60), rhs)
+            mstore(add(ptr, 0x80), SECP256K1_SQRT_EXP)
+            mstore(add(ptr, 0xa0), SECP256K1_P)
+            ok := staticcall(gas(), 0x05, ptr, 0xc0, ptr, 0x20)
+            y := mload(ptr)
+        }
+        if (!ok) {
+            return false;
+        }
+        return mulmod(y, y, SECP256K1_P) == rhs;
     }
 
     function _bech32Index(bytes1 c) internal pure returns (uint8) {
-        for (uint8 j = 0; j < 32; ) {
-            if (BECH32_CHARSET[j] == c) {
-                return j;
-            }
-            unchecked {
-                j += 1;
-            }
+        uint8 ch = uint8(c);
+        if (ch >= 0x61 && ch <= 0x7a) {
+            return uint8(BECH32_ALPHA_REV[ch - 0x61]);
+        }
+        if (ch >= 0x30 && ch <= 0x39) {
+            return uint8(BECH32_DIGIT_REV[ch - 0x30]);
         }
         return 255;
     }
@@ -345,14 +491,15 @@ contract VibeVaultERC721 is ERC721, Ownable {
     }
 
     /**
-     * @dev Prevents JSON injection inside on-chain base64 tokenURI metadata by rejecting
-     *      double quotes (0x22), backslashes (0x5c), and ASCII control bytes (< 0x20).
+     * @dev Prevents JSON injection and invalid UTF-8 inside on-chain base64 tokenURI/contractURI
+     *      metadata by restricting bytes strictly to printable ASCII (0x20..0x7e) excluding
+     *      double quotes (0x22) and backslashes (0x5c).
      */
     function _assertSafeJsonString(string memory s) internal pure {
         bytes memory b = bytes(s);
         for (uint256 i = 0; i < b.length; ) {
             uint8 ch = uint8(b[i]);
-            if (ch < 0x20 || ch == 0x22 || ch == 0x5c) {
+            if (ch < 0x20 || ch > 0x7e || ch == 0x22 || ch == 0x5c) {
                 revert UnsafeMetadataCharacters();
             }
             unchecked {

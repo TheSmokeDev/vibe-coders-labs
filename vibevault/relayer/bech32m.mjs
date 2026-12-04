@@ -7,6 +7,44 @@ export const BECH32_CHARSET = 'qpzry9x8gf2tvdw0s3jn54khce6mua7l';
 export const BECH32_CONST = 1;
 export const BECH32M_CONST = 0x2bc830a3;
 
+// secp256k1 field prime P = 2^256 - 2^32 - 977 and sqrt exponent (P + 1) / 4 (P ≡ 3 mod 4)
+const SECP256K1_P = 0xfffffffffffffffffffffffffffffffffffffffffffffffffffffffefffffc2fn;
+const SECP256K1_SQRT_EXP =
+  0x3fffffffffffffffffffffffffffffffffffffffffffffffffffffffbfffff0cn;
+
+function modPow(base, exp, mod) {
+  let result = 1n;
+  let b = ((base % mod) + mod) % mod;
+  let e = exp;
+  while (e > 0n) {
+    if (e & 1n) result = (result * b) % mod;
+    b = (b * b) % mod;
+    e >>= 1n;
+  }
+  return result;
+}
+
+/**
+ * Verifies BIP-340 / BIP-341 secp256k1 lift_x(x):
+ *   0 <= x < P and (x^3 + 7) is a quadratic residue mod P.
+ * Prevents accepting off-curve Bech32m bc1p... strings that are provably unspendable on L1.
+ */
+export function isValidSecp256k1XOnly(witnessProgramBytes) {
+  if (!(witnessProgramBytes instanceof Uint8Array) || witnessProgramBytes.length !== 32) {
+    return false;
+  }
+  let x = 0n;
+  for (let i = 0; i < 32; i += 1) {
+    x = (x << 8n) | BigInt(witnessProgramBytes[i]);
+  }
+  if (x >= SECP256K1_P) {
+    return false;
+  }
+  const rhs = (((x * x) % SECP256K1_P) * x + 7n) % SECP256K1_P;
+  const y = modPow(rhs, SECP256K1_SQRT_EXP, SECP256K1_P);
+  return (y * y) % SECP256K1_P === rhs;
+}
+
 const GENERATORS = [0x3b6a57b2, 0x26508e6d, 0x1ea119fa, 0x3d4233dd, 0x2a1462b3];
 
 const CHARSET_MAP = new Map(
@@ -234,6 +272,12 @@ export function verifyMainnetTaprootAddress(address, { allowUppercase = false } 
         reason: `Taproot x-only pubkey must be 32 bytes, got ${segwit.witnessProgram.length}`,
       };
     }
+    if (!isValidSecp256k1XOnly(segwit.witnessProgram)) {
+      return {
+        valid: false,
+        reason: 'Taproot witness program is not a valid secp256k1 x-only public key (fails BIP-341 lift_x)',
+      };
+    }
 
     return {
       valid: true,
@@ -242,6 +286,10 @@ export function verifyMainnetTaprootAddress(address, { allowUppercase = false } 
       witnessVersion: segwit.witnessVersion,
       encoding: segwit.encoding,
       polymodHex: segwit.polymodHex,
+      // NOTE: bc1p... encodes the 32-byte TWEAKED Taproot output key Q (witness program),
+      // NEVER the untweaked BIP-341/371 tapInternalKey P.
+      tweakedOutputKeyHex: segwit.witnessProgramHex,
+      witnessProgramHex: segwit.witnessProgramHex,
       xOnlyPubkeyHex: segwit.witnessProgramHex,
       scriptPubKeyHex: segwit.scriptPubKeyHex,
     };
@@ -251,6 +299,25 @@ export function verifyMainnetTaprootAddress(address, { allowUppercase = false } 
       reason: err instanceof Error ? err.message : String(err),
     };
   }
+}
+
+/**
+ * Normalizes a mainnet Taproot address (including all-uppercase BIP-350 QR codes like BC1P...)
+ * to canonical lowercase bc1p... while strictly rejecting mixed-case addresses per BIP-173/350.
+ */
+export function normalizeMainnetTaprootAddress(address) {
+  if (typeof address !== 'string') {
+    return { valid: false, reason: 'Address must be a string' };
+  }
+  const trimmed = address.trim();
+  const audit = verifyMainnetTaprootAddress(trimmed, { allowUppercase: true });
+  if (!audit.valid) {
+    return audit;
+  }
+  return {
+    ...audit,
+    normalizedFromUppercase: trimmed !== audit.address,
+  };
 }
 
 export function assertMainnetTaprootAddress(address, options) {
