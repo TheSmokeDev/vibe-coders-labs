@@ -1,0 +1,30 @@
+{
+  "name": "@ordvibehq/pqsb-ordinal-bunker",
+  "version": "1.0.0",
+  "description": "Opt-in Ordinals-safe Quantum Bunker Mode wrapper, encrypted vault container, FIFO satpoint preflight, and public-data-only verifier built for Espresso Systems' Practical Quantum Safe Bitcoin (PQSB-segwit).",
+  "type": "module",
+  "license": "MIT",
+  "bin": {
+    "pqsb-bunker": "./src/cli.mjs"
+  },
+  "keywords": [
+    "bitcoin",
+    "ordinals",
+    "pqsb",
+    "post-quantum",
+    "p2wsh",
+    "taproot",
+    "bunker-mode",
+    "satpoint",
+    "quantum-safe"
+  ],
+  "scripts": {
+    "bunker": "node src/cli.mjs",
+    "preflight": "node src/cli.mjs preflight",
+    "verify-bunker": "node src/cli.mjs verify-bunker",
+    "test": "node test.mjs"
+  },
+  "engines": {
+    "node": ">=20.0.0"
+  }
+}
