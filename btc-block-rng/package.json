@@ -1,0 +1,39 @@
+{
+  "name": "@ordvibehq/btc-block-rng",
+  "version": "1.0.0",
+  "description": "Zero-dependency, MIT-licensed, provably fair deterministic allowlist & raffle draw seeded by a future Bitcoin mainnet block hash with pre-committed entrant hashing and unbiased 256-bit rejection-sampled Fisher-Yates shuffling.",
+  "type": "module",
+  "license": "MIT",
+  "bin": {
+    "btc-block-rng": "./src/cli.mjs"
+  },
+  "exports": {
+    ".": "./src/rng.mjs"
+  },
+  "files": [
+    "src/",
+    "README.md",
+    "LICENSE"
+  ],
+  "keywords": [
+    "bitcoin",
+    "ordinals",
+    "rng",
+    "provably-fair",
+    "block-hash",
+    "raffle",
+    "allowlist",
+    "sha256",
+    "fisher-yates",
+    "deterministic"
+  ],
+  "scripts": {
+    "commit": "node src/cli.mjs commit",
+    "draw": "node src/cli.mjs draw",
+    "verify": "node src/cli.mjs verify",
+    "test": "node test.mjs"
+  },
+  "engines": {
+    "node": ">=20.0.0"
+  }
+}
