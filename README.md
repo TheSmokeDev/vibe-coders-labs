@@ -11,6 +11,8 @@ Zero VC tax. Zero IPFS dependencies. Fork it, audit it, inscribe it.
 | **01. Recursive Block Mural** | [`recursive-block-mural/`](./recursive-block-mural/) | `< 18 KB` self-contained HTML5 Canvas recursive inscription for `ord 0.29.1` (`/r/block/<QUERY>`). Reads live Bitcoin block header hex bytes on-chain, mutates graffiti palette and 32-byte Merkle entropy bars every block, and loads all 150 Genesis children recursively. Zero external URLs. | 14/14 tests passing |
 | **02. NIST ML-DSA-65 Provenance (v2)** | [`pqc-provenance/`](./pqc-provenance/) | Real NIST FIPS 204 `ML-DSA-65` (`@noble/post-quantum@^0.7.1`, context-bound v2, 32-byte seed backup) lattice signature over RFC 6962 SHA-256 Merkle roots for all 150 Genesis children and the 3,000-slot full-trait archive, bundled into a `77.5 KB` zero-network offline browser verifier (strict SHA-256 CSP digests, zero `unsafe-inline`). | 9/9 tests passing |
 | **03. VibeVault Cross-Chain (v2)** | [`vibevault/`](./vibevault/) | Pre-audit zero-IPFS Solidity ERC-721 v2 (`VibeVaultERC721.sol`, exact `solc 0.8.39`, `Ownable2Step`, immutable `maxSupply`, strict owner-only `burnAndClaim`, `O(1)` BIP-350 Bech32m + on-chain BIP-341 `secp256k1` `lift_x`) for Base (`8453`), Robinhood Chain (`4663`), and Ethereum (`1`), paired with a zero-hot-key `@scure/btc-signer` BIP-174 Taproot PSBT cold-vault relayer (`330`-sat live UTXO/FIFO & EVM finality gating). | 18/18 EVM & PSBT tests passing |
+| **04. PQSB Ordinal Bunker** | [`pqsb-ordinal-bunker/`](./pqsb-ordinal-bunker/) | Opt-in MIT Quantum Bunker Mode wrapper, FIFO satpoint preflight, and public-data-only verifier built for Espresso Systems' Practical Quantum Safe Bitcoin (`PQSB-segwit`). Verified live on Bitcoin mainnet (Blocks `978,843` -> `978,845`, 7/7 green on Espresso PQSB Explorer). | Verified on mainnet |
+| **05. Bitcoin Block-Hash RNG** | [`btc-block-rng/`](./btc-block-rng/) | Zero-dependency MIT provably fair deterministic raffle & allowlist selector seeded by a future Bitcoin mainnet block hash. Pre-commit SHA-256 entrant list + exact 256-bit rejection-sampled Fisher-Yates (0% modulo bias) + dual-explorer (`mempool.space` + `blockstream.info`) and Bitcoin Core offline verification. | 11/11 tests + Python cross-verified |
 
 ## Security & Provenance Receipts
 
@@ -32,6 +34,12 @@ cd pqc-provenance && npm install && npm test && npm run verify
 
 # Kit 03: Compile VibeVaultERC721.sol v2 + run Cancun EVM & BIP-174 PSBT suite & demo UI
 cd vibevault && npm install && npm test && npm run demo
+
+# Kit 04: Run PQSB Ordinal Bunker test suite (zero npm dependencies)
+cd pqsb-ordinal-bunker && npm test
+
+# Kit 05: Run Bitcoin Block-Hash RNG test suite & verify any draw (zero npm dependencies)
+cd btc-block-rng && npm test
 ```
 
 ## Links
