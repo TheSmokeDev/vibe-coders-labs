@@ -1,0 +1,2625 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>VIBE CODERS | Collab Verifier</title>
+  <meta name="description" content="Official Vibe Coders: Genesis Wave 02 one-time collab allowlist submission portal. Live on-chain anti-bot & anti-sybil verification." />
+  <meta name="robots" content="noindex, nofollow" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Anton&family=JetBrains+Mono:wght@400;500;700&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #090909;
+      --surface: #0e0e0e;
+      --surface-2: #141414;
+      --border: #222222;
+      --border-strong: #343434;
+      --ink: #f4f1ea;
+      --muted: #a6a29a;
+      --dim: #716d65;
+      --btc: #f7931a;
+      --btc-glow: rgba(247, 147, 26, 0.12);
+      --btc-border: rgba(247, 147, 26, 0.55);
+      --ok: #4ade80;
+      --ok-bg: rgba(74, 222, 128, 0.08);
+      --ok-border: rgba(74, 222, 128, 0.42);
+      --bad: #ef4444;
+      --bad-bg: rgba(239, 68, 68, 0.12);
+      --bad-border: rgba(239, 68, 68, 0.55);
+      --warn: #f59e0b;
+      --warn-bg: rgba(245, 158, 11, 0.10);
+      --warn-border: rgba(245, 158, 11, 0.48);
+      --display: "Anton", Impact, "Arial Black", sans-serif;
+      --mono: "JetBrains Mono", ui-monospace, Consolas, Menlo, monospace;
+      --sans: "Space Grotesk", system-ui, -apple-system, sans-serif;
+    }
+
+    * { box-sizing: border-box; }
+    html, body {
+      margin: 0;
+      padding: 0;
+      background-color: var(--bg);
+      color: var(--ink);
+      font-family: var(--sans);
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+      overflow-x: hidden;
+    }
+
+    body::after {
+      content: "";
+      pointer-events: none;
+      position: fixed;
+      inset: 0;
+      z-index: 100;
+      opacity: 0.055;
+      background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='240' height='240'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  0 0 0 1 0'/></filter><rect width='240' height='240' filter='url(%23n)'/></svg>");
+      background-size: 240px 240px;
+    }
+
+    a { color: var(--ink); text-decoration: none; }
+    a:hover { color: var(--btc); }
+
+    .shell {
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 22px 22px 90px;
+      position: relative;
+      z-index: 1;
+    }
+
+    .nav {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      padding-bottom: 18px;
+      border-bottom: 1px solid var(--border);
+      margin-bottom: 24px;
+    }
+    .nav-logo { height: 36px; width: auto; display: block; }
+    .nav-links { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+
+    .pill {
+      font-family: var(--mono);
+      font-size: 10.5px;
+      font-weight: 500;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      padding: 6px 12px;
+      border-radius: 0;
+      border: 1px solid var(--border-strong);
+      background: transparent;
+      color: var(--muted);
+      white-space: nowrap;
+      transition: border-color 0.15s, color 0.15s;
+    }
+    a.pill:hover { border-color: var(--ink); color: var(--ink); }
+    .pill.btc { color: var(--btc); background: var(--btc-glow); border-color: var(--btc-border); }
+    .pill.ok { color: var(--ok); background: var(--ok-bg); border-color: var(--ok-border); }
+    .pill.bad { color: #ffffff; background: #dc2626; border-color: #dc2626; }
+
+    .eyebrow-bar {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      font-family: var(--mono);
+      font-size: 11px;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      color: var(--dim);
+      margin-bottom: 20px;
+    }
+    .eyebrow-bar strong { color: var(--ink); }
+
+    .hero {
+      display: grid;
+      grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr);
+      gap: 28px;
+      align-items: end;
+      margin-bottom: 24px;
+    }
+    @media (max-width: 820px) {
+      .hero { grid-template-columns: 1fr; gap: 18px; align-items: start; }
+    }
+
+    h1 {
+      margin: 0;
+      font-family: var(--display);
+      font-size: clamp(52px, 7.2vw, 86px);
+      font-weight: 400;
+      line-height: 0.92;
+      letter-spacing: 0.01em;
+      text-transform: uppercase;
+      color: var(--ink);
+    }
+    .text-stroke {
+      display: block;
+      color: transparent;
+      -webkit-text-stroke: 1.8px var(--ink);
+    }
+
+    .hero-right {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 18px;
+    }
+    .hero-sub {
+      margin: 0;
+      color: var(--muted);
+      font-size: 14.5px;
+      line-height: 1.6;
+      max-width: 340px;
+    }
+    .hero-sub strong { color: var(--ink); }
+
+    .photo-print {
+      flex-shrink: 0;
+      width: 112px;
+      background-color: #f4f1ea;
+      padding: 4px;
+      transform: rotate(3.5deg);
+      box-shadow: 0 22px 44px -10px rgba(0, 0, 0, 0.92), 0 6px 14px rgba(0, 0, 0, 0.7);
+      transition: transform 0.35s cubic-bezier(0.2, 0.8, 0.2, 1);
+    }
+    .photo-print:hover { transform: rotate(0deg) scale(1.06); }
+    .photo-print img { display: block; width: 100%; height: auto; }
+    @media (max-width: 560px) {
+      .hero-right { flex-direction: column; align-items: flex-start; }
+      .photo-print { width: 88px; }
+    }
+
+    .strip-banner {
+      margin: 0 0 24px;
+      padding: 10px 14px;
+      border: 1px solid var(--btc-border);
+      background: rgba(247, 147, 26, 0.05);
+      color: #e6c69e;
+      font-family: var(--mono);
+      font-size: 11px;
+      letter-spacing: 0.09em;
+      text-transform: uppercase;
+      line-height: 1.55;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .strip-banner.ok { border-color: var(--ok-border); background: var(--ok-bg); color: var(--ok); }
+    .strip-banner.bad { border-color: var(--bad-border); background: var(--bad-bg); color: #fca5a5; }
+    .pulse-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: var(--btc);
+      flex-shrink: 0;
+      box-shadow: 0 0 8px var(--btc);
+    }
+    .strip-banner.ok .pulse-dot { background: var(--ok); box-shadow: 0 0 8px var(--ok); }
+    .strip-banner.bad .pulse-dot { background: var(--bad); box-shadow: 0 0 8px var(--bad); }
+    .strip-banner strong { color: var(--ink); }
+
+    .video-box {
+      border: 1px solid var(--border);
+      background: var(--surface);
+      margin-bottom: 24px;
+    }
+    .video-head {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      padding: 13px 18px;
+      border-bottom: 1px solid var(--border);
+    }
+    .video-title {
+      font-family: var(--mono);
+      font-size: 11.5px;
+      font-weight: 700;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--ink);
+    }
+    .video-body { padding: 16px; background: #050505; }
+    .video-body video {
+      width: 100%;
+      max-height: 460px;
+      display: block;
+      background: #000000;
+      border: 1px solid var(--border);
+    }
+
+    .invite-meta {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      border: 1px solid var(--border);
+      background: var(--surface);
+      margin-bottom: 22px;
+    }
+    @media (max-width: 760px) {
+      .invite-meta { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+    .meta-cell {
+      padding: 16px 18px;
+      border-right: 1px solid var(--border);
+    }
+    .meta-cell:last-child { border-right: none; }
+    @media (max-width: 760px) {
+      .meta-cell:nth-child(2n) { border-right: none; }
+      .meta-cell:nth-child(-n+2) { border-bottom: 1px solid var(--border); }
+    }
+    .meta-k {
+      font-family: var(--mono);
+      font-size: 10px;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+      color: var(--dim);
+      margin-bottom: 6px;
+    }
+    .meta-v {
+      font-family: var(--display);
+      font-size: 28px;
+      line-height: 1.05;
+      color: var(--ink);
+      text-transform: uppercase;
+      word-break: break-word;
+    }
+    .meta-v.btc { color: var(--btc); }
+    .meta-sub { font-family: var(--mono); font-size: 11px; color: var(--muted); margin-top: 4px; }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      padding: 24px;
+      margin-bottom: 20px;
+    }
+    .card-head {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      padding-bottom: 16px;
+      margin-bottom: 18px;
+      border-bottom: 1px solid var(--border);
+    }
+    .card-title {
+      font-family: var(--mono);
+      font-size: 13px;
+      font-weight: 700;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      color: var(--ink);
+    }
+    .step-tag {
+      font-family: var(--mono);
+      font-size: 10.5px;
+      font-weight: 700;
+      letter-spacing: 0.14em;
+      padding: 3px 8px;
+      background: var(--ink);
+      color: var(--bg);
+      text-transform: uppercase;
+    }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: 2fr 1fr;
+      gap: 14px;
+      margin-bottom: 14px;
+    }
+    @media (max-width: 720px) {
+      .grid-2 { grid-template-columns: 1fr; }
+    }
+
+    label.field {
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+      font-family: var(--mono);
+      font-size: 11px;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--muted);
+      font-weight: 700;
+    }
+    .hint {
+      font-family: var(--sans);
+      font-size: 12.5px;
+      font-weight: 400;
+      letter-spacing: 0;
+      text-transform: none;
+      color: var(--dim);
+    }
+
+    input[type="text"], input[type="url"], textarea {
+      width: 100%;
+      background: var(--bg);
+      border: 1px solid var(--border-strong);
+      border-radius: 0;
+      color: var(--ink);
+      font-family: var(--mono);
+      font-size: 13px;
+      padding: 12px 14px;
+      outline: none;
+      transition: border-color 0.15s;
+    }
+    input:focus, textarea:focus { border-color: var(--ink); }
+    textarea { min-height: 190px; resize: vertical; line-height: 1.55; }
+    .drop-active { border-color: var(--btc) !important; background: rgba(247, 147, 26, 0.04) !important; }
+
+    .confirm-box {
+      margin-top: 16px;
+      padding: 14px 16px;
+      border: 1px solid var(--border-strong);
+      background: var(--bg);
+      display: flex;
+      align-items: flex-start;
+      gap: 12px;
+      cursor: pointer;
+    }
+    .confirm-box input[type="checkbox"] {
+      accent-color: var(--ink);
+      width: 17px;
+      height: 17px;
+      margin-top: 2px;
+      flex-shrink: 0;
+    }
+    .confirm-box span {
+      font-size: 13px;
+      color: var(--muted);
+      line-height: 1.5;
+    }
+    .confirm-box strong { color: var(--ink); }
+
+    .btn-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: center;
+      margin-top: 18px;
+    }
+
+    button, .file-label, a.btn {
+      font-family: var(--mono);
+      font-size: 11.5px;
+      font-weight: 700;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      padding: 12px 20px;
+      border-radius: 999px;
+      border: 1px solid var(--border-strong);
+      background: transparent;
+      color: var(--ink);
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      transition: transform 0.08s, border-color 0.15s, background 0.15s, color 0.15s;
+    }
+    button:hover:not(:disabled), .file-label:hover, a.btn:hover {
+      border-color: var(--ink);
+      background: rgba(244, 241, 234, 0.06);
+      color: var(--ink);
+    }
+    button:active:not(:disabled) { transform: translateY(1px); }
+    button:disabled { opacity: 0.4; cursor: not-allowed; }
+    button.primary, a.btn.primary {
+      background: var(--ink);
+      border-color: var(--ink);
+      color: var(--bg);
+      font-size: 12px;
+      padding: 13px 26px;
+    }
+    button.primary:hover:not(:disabled), a.btn.primary:hover {
+      background: #ffffff;
+      border-color: #ffffff;
+      color: #000000;
+    }
+    button.btc-btn, a.btn.btc-btn {
+      background: var(--btc);
+      border-color: var(--btc);
+      color: var(--bg);
+    }
+    button.btc-btn:hover:not(:disabled), a.btn.btc-btn:hover {
+      background: #ffa633;
+      border-color: #ffa633;
+      color: #000000;
+    }
+    button.tiny, .file-label.tiny, a.btn.tiny { font-size: 10.5px; padding: 7px 14px; }
+
+    .status-bar {
+      margin-top: 14px;
+      padding: 12px 15px;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      font-family: var(--mono);
+      font-size: 12px;
+      color: var(--muted);
+      display: none;
+    }
+    .status-bar.show { display: block; }
+    .status-bar.ok { border-color: var(--ok-border); background: var(--ok-bg); color: var(--ok); }
+    .status-bar.bad { border-color: var(--bad-border); background: var(--bad-bg); color: #fca5a5; }
+    .status-bar.warn { border-color: var(--warn-border); background: var(--warn-bg); color: #fcd34d; }
+
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      border: 1px solid var(--border);
+      background: var(--surface);
+      margin-bottom: 20px;
+    }
+    @media (max-width: 720px) {
+      .kpi-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+    .kpi { padding: 18px 20px; border-right: 1px solid var(--border); }
+    .kpi:last-child { border-right: none; }
+    .kpi-val { font-family: var(--display); font-size: 46px; font-weight: 400; line-height: 1; }
+    .kpi-val.ok { color: var(--ok); }
+    .kpi-val.bad { color: var(--bad); }
+    .kpi-val.warn { color: var(--btc); }
+    .kpi-lbl { font-family: var(--mono); font-size: 10.5px; letter-spacing: 0.14em; text-transform: uppercase; font-weight: 700; color: var(--muted); margin-top: 8px; }
+
+    .how-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      border-top: 1px solid var(--border);
+      border-bottom: 1px solid var(--border);
+      margin-bottom: 24px;
+    }
+    @media (max-width: 760px) {
+      .how-grid { grid-template-columns: 1fr; }
+    }
+    .how-card { padding: 16px 20px 20px; border-right: 1px solid var(--border); }
+    .how-card:first-child { padding-left: 0; }
+    .how-card:last-child { border-right: none; padding-right: 0; }
+    @media (max-width: 760px) {
+      .how-card { border-right: none; border-bottom: 1px solid var(--border); padding: 14px 0; }
+      .how-card:last-child { border-bottom: none; }
+    }
+    .how-num { font-family: var(--mono); font-size: 11px; font-weight: 700; letter-spacing: 0.16em; color: var(--btc); margin-bottom: 6px; }
+    .how-title { font-family: var(--mono); font-size: 12.5px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: var(--ink); margin-bottom: 5px; }
+    .how-desc { font-size: 12.5px; color: var(--muted); line-height: 1.5; }
+
+    .table-wrap {
+      overflow-x: auto;
+      border-top: 1px solid var(--border);
+      border-bottom: 1px solid var(--border);
+      background: var(--bg);
+      margin-bottom: 18px;
+    }
+    table { width: 100%; border-collapse: collapse; font-size: 13px; }
+    th {
+      text-align: left;
+      font-family: var(--mono);
+      font-size: 10px;
+      text-transform: uppercase;
+      letter-spacing: 0.14em;
+      color: var(--dim);
+      padding: 11px 12px;
+      border-bottom: 1px solid var(--border);
+      background: var(--surface);
+    }
+    td { padding: 11px 12px; border-bottom: 1px solid #191919; vertical-align: top; }
+    tr:last-child td { border-bottom: none; }
+    .mono { font-family: var(--mono); font-size: 12px; }
+    .muted { color: var(--muted); }
+    .badge {
+      display: inline-block;
+      font-family: var(--mono);
+      font-size: 10px;
+      font-weight: 700;
+      padding: 3px 9px;
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      white-space: nowrap;
+    }
+    .badge.ok { color: var(--ok); background: var(--ok-bg); border: 1px solid var(--ok-border); }
+    .badge.bad { color: #ffffff; background: #dc2626; border: 1px solid #dc2626; }
+    .badge.warn { color: var(--btc); background: var(--btc-glow); border: 1px solid var(--btc-border); }
+
+    .hidden { display: none !important; }
+    .foot {
+      margin-top: 40px;
+      padding-top: 18px;
+      border-top: 1px solid var(--border);
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: 10px;
+      font-family: var(--mono);
+      font-size: 11px;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--dim);
+    }
+    .step-row { display: flex; gap: 10px; align-items: baseline; margin: 24px 0 10px; font-family: var(--mono); font-size: 12.5px; font-weight: 700; letter-spacing: 0.12em; text-transform: uppercase; color: var(--ink); }
+    .step-row .n { color: var(--btc); }
+    .counter { margin-left: auto; font-family: var(--mono); font-size: 11.5px; font-weight: 700; letter-spacing: 0.1em; color: var(--muted); }
+    .counter.full { color: var(--ok); }
+    .counter.over { color: var(--bad); }
+    .drop-zone { border: 2px dashed var(--border-strong); background: var(--surface-2); padding: 28px 18px; text-align: center; cursor: pointer; transition: border-color 0.15s, background 0.15s; }
+    .drop-zone:hover, .drop-zone:focus { border-color: var(--btc); background: rgba(247, 147, 26, 0.05); outline: none; }
+    .drop-zone .dz-big { font-family: var(--display); font-size: 28px; letter-spacing: 0.02em; color: var(--ink); }
+    .drop-zone .dz-sub { font-family: var(--mono); font-size: 11.5px; color: var(--muted); margin-top: 6px; letter-spacing: 0.06em; }
+    .sheet-bar { display: flex; gap: 8px; align-items: stretch; margin-top: 10px; }
+    .sheet-bar input { flex: 1; min-width: 0; }
+    .sheet-bar button { flex-shrink: 0; }
+    @media (max-width: 640px) { .sheet-bar { flex-direction: column; } }
+    .page-drop { position: fixed; inset: 0; z-index: 60; background: rgba(9, 9, 9, 0.9); border: 4px dashed var(--btc); display: none; align-items: center; justify-content: center; font-family: var(--display); font-size: 44px; color: var(--btc); pointer-events: none; text-align: center; padding: 20px; }
+    .page-drop.show { display: flex; }
+    details.paste summary { cursor: pointer; font-family: var(--mono); font-size: 11.5px; font-weight: 700; color: var(--muted); letter-spacing: 0.08em; margin: 12px 0 8px; }
+    details.paste textarea { min-height: 110px; }
+    .win-table td { vertical-align: middle; padding: 6px 8px; }
+    .win-table input { width: 100%; min-width: 120px; background: transparent; border: 1px solid var(--border); color: var(--ink); font-family: var(--mono); font-size: 12px; padding: 7px 8px; }
+    .win-table input:focus { border-color: var(--ink); outline: none; background: var(--bg); }
+    .win-table input.bad { border-color: var(--bad-border); background: var(--bad-bg); }
+    .win-table tr.row-bad td { background: rgba(239, 68, 68, 0.05); }
+    .win-table tr.row-ok td { background: rgba(74, 222, 128, 0.04); }
+    .row-x { background: none; border: none; color: var(--dim); font-size: 18px; line-height: 1; cursor: pointer; padding: 4px 8px; }
+    .row-x:hover:not(:disabled) { color: var(--bad); background: none; }
+    .pick-wrap { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+    .pick-wrap button { font-size: 10.5px; padding: 6px 10px; text-transform: none; letter-spacing: 0.02em; }
+    .st { font-family: var(--mono); font-size: 11px; line-height: 1.45; }
+    .st.ok { color: var(--ok); }
+    .st.bad { color: #fca5a5; }
+    .st.warn { color: #fcd34d; }
+    .st.dim { color: var(--dim); }
+    .rail-tag { font-family: var(--mono); font-size: 11px; font-weight: 700; letter-spacing: 0.08em; }
+    .rail-tag.btc { color: var(--btc); }
+    .rail-tag.rh { color: #a5b4fc; }
+
+    .inline-acts { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 5px; }
+    .inline-act {
+      font-family: var(--mono);
+      font-size: 10.5px;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      color: var(--btc);
+      text-decoration: underline;
+      background: none;
+      border: none;
+      padding: 0;
+      border-radius: 0;
+      text-transform: none;
+      cursor: pointer;
+    }
+    .inline-act:hover { color: #ffa633; background: none; }
+
+    .rescue-panel {
+      margin-top: 14px;
+      border: 1px solid var(--btc-border);
+      background: #0b0b0b;
+      padding: 16px 18px;
+    }
+    .rescue-top {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      padding-bottom: 12px;
+      margin-bottom: 14px;
+      border-bottom: 1px solid var(--border);
+    }
+    .rescue-heading {
+      font-family: var(--mono);
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--btc);
+    }
+    .rescue-sub { font-size: 12.5px; color: var(--muted); }
+    .rescue-grid { display: grid; grid-template-columns: 1fr; gap: 12px; }
+    .rescue-card {
+      border: 1px solid var(--border-strong);
+      border-left: 3px solid var(--btc);
+      background: var(--surface);
+      padding: 14px 16px;
+    }
+    .rescue-card.follow { border-left-color: var(--warn); }
+    .rescue-card.burner { border-left-color: var(--btc); }
+    .rescue-card-head {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 8px;
+    }
+    .rescue-card-title {
+      font-family: var(--mono);
+      font-size: 11.5px;
+      font-weight: 700;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--ink);
+    }
+    .rescue-copy {
+      margin: 0 0 10px;
+      font-size: 13px;
+      color: var(--muted);
+      line-height: 1.55;
+    }
+    .rescue-copy strong { color: var(--ink); }
+    .rescue-copy a { color: var(--btc); text-decoration: underline; }
+    .rescue-steps {
+      margin: 0 0 12px;
+      padding-left: 18px;
+      font-size: 12.5px;
+      color: var(--muted);
+      line-height: 1.55;
+    }
+    .rescue-steps li { margin-bottom: 4px; }
+    .rescue-steps strong { color: var(--ink); }
+    .rescue-steps a { color: var(--btc); text-decoration: underline; }
+    .rescue-pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-bottom: 12px;
+    }
+    .rescue-pill {
+      font-family: var(--mono);
+      font-size: 11px;
+      color: #fca5a5;
+      background: var(--bad-bg);
+      border: 1px solid var(--bad-border);
+      padding: 3px 8px;
+    }
+    .rescue-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+    }
+    .rescue-preview { margin-top: 10px; }
+    .rescue-preview summary {
+      cursor: pointer;
+      font-family: var(--mono);
+      font-size: 10.5px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      color: var(--dim);
+      text-transform: uppercase;
+    }
+    .rescue-preview summary:hover { color: var(--muted); }
+    .rescue-pre {
+      margin: 8px 0 0;
+      padding: 10px 12px;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      font-family: var(--mono);
+      font-size: 11.5px;
+      color: var(--ink);
+      white-space: pre-wrap;
+      word-break: break-word;
+      line-height: 1.5;
+      user-select: all;
+    }
+    .rescue-foot {
+      margin-top: 14px;
+      padding-top: 12px;
+      border-top: 1px solid var(--border);
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .lock-guard {
+      margin: 10px 0 12px;
+      padding: 13px 16px;
+      border: 1px solid var(--warn-border);
+      background: var(--warn-bg);
+      color: #fcd34d;
+      font-size: 13px;
+      line-height: 1.55;
+    }
+    .lock-guard.severe {
+      border-color: var(--bad-border);
+      background: var(--bad-bg);
+      color: #fca5a5;
+    }
+    .lock-guard strong { color: var(--ink); }
+  </style>
+</head>
+<body>
+  <div id="pageDrop" class="page-drop" aria-hidden="true">DROP YOUR WINNER LIST ANYWHERE</div>
+  <div class="shell">
+    <nav class="nav">
+      <a href="/"><img src="/art/vibecoders-wordmark.webp" alt="Vibe Coders" class="nav-logo" /></a>
+      <div class="nav-links">
+        <a class="pill" href="/check">PRE-CHECK LIST ↗</a>
+        <a class="pill" href="/wl">WL CHECKER ↗</a>
+        <a class="pill" href="/">HOME ↗</a>
+      </div>
+    </nav>
+
+    <div class="eyebrow-bar">
+      <span><strong>01</strong> / WAVE 02 COLLAB PORTAL</span>
+      <span>LA REGLA DEL BARRIO · ONE-TIME COLLAB VERIFIER</span>
+    </div>
+
+    <header class="hero">
+      <h1>
+        <span id="heroLine1">COLLAB</span>
+        <span id="heroLine2" class="text-stroke">VERIFIER.</span>
+      </h1>
+      <div class="hero-right">
+        <p id="heroSub" class="hero-sub">
+          No wallet connect. Nothing to sign. Paste a public Google Sheets link or drop your CSV once. Our server scans Bitcoin &amp; EVM live, <strong>locks every clean wallet straight onto ordvibehq.com/wl</strong>, and cuts bots on sight.
+        </p>
+        <div class="photo-print" title="UP ONLY #2993">
+          <img src="/catalog/genesis/2993.webp" alt="UP ONLY #2993" />
+        </div>
+      </div>
+    </header>
+
+    <!-- 45-second SmokeDev walkthrough video -->
+    <section id="walkthroughWrap" class="video-box hidden">
+      <div class="video-head">
+        <span class="video-title">▶ WATCH: 45-SEC WALKTHROUGH FROM SMOKEDEV</span>
+        <button type="button" id="btnToggleVideo" class="tiny">HIDE VIDEO</button>
+      </div>
+      <div id="walkthroughBody" class="video-body">
+        <video id="walkthroughVideo" controls playsinline preload="metadata" poster="/media/collab-how-to-poster.jpg?v=2"></video>
+      </div>
+    </section>
+
+    <div id="topBanner" class="strip-banner">
+      <span class="pulse-dot"></span>
+      <span id="topBannerText">CHECKING INVITE LINK...</span>
+    </div>
+
+    <!-- STATE A: NO TOKEN / INVALID / EXPIRED -->
+    <section id="panelLanding" class="hidden">
+      <div class="how-grid">
+        <div class="how-card">
+          <div class="how-num">01 /</div>
+          <div class="how-title">Get Your 1-Time Link</div>
+          <div class="how-desc">DM @OrdVibeHQ to lock your community's spot cap (2 free mints/wallet, zero overallocation). You get a private signed 1-time link.</div>
+        </div>
+        <div class="how-card">
+          <div class="how-num">02 /</div>
+          <div class="how-title">Drop Your List &amp; Scan Free</div>
+          <div class="how-desc">Drag in your winner list (CSV, Alphabot export or paste). Scan it free as many times as you want: it flags empty wallets, bot farms and winners not following @OrdVibeHQ.</div>
+        </div>
+        <div class="how-card">
+          <div class="how-num">03 /</div>
+          <div class="how-title">Submit Once &amp; Go Live</div>
+          <div class="how-desc">Clean wallets go live on ordvibehq.com/wl immediately. Bots, sybils, and empty 0-TX burners are auto-cut with zero replacements.</div>
+        </div>
+      </div>
+
+      <section class="card">
+        <div class="card-head">
+          <div class="card-title"><span class="step-tag">COLLABS</span> <span id="landingTitle">Got a Collab Link? Paste It Below</span></div>
+        </div>
+        <p id="landingMsg" class="muted" style="margin:0 0 14px;font-size:14px">
+          Already have your private link from <strong>@OrdVibeHQ</strong> DMs? Drop it below to open your submission portal right away (extended through Thu Dec 17 at 5:00 PM PT).
+        </p>
+        <div class="sheet-bar" style="margin:0 0 14px">
+          <input id="invitePasteInput" type="text" placeholder="Paste your private ordvibehq.com/collab?t=... link from DMs" />
+          <button type="button" id="btnOpenInvite" class="primary">OPEN MY DROP →</button>
+        </div>
+        <div id="invitePasteStatus" class="status-bar" style="margin-bottom:18px"></div>
+        <div style="border-top:1px solid var(--border);padding-top:16px">
+          <div style="font-family:var(--mono);font-size:11.5px;font-weight:700;letter-spacing:0.1em;color:var(--btc);margin-bottom:6px">NOT ON THE COLLAB LIST? NO STRESS FAM.</div>
+          <p class="muted" style="margin:0 0 14px;font-size:13.5px">
+            Reclaimed Wave 02 spots are live before Friday! Beat <strong>HASHFALL</strong> (100 spots, 200 free mints) before Thu Dec 17 at 5:00 PM PT to lock a free GTD spot (zero wallet connect), hit <strong>@OrdVibeHQ</strong> DMs if you rep a real community, or pull up to the <strong>Public Free Mint</strong> Friday Dec 18 at 8:00 AM PT.
+          </p>
+          <div class="btn-row" style="margin-top:0">
+            <a class="btn primary" href="/hash">PLAY HASHFALL &amp; EARN WL (/HASH) →</a>
+            <a class="btn" href="/wl">CHECK WL STATUS (/WL) ↗</a>
+            <a class="btn" href="/check">FREE WALLET SCANNER (/CHECK) ↗</a>
+          </div>
+        </div>
+      </section>
+    </section>
+
+    <!-- STATE B: ACTIVE UNUSED 1-TIME INVITE FORM -->
+    <main id="panelForm" class="hidden">
+      <div class="invite-meta">
+        <div class="meta-cell">
+          <div class="meta-k">Community</div>
+          <div id="metaCommunity" class="meta-v">-</div>
+          <div class="meta-sub">Verified 1-time invite</div>
+        </div>
+        <div class="meta-cell">
+          <div class="meta-k">Locked Spot Cap</div>
+          <div id="metaSpots" class="meta-v btc">-</div>
+          <div id="metaMints" class="meta-sub">2 free mints / wallet</div>
+        </div>
+        <div class="meta-cell">
+          <div class="meta-k">Accepted Rail</div>
+          <div id="metaRail" class="meta-v">-</div>
+          <div class="meta-sub">1 rail per winner</div>
+        </div>
+        <div class="meta-cell">
+          <div class="meta-k">Submission Cutoff</div>
+          <div id="metaDeadline" class="meta-v" style="font-size:22px">-</div>
+          <div class="meta-sub">Zero replacements after submit</div>
+        </div>
+      </div>
+
+      <section class="card">
+        <div class="card-head">
+          <div class="card-title"><span class="step-tag">ONE-TIME</span> Lock In Your Winners</div>
+        </div>
+        <p id="formStepsIntro" class="muted" style="margin:0 0 4px;font-size:13.5px">4 quick steps. Scanning is free and does not use your link. Only the last button does.</p>
+
+        <div class="step-row"><span class="n">01</span> Your proof link</div>
+        <div class="grid-2">
+          <label class="field">
+            Link to your post with our graphic (required)
+            <span class="hint">Your X post with the Vibe Coders graphic. A Discord announcement or Alphabot raffle link works too.</span>
+            <input id="proofUrlInput" type="url" placeholder="https://x.com/yourcommunity/status/..." />
+          </label>
+          <label class="field">
+            Your X handle (optional)
+            <span class="hint">So we know who ran the drop.</span>
+            <input id="contactHandleInput" type="text" maxlength="20" placeholder="@yourhandle" />
+          </label>
+        </div>
+
+        <div class="step-row"><span class="n">02</span> Your winners <span id="winCounter" class="counter">0 / 0 WINNERS</span></div>
+        <div id="dropZone" class="drop-zone" role="button" tabindex="0" aria-label="Drop or choose your winner list file">
+          <div class="dz-big">DRAG YOUR WINNER LIST HERE</div>
+          <div class="dz-sub">CSV · TXT · ALPHABOT EXPORT &nbsp;/&nbsp; OR PASTE A PUBLIC GOOGLE SHEETS LINK BELOW</div>
+        </div>
+        <input id="fileUploadInput" type="file" accept=".csv,.txt,.tsv,text/csv,text/plain,text/tab-separated-values" class="hidden" />
+        <div class="sheet-bar">
+          <input id="sheetUrlInput" type="url" placeholder="Paste public Google Sheets link (https://docs.google.com/spreadsheets/d/...)" />
+          <button type="button" id="btnLoadSheet" class="tiny">LOAD GOOGLE SHEET ↓</button>
+        </div>
+        <div class="hint" style="margin-top:5px">Google Sheets only (Share &gt; Anyone with the link). Reads plain text CSV only, zero scripts or file downloads.</div>
+        <details class="paste" id="pasteDetails">
+          <summary>OR PASTE ROWS DIRECTLY (SHEETS COPY-PASTE, DISCORD, ANYWHERE) ▾</summary>
+          <textarea id="rawInput" spellcheck="false" placeholder="Paste here and it fills the table. One winner per line:&#10;@winner1, bc1p...&#10;@winner2, 0x..."></textarea>
+          <div class="btn-row" style="margin-top:8px"><button type="button" id="btnImportPaste" class="tiny">ADD THESE ROWS ↓</button></div>
+        </details>
+        <div id="importStatus" class="status-bar"></div>
+        <p class="hint" style="margin:12px 0 8px">Each winner needs <strong>one</strong> wallet: <strong>bc1p</strong> (BTC) or <strong>0x</strong> (Robinhood). 0-TX EVM burners linked to an active Cold Vault on <strong>Delegate.xyz</strong> (ETH/Base/Arb) or <strong>Warm.xyz</strong> auto-pass (1 slot per vault). Add their X handle if you have it. Winners with a handle must follow <strong>@OrdVibeHQ</strong> or they get cut.</p>
+        <p class="hint" id="activityHint" hidden style="margin:0 0 8px"><strong>Active wallets only:</strong> each BTC wallet needs <strong>2+ transactions with at least 1 sent out, or 3+ transactions</strong> (a single deposit does not count). Each 0x wallet needs <strong>2+ sent transactions</strong>. X accounts must be <strong>90+ days old</strong>. <span id="vouchHint" hidden>Brand new bc1p? Add the winner's <strong>active 0x wallet</strong> (10+ sent transactions, some on Ethereum mainnet) in the backup box (or on the same row of your sheet) plus their X handle. The 0x only proves they're a real person: it never gets a spot or gets published, and it can back one wallet only.</span></p>
+        <div class="table-wrap">
+          <table class="win-table">
+            <thead><tr><th style="width:44px">#</th><th style="width:24%">X Handle</th><th>Wallet</th><th style="width:64px">Rail</th><th style="width:28%">Check</th><th style="width:40px"></th></tr></thead>
+            <tbody id="winBody"></tbody>
+          </table>
+        </div>
+        <div class="btn-row" style="margin-top:10px">
+          <button type="button" id="btnAddRow" class="tiny">+ ADD WINNER</button>
+          <button type="button" id="btnClearRows" class="tiny">CLEAR ALL</button>
+        </div>
+
+        <div id="stepScanBlock">
+          <div class="step-row"><span class="n">03</span> Free scan</div>
+          <div class="btn-row" style="margin-top:0">
+            <button type="button" id="btnScan" class="primary">SCAN FREE (DOES NOT USE YOUR LINK) →</button>
+          </div>
+          <p id="scanHint" class="hint" style="margin:8px 0 0"></p>
+          <div id="scanSummary" class="status-bar"></div>
+          <div id="rescuePanel" class="rescue-panel hidden" aria-live="polite"></div>
+        </div>
+
+        <div class="step-row"><span id="lockStepNum" class="n">04</span> <span id="lockStepTitle">Lock it in</span></div>
+        <div id="lockWarnBanner" class="lock-guard hidden" role="alert"></div>
+        <label class="confirm-box">
+          <input id="chkConfirmOneTime" type="checkbox" />
+          <span id="confirmOneTimeCopy">
+            <strong>One time only.</strong> Locking uses up this link. Green rows go live on <strong>ordvibehq.com/wl</strong> right away. Anything still red gets cut for good, with no replacements.
+          </span>
+        </label>
+
+        <div class="btn-row">
+          <button type="button" id="btnSubmitDrop" class="primary" disabled>LOCK IT IN (ONE-TIME) →</button>
+        </div>
+
+        <div id="submitStatus" class="status-bar"></div>
+      </section>
+    </main>
+
+    <!-- STATE C: FINAL LOCKED RECEIPT (POST-SUBMIT OR RELOADED BURNED LINK) -->
+    <section id="panelReceipt" class="hidden">
+      <div class="kpi-grid">
+        <div class="kpi">
+          <div id="rcClean" class="kpi-val ok">0</div>
+          <div class="kpi-lbl">Clean Wallets Live</div>
+        </div>
+        <div class="kpi">
+          <div id="rcBlocked" class="kpi-val bad">0</div>
+          <div class="kpi-lbl">Caught &amp; Blocked</div>
+        </div>
+        <div class="kpi">
+          <div id="rcDup" class="kpi-val warn">0</div>
+          <div class="kpi-lbl">Duplicates Merged</div>
+        </div>
+        <div class="kpi">
+          <div id="rcExisting" class="kpi-val">0</div>
+          <div class="kpi-lbl">Already On WL</div>
+        </div>
+      </div>
+
+      <section class="card">
+        <div class="card-head">
+          <div class="card-title"><span class="step-tag">FINAL RECEIPT</span> <span id="rcHeaderTitle">Submission Locked</span></div>
+          <div class="btn-row" style="margin-top:0">
+            <button type="button" id="btnCopySummary" class="tiny">COPY SUMMARY FOR COMMUNITY</button>
+            <a class="btn primary tiny" href="/wl">CHECK ON ORDVIBEHQ.COM/WL ↗</a>
+          </div>
+        </div>
+
+        <p id="rcMetaLine" class="mono muted" style="margin:0 0 18px"></p>
+
+        <h3 style="margin:0 0 8px;font-family:var(--mono);font-size:12px;letter-spacing:0.12em;color:var(--ok);text-transform:uppercase">Clean Wallets Live Right Now (<span id="rcCleanTitle">0</span>)</h3>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr><th>Row</th><th>Winner</th><th>Rail</th><th>Wallet</th><th>On-Chain TXs</th><th>Status</th></tr>
+            </thead>
+            <tbody id="rcCleanBody"></tbody>
+          </table>
+        </div>
+
+        <h3 style="margin:22px 0 8px;font-family:var(--mono);font-size:12px;letter-spacing:0.12em;color:var(--bad);text-transform:uppercase">Caught &amp; Blocked (<span id="rcBlockedTitle">0</span>)</h3>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr><th>Row</th><th>Entry</th><th>Wallet</th><th>Reason / On-Chain Proof</th><th>Result</th></tr>
+            </thead>
+            <tbody id="rcBlockedBody"></tbody>
+          </table>
+        </div>
+      </section>
+    </section>
+
+    <footer class="foot">
+      <span>Vibe Coders: Genesis · Wave 02 Collab Protocol · Zero Overallocation</span>
+      <span><a href="/check">Free Anti-Sybil Checker</a> · <a href="/draw">Bitcoin-Block Fair Draw</a> · <a href="/wl">Live WL Checker</a></span>
+    </footer>
+  </div>
+
+  <script>
+  (() => {
+    'use strict';
+
+    const $ = (id) => document.getElementById(id);
+    const params = new URLSearchParams(window.location.search);
+    const inviteToken = (params.get('t') || '').trim();
+    let activeInvite = null;
+    let lastReceipt = null;
+    const FOLLOW_INTENT_URL = 'https://x.com/intent/follow?screen_name=OrdVibeHQ';
+    const DELEGATE_URL = 'https://delegate.xyz';
+    const WARM_URL = 'https://warm.xyz';
+
+    function escHtml(v) {
+      return String(v ?? '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    function safeProofHref(url) {
+      if (typeof url !== 'string') return null;
+      if (/^https:\/\/(?:mempool\.space\/tx\/[0-9a-f]{64}|etherscan\.io\/tx\/0x[0-9a-f]{64})$/i.test(url)) {
+        return url;
+      }
+      return null;
+    }
+
+    function setBanner(text, kind) {
+      const b = $('topBanner');
+      b.className = 'strip-banner' + (kind ? ` ${kind}` : '');
+      $('topBannerText').textContent = text;
+    }
+
+    function setStatus(msg, kind) {
+      const el = $('submitStatus');
+      el.textContent = msg;
+      el.className = 'status-bar show' + (kind ? ` ${kind}` : '');
+    }
+
+    function formatRail(rail) {
+      if (rail === 'btc') return 'BTC L1 ONLY';
+      if (rail === 'robinhood') return 'RH EVM ONLY';
+      return 'BTC OR RH EVM';
+    }
+
+    function renderReceipt(receipt) {
+      lastReceipt = receipt;
+      $('panelLanding').classList.add('hidden');
+      $('panelForm').classList.add('hidden');
+      $('panelReceipt').classList.remove('hidden');
+
+      $('heroLine1').textContent = receipt.cleanCount > 0 ? 'LOCKED LIVE.' : 'ATTEMPT USED.';
+      $('heroLine2').textContent = 'CODE BURNED.';
+      setBanner(
+        `${receipt.community} FINALIZED · ${receipt.cleanCount} / ${receipt.maxSpots} CLEAN WALLETS LIVE ON ORDVIBEHQ.COM/WL · INVITE CODE PERMANENTLY USED`,
+        receipt.cleanCount > 0 ? 'ok' : 'bad',
+      );
+
+      $('rcClean').textContent = String(receipt.cleanCount);
+      $('rcBlocked').textContent = String(receipt.blockedCount);
+      $('rcDup').textContent = String(receipt.duplicateCount);
+      $('rcExisting').textContent = String(receipt.alreadyWhitelistedCount);
+      $('rcHeaderTitle').textContent = `${receipt.community} · ${receipt.cleanCount}/${receipt.maxSpots} Live`;
+      $('rcMetaLine').textContent = `Receipt ID: ${receipt.inviteId} · Submitted: ${receipt.submittedAtIso} · Proof: ${receipt.proofUrl}`;
+      $('rcCleanTitle').textContent = String(receipt.cleanCount);
+
+      const cleanBody = $('rcCleanBody');
+      if (receipt.clean.length === 0) {
+        cleanBody.innerHTML = '<tr><td colspan="6" class="muted">Zero wallets passed on-chain anti-bot &amp; anti-sybil verification.</td></tr>';
+      } else {
+        cleanBody.innerHTML = receipt.clean
+          .map((c) => {
+            const delBadge = c.delegationMethod
+              ? ` <span class="badge warn" title="Cold Vault ${escHtml(c.vaultMasked || '')} verified via ${escHtml(c.delegationMethod)}">DELEGATED ✓</span>`
+              : '';
+            return `<tr>
+            <td class="mono muted">#${escHtml(c.rowNum)}</td>
+            <td><strong>${escHtml(c.label)}</strong></td>
+            <td class="mono">${c.rail === 'btc' ? 'BTC L1' : 'ROBINHOOD'}</td>
+            <td class="mono">${escHtml(c.walletMasked)}${c.vaultMasked ? `<div class="muted" style="font-size:10px">Vault ${escHtml(c.vaultMasked)}</div>` : ''}</td>
+            <td class="mono">${c.txCount !== null ? `${escHtml(c.txCount)} TXs` : 'Verified'}</td>
+            <td><span class="badge ok">LIVE · 2 MINTS</span>${delBadge}${c.followStatus === 'ok' ? ' <span class="badge ok">FOLLOWS ✓</span>' : c.followStatus === 'pending' ? ' <span class="badge warn">FOLLOW CHECK AT CUTOFF</span>' : ''}</td>
+          </tr>`;
+          })
+          .join('');
+      }
+
+      const allRejected = [
+        ...(receipt.blocked || []).map((x) => ({ ...x, badgeCls: 'bad', badgeLbl: 'BLOCKED' })),
+        ...(receipt.duplicates || []).map((x) => ({ ...x, badgeCls: 'warn', badgeLbl: 'DUPLICATE' })),
+        ...(receipt.alreadyWhitelisted || []).map((x) => ({ ...x, badgeCls: 'warn', badgeLbl: 'ALREADY LIVE' })),
+      ];
+      $('rcBlockedTitle').textContent = String(allRejected.length);
+
+      const blockedBody = $('rcBlockedBody');
+      if (allRejected.length === 0) {
+        blockedBody.innerHTML = '<tr><td colspan="5" class="muted">Zero blocked wallets. 100% clean batch.</td></tr>';
+      } else {
+        blockedBody.innerHTML = allRejected
+          .map((b) => {
+            const href = safeProofHref(b.txLink);
+            const proofLink = href ? ` <a href="${escHtml(href)}" target="_blank" rel="noopener noreferrer" style="color:var(--btc);text-decoration:underline">[proof ↗]</a>` : '';
+            const cset = rowCodes(b);
+            const extraLinks = [];
+            if (isRescuableRow(cset)) {
+              if (cset.has('NOT_FOLLOWING')) {
+                extraLinks.push(`<a href="${FOLLOW_INTENT_URL}" target="_blank" rel="noopener noreferrer" style="color:var(--btc);text-decoration:underline">[Follow @OrdVibeHQ ↗]</a>`);
+              }
+              if ((cset.has('EMPTY_WALLET_0TX') || cset.has('LOW_ACTIVITY_WALLET')) && /^0x/i.test(String(b.walletMasked || ''))) {
+                extraLinks.push(`<a href="${DELEGATE_URL}" target="_blank" rel="noopener noreferrer" style="color:var(--btc);text-decoration:underline">[Delegate.xyz ↗]</a>`);
+                extraLinks.push(`<a href="${WARM_URL}" target="_blank" rel="noopener noreferrer" style="color:var(--btc);text-decoration:underline">[Warm.xyz ↗]</a>`);
+              }
+            }
+            const helperHtml = extraLinks.length ? `<div class="inline-acts">${extraLinks.join('')}</div>` : '';
+            return `<tr>
+              <td class="mono muted">#${escHtml(b.rowNum)}</td>
+              <td>${escHtml(b.label)}</td>
+              <td class="mono">${escHtml(b.walletMasked || '-')}</td>
+              <td><span class="badge ${b.badgeCls}" style="margin-right:6px">${escHtml(b.code)}</span> ${escHtml(b.detail)}${proofLink}${helperHtml}</td>
+              <td><span class="badge ${b.badgeCls}">${b.badgeLbl}</span></td>
+            </tr>`;
+          })
+          .join('');
+      }
+    }
+
+    const RESCUABLE_CODES = new Set([
+      'NOT_FOLLOWING',
+      'HANDLE_NOT_FOUND',
+      'EMPTY_WALLET_0TX',
+      'LOW_ACTIVITY_WALLET',
+      'VOUCH_REJECTED',
+    ]);
+
+    function rowCodes(entry) {
+      const set = new Set();
+      if (!entry) return set;
+      const hasStructured = Array.isArray(entry.codes) && entry.codes.length > 0;
+      if (hasStructured) {
+        entry.codes.forEach((c) => { if (c) set.add(String(c)); });
+      }
+      if (entry.code) set.add(String(entry.code));
+      if (!hasStructured && typeof entry.detail === 'string' && /@[a-z0-9_]{1,15}\s+is not following\s+@/i.test(entry.detail)) {
+        set.add('NOT_FOLLOWING');
+      }
+      return set;
+    }
+
+    function isRescuableRow(cset) {
+      if (!cset || cset.size === 0) return false;
+      for (const c of cset) {
+        if (!RESCUABLE_CODES.has(c)) return false;
+      }
+      return true;
+    }
+
+    // 45-second SmokeDev walkthrough video live on /collab (Fri Dec 18 + Rescue Panel)
+    const WALKTHROUGH_VIDEO_URL = '/media/collab-how-to.mp4?v=2';
+    if (WALKTHROUGH_VIDEO_URL) {
+      const vid = $('walkthroughVideo');
+      vid.src = WALKTHROUGH_VIDEO_URL;
+      $('walkthroughWrap').classList.remove('hidden');
+    }
+
+    $('btnToggleVideo').addEventListener('click', () => {
+      const body = $('walkthroughBody');
+      const hidden = body.classList.toggle('hidden');
+      $('btnToggleVideo').textContent = hidden ? 'SHOW VIDEO' : 'HIDE VIDEO';
+    });
+
+    // ===== Winners table: drag & drop / paste / type, auto-parsed, editable =====
+    const MAX_IMPORT_BYTES = 2000000;
+    const MAX_TABLE_ROWS = 500;
+    const HANDLE_RE = /^[A-Za-z0-9_]{1,15}$/;
+    const WALLET_SCAN_RE = /\b(bc1p[0-9a-z]{58}|bc1q[0-9a-z]{38,58}|0x[0-9a-f]{40})\b/gi;
+    const LEGACY_BTC_RE = /\b([13][1-9A-HJ-NP-Za-km-z]{25,34})\b/g;
+    // Host-anchored: okx.com/web3 or dropbox.com/s must never read as an X handle
+    const X_URL_RE = /(?:^|[\s/@(,;|"'])(?:https?:\/\/)?(?:www\.|mobile\.)?(?:x|twitter)\.com\/([A-Za-z0-9_]{1,15})(?=[\/?#\s,;|"')]|$)/i;
+    const AT_HANDLE_RE = /(?:^|[^A-Za-z0-9_.@])@([A-Za-z0-9_]{1,15})(?![A-Za-z0-9_])/;
+    const EMAIL_RE = /[A-Za-z0-9._%+-]{1,64}@[A-Za-z0-9.-]{1,253}\.[A-Za-z]{2,24}/g;
+    const ZW_RE = /[\u200B-\u200D\u2060\uFEFF\u00AD]/g;
+    const HEADER_WORD_RE = /^(wallets?|address(es)?|btc|evm|eth|taproot|twitter|x|handle|discord|user ?names?|usernames?|winners?|names?|entry|entries|#|no\.?|rank|position|id|user ?id)\b/i;
+    const DISCORD_ID_RE = /(?:^|[\s,;|"'])([1-9][0-9]{16,19})(?=$|[\s,;|"'])/;
+    const URL_RE = /https?:\/\/\S+/gi;
+    const RESERVED_X_PATHS = ['i', 'home', 'search', 'intent', 'share', 'hashtag', 'explore'];
+
+    let rows = [];
+    let nextRowId = 1;
+    let lastScan = null; // { key, byRow: Map(rowNum -> verdict), cleanRows, followCheck }
+    let scanning = false;
+    let locking = false;
+
+    function setBox(id, msg, kind) {
+      const el = $(id);
+      el.textContent = msg;
+      el.className = 'status-bar' + (msg ? ' show' : '') + (kind ? ` ${kind}` : '');
+    }
+
+    function walletsIn(text) {
+      const found = [];
+      let m;
+      WALLET_SCAN_RE.lastIndex = 0;
+      while ((m = WALLET_SCAN_RE.exec(text)) !== null) found.push(m[1]);
+      WALLET_SCAN_RE.lastIndex = 0;
+      const noUrls = text.replace(URL_RE, ' ');
+      LEGACY_BTC_RE.lastIndex = 0;
+      while ((m = LEGACY_BTC_RE.exec(noUrls)) !== null) {
+        const t = m[1];
+        if (/[0-9]/.test(t) && /[a-z]/.test(t) && /[A-Z]/.test(t)) found.push(t);
+      }
+      LEGACY_BTC_RE.lastIndex = 0;
+      return found;
+    }
+
+    function tidy(text) {
+      return String(text || '').normalize('NFKC').replace(ZW_RE, '');
+    }
+
+    function cleanHandle(raw) {
+      let h = tidy(raw).trim();
+      const u = X_URL_RE.exec(h);
+      if (u) h = u[1];
+      return h.replace(/^@+/, '').trim();
+    }
+
+    function splitDelimited(line, delim) {
+      const out = [];
+      let cur = '';
+      let q = false;
+      for (let i = 0; i < line.length; i += 1) {
+        const ch = line[i];
+        if (q) {
+          if (ch === '"') {
+            if (line[i + 1] === '"') { cur += '"'; i += 1; } else { q = false; }
+          } else { cur += ch; }
+        } else if (ch === '"') { q = true; }
+        else if (ch === delim) { out.push(cur); cur = ''; }
+        else { cur += ch; }
+      }
+      out.push(cur);
+      return out.map((s) => s.trim());
+    }
+
+    function detectDelim(line) {
+      if (line.includes('\t')) return '\t';
+      if (line.includes(',')) return ',';
+      if (line.includes(';')) return ';';
+      return null;
+    }
+
+    function mapHeader(cells) {
+      const idx = { handle: -1, discordId: -1 };
+      let best = 0;
+      cells.forEach((c, i) => {
+        const h = c.toLowerCase().trim();
+        // Counts, ids, dates and other platforms are never the handle column ("Twitter Followers", "Twitter ID")
+        if (!/follow|count|number|\bid\b|_id|ids?$|date|time|discord|telegram|email|wallet|address|verified|score|rank|link to/.test(h)) {
+          let score = 0;
+          if (/(twitter|\bx)[\s_-]*(handle|user ?name|account|@)/.test(h)) score = 3;
+          else if (/^(twitter|x)$/.test(h) || /^(twitter|x)[\s_-]*(link|url|profile)$/.test(h)) score = 2;
+          else if (/^(handle|user ?name|@)$/.test(h) || /\btwitter\b/.test(h)) score = 1;
+          if (score > best) { best = score; idx.handle = i; }
+        }
+        // Only a user's own Discord id, never a server / guild / channel id
+        if (idx.discordId < 0 && /discord|^user ?id$/.test(h) && /\bid\b|_id|id$/.test(h) && !/server|guild|channel|role|message|invite/.test(h)) idx.discordId = i;
+      });
+      // A bare "Username" next to Discord / server columns is the Discord name, not X: never follow-check it
+      if (best === 1 && /^(handle|user ?name|@)$/i.test((cells[idx.handle] || '').trim()) &&
+          cells.some((c) => /discord|server|guild|user ?id|telegram/i.test(c))) idx.handle = -1;
+      return idx;
+    }
+
+    function vouchMode() {
+      return Boolean(activeInvite && activeInvite.rail === 'btc' && activeInvite.activityRule === 'v2');
+    }
+
+    function buildRow(handleRaw, wallets, discordId) {
+      const rail = activeInvite ? activeInvite.rail : 'any';
+      const seen = new Set();
+      const list = [];
+      wallets.forEach((w) => {
+        const v = /^bc1/i.test(w) ? w.toLowerCase() : w;
+        if (!seen.has(v.toLowerCase())) { seen.add(v.toLowerCase()); list.push(v); }
+      });
+      const opts = list.filter((w) => (/^bc1p/i.test(w) && rail !== 'robinhood') || (/^0x/i.test(w) && rail !== 'btc'));
+      let wallet = '';
+      let alt = null;
+      if (opts.length === 1) wallet = opts[0];
+      else if (opts.length > 1) alt = opts.slice(0, 4); // never silently keep the first: the partner picks
+      else wallet = list[0] || '';
+      // Bitcoin-only v2 links: a 0x on the same row is the winner's backup (voucher) for a new bc1p
+      const vouch = vouchMode() && /^bc1p/i.test(wallet) ? (list.find((w) => /^0x/i.test(w)) || '') : '';
+      return { id: nextRowId++, handle: cleanHandle(handleRaw), wallet, alt, discordId: discordId || '', vouch };
+    }
+
+    function extractRow(cells, line, hdr) {
+      const wallets = walletsIn(line);
+      const noUrls = line.replace(URL_RE, ' ');
+      let handleRaw = '';
+      if (hdr && hdr.handle >= 0) handleRaw = cells[hdr.handle] || '';
+      else {
+        const a = AT_HANDLE_RE.exec(noUrls.replace(EMAIL_RE, ' '));
+        if (a) handleRaw = a[1];
+        if (!handleRaw) {
+          const u = X_URL_RE.exec(line);
+          if (u && !RESERVED_X_PATHS.includes(u[1].toLowerCase())) handleRaw = u[1];
+        }
+      }
+      let discordId = '';
+      if (hdr && hdr.discordId >= 0) {
+        const d = (cells[hdr.discordId] || '').trim();
+        if (/^[1-9][0-9]{16,19}$/.test(d)) discordId = d;
+      } else if (!hdr) {
+        const d = DISCORD_ID_RE.exec(noUrls);
+        if (d) discordId = d[1];
+      }
+      return buildRow(handleRaw, wallets, discordId);
+    }
+
+    function importText(text, sourceLabel) {
+      if (!activeInvite) return;
+      const lines = tidy(text).split(/\r?\n/).filter((l) => l.trim());
+      if (lines.length === 0) {
+        setBox('importStatus', 'Nothing to add. Paste or drop a list with wallets in it.', 'bad');
+        return;
+      }
+      const first = lines[0];
+      const firstDelim = detectDelim(first);
+      const firstHasWallet = walletsIn(first).length > 0;
+      let hdr = null;
+      let start = 0;
+      // A first line is a header only when it has no wallet, no @handle and real header words in it
+      const firstCells = firstDelim ? splitDelimited(first, firstDelim) : [first.trim()];
+      const looksHeader = !firstHasWallet &&
+        !firstCells.some((c) => /^@/.test(c.trim())) &&
+        firstCells.some((c) => HEADER_WORD_RE.test(c.trim()));
+      if (looksHeader && firstDelim) {
+        hdr = mapHeader(firstCells);
+        start = 1;
+      } else if (looksHeader) {
+        start = 1;
+      }
+      const fresh = [];
+      for (let i = start; i < lines.length; i += 1) {
+        const line = lines[i];
+        const t = line.trim();
+        // "#1 @alice bc1p..." is a numbered winner: only skip comment lines that hold no wallet
+        if ((t.startsWith('#') || t.startsWith('//')) && walletsIn(t).length === 0) continue;
+        const d = firstDelim || detectDelim(line);
+        const cells = d ? splitDelimited(line, d) : [line];
+        const r = extractRow(cells, line, hdr);
+        if (!r.wallet && !r.alt && !r.handle) continue;
+        fresh.push(r);
+      }
+      if (fresh.length === 0) {
+        setBox('importStatus', `Could not find any wallets or X handles in ${sourceLabel}.`, 'bad');
+        return;
+      }
+      rows = rows.filter((r) => r.handle || r.wallet || r.alt);
+      if (rows.length + fresh.length > MAX_TABLE_ROWS) {
+        setBox('importStatus', `That is ${fresh.length} rows, but your link has ${activeInvite.maxSpots} spots. Only add your winners, not every entry.`, 'bad');
+        return;
+      }
+      rows.push(...fresh);
+      renderTable();
+      const over = rows.length - activeInvite.maxSpots;
+      setBox(
+        'importStatus',
+        `Added ${fresh.length} row${fresh.length === 1 ? '' : 's'} from ${sourceLabel}.` +
+          (over > 0 ? ` You have ${over} more than your ${activeInvite.maxSpots} spots, delete ${over}.` : activeInvite.strictOneShot ? ' Check the table, then lock in (1 attempt only).' : ' Check the table, then scan.'),
+        over > 0 ? 'warn' : 'ok',
+      );
+    }
+
+    function readUploadedFile(file) {
+      if (!file) return;
+      const name = String(file.name || 'your file');
+      if (/\.(xlsx|xls|numbers|ods)$/i.test(name)) {
+        setBox('importStatus', 'Save it as CSV first (File > Download > CSV), or paste the public Google Sheets link above.', 'bad');
+        return;
+      }
+      if (file.size > MAX_IMPORT_BYTES) {
+        setBox('importStatus', 'That file is too big. Only include your winners, not every entry.', 'bad');
+        return;
+      }
+      file.text()
+        .then((txt) => importText(txt, `"${name}"`))
+        .catch(() => setBox('importStatus', 'Could not read that file. Paste the list instead.', 'bad'));
+    }
+
+    const GOOGLE_SHEET_URL_RE = /^https:\/\/docs\.google\.com\/spreadsheets\/(?:u\/[0-9]{1,2}\/)?d\/(?:e\/2PACX-[A-Za-z0-9_-]{20,140}|[A-Za-z0-9_-]{20,80})(?:[/?#][^\s]*)?$/i;
+    let loadingSheet = false;
+
+    function extractGoogleSheetUrl(raw) {
+      const t = String(raw || '').trim();
+      if (!t || /\s/.test(t)) return null;
+      return GOOGLE_SHEET_URL_RE.test(t) ? t : null;
+    }
+
+    async function importGoogleSheetUrl(rawUrl) {
+      if (!activeInvite || locking || lastReceipt || loadingSheet) return;
+      const url = extractGoogleSheetUrl(rawUrl);
+      if (!url) {
+        setBox('importStatus', 'Only public Google Sheets links (https://docs.google.com/spreadsheets/d/...) are allowed.', 'bad');
+        return;
+      }
+      loadingSheet = true;
+      const btn = $('btnLoadSheet');
+      if (btn) { btn.disabled = true; btn.textContent = 'LOADING SHEET...'; }
+      setBox('importStatus', 'Pulling plain-text CSV from Google Sheets...', 'info');
+      try {
+        const res = await fetch('/api/wl/check-follows', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ action: 'fetch-sheet', url }),
+        });
+        const data = await res.json().catch(() => ({}));
+        if (!res.ok || !data.ok || typeof data.csvText !== 'string') {
+          const msgMap = {
+            SHEET_NOT_PUBLIC: 'That Google Sheet is private. In Google Sheets click Share > Anyone with the link (Viewer), then click Load Google Sheet again.',
+            SHEET_NOT_FOUND: 'Google Sheet not found. Double-check the full link.',
+            SHEET_TOO_LARGE: 'That sheet is over 256 KB. Keep only your winners tab and try again.',
+            SHEET_EMPTY: 'That Google Sheet looks empty.',
+            SHEET_INVALID_CONTENT: 'Google did not return a plain-text CSV for that link.',
+            RATE_LIMITED: 'Too many sheet imports right now. Wait a few minutes or drop a CSV file.',
+            INVALID_GOOGLE_SHEET_URL: 'Only public Google Sheets links (https://docs.google.com/spreadsheets/d/...) are allowed.',
+          };
+          setBox('importStatus', msgMap[data.error] || `Could not load Google Sheet (${data.error || res.status}).`, 'bad');
+          return;
+        }
+        if (!activeInvite || locking || lastReceipt) return;
+        importText(data.csvText, 'Google Sheet');
+        if ($('sheetUrlInput')) $('sheetUrlInput').value = '';
+      } catch {
+        setBox('importStatus', 'Could not reach server to fetch Google Sheet. Try again or upload a CSV.', 'bad');
+      } finally {
+        loadingSheet = false;
+        if (btn) { btn.disabled = false; btn.textContent = 'LOAD GOOGLE SHEET ↓'; }
+      }
+    }
+
+    // ---- validation + serialization ----
+    function rowIssues() {
+      const issues = new Map();
+      const seenW = new Map();
+      const seenH = new Map();
+      const seenD = new Map();
+      const rail = activeInvite ? activeInvite.rail : 'any';
+      rows.forEach((r) => {
+        let issue = null;
+        const w = (r.wallet || '').trim();
+        if (r.alt) issue = { cls: 'warn', msg: 'This winner has more than one wallet. Pick one.' };
+        else if (r.handle && !HANDLE_RE.test(r.handle)) issue = { cls: 'bad', msg: 'Handle looks wrong. Letters, numbers, _ only, max 15.', field: 'h' };
+        else if (!w) issue = { cls: 'bad', msg: 'Add a wallet.', field: 'w' };
+        else if (/^bc1p[0-9a-z]{58}$/i.test(w)) {
+          if (rail === 'robinhood') issue = { cls: 'bad', msg: 'This link only takes 0x (RH) wallets.', field: 'w' };
+        } else if (/^0x[0-9a-f]{40}$/i.test(w)) {
+          if (rail === 'btc') issue = { cls: 'bad', msg: 'This link only takes bc1p (BTC) wallets.', field: 'w' };
+        } else if (/^bc1q/i.test(w) || /^[13]/.test(w)) {
+          issue = { cls: 'bad', msg: 'Needs a bc1p Taproot wallet, not bc1q or legacy.', field: 'w' };
+        } else {
+          issue = { cls: 'bad', msg: 'Wallet looks wrong. Use bc1p... or 0x...', field: 'w' };
+        }
+        if (!issue && vouchMode() && (r.vouch || '').trim()) {
+          if (!/^0x[0-9a-f]{40}$/i.test(r.vouch.trim())) issue = { cls: 'bad', msg: 'Backup wallet must be a 0x address.', field: 'v' };
+          else if (!r.handle) issue = { cls: 'bad', msg: 'Add the X handle when using a backup 0x.', field: 'h' };
+        }
+        if (!issue && w) {
+          const k = w.toLowerCase();
+          if (seenW.has(k)) issue = { cls: 'bad', msg: `Same wallet as row ${seenW.get(k)}.`, field: 'w' };
+        }
+        if (!issue && r.handle) {
+          const k = r.handle.toLowerCase();
+          if (seenH.has(k)) issue = { cls: 'bad', msg: `Same X handle as row ${seenH.get(k)}.`, field: 'h' };
+        }
+        if (!issue && r.discordId && seenD.has(r.discordId)) {
+          issue = { cls: 'bad', msg: `Same Discord account as row ${seenD.get(r.discordId)}. Delete one.` };
+        }
+        const pos = rows.indexOf(r) + 1;
+        if (r.discordId && !seenD.has(r.discordId)) seenD.set(r.discordId, pos);
+        if (w && !seenW.has(w.toLowerCase())) seenW.set(w.toLowerCase(), pos);
+        if (r.handle && !seenH.has(r.handle.toLowerCase())) seenH.set(r.handle.toLowerCase(), pos);
+        if (issue) issues.set(r.id, issue);
+      });
+      return issues;
+    }
+
+    function serializedKey() {
+      return rows
+        .map((r) => [r.handle ? `@${r.handle}` : '', (r.wallet || '').trim(), vouchMode() ? (r.vouch || '').trim() : '', r.discordId].filter(Boolean).join(', '))
+        .join('\n');
+    }
+
+    function scanFresh() {
+      return Boolean(lastScan && lastScan.key === serializedKey());
+    }
+
+    const CUT_WORDS = {
+      VOUCH_REJECTED: 'Backup 0x wallet did not pass.',
+      SINGLE_SENDER_DUST: 'Every incoming transaction came from one address and nothing was sent out.',
+      LOW_ACTIVITY_WALLET: 'Not enough activity yet: needs 2+ transactions with 1 sent out, or 3+ transactions.',
+      X_ACCOUNT_TOO_NEW: 'X account is less than 90 days old.',
+      EMPTY_WALLET_0TX: 'Empty wallet, never used (0 transactions and no active Delegate.xyz / Warm.xyz Cold Vault).',
+      DIRECT_TRANSFER: 'A direct transfer with another wallet on this list needs review.',
+      CO_SPEND_SYBIL: 'Spent inputs together with another wallet on this list. Please check the transaction.',
+      CROSS_COLLAB_SYBIL: 'A link to an existing Wave 02 wallet needs review.',
+      DELEGATED_VAULT_SYBIL: 'Multiple wallets share the same delegated Cold Vault (max 1 slot per vault).',
+      DELEGATED_VAULT_ALREADY_USED: 'Delegated Cold Vault is already used on the Wave 02 allowlist (max 1 slot per vault).',
+      SHARED_FUNDER: 'Shares a funding source with another wallet. Please check the transaction.',
+      SHARED_CONSOLIDATION: 'Sent funds to the same address as another wallet. Please check the transaction.',
+      SHARED_PRIVATE_RELAY: 'Moved BTC through the same address as another wallet. Please check the transactions.',
+      CONTRACT_ADDRESS_BLOCKED: 'That is a contract address, not a wallet.',
+      DISCORD_BURST: 'Discord account made minutes apart from another winner.',
+      NON_TAPROOT_BTC: 'Needs a bc1p Taproot wallet.',
+      RAIL_NOT_ALLOWED_FOR_INVITE: 'Wrong rail for this link.',
+      MULTIPLE_WALLETS_IN_ROW: 'More than one wallet on this row.',
+      NO_WALLET_FOUND: 'No wallet on this row.',
+      DUPLICATE_WALLET: 'Duplicate wallet.',
+      DUPLICATE_X_HANDLE: 'Duplicate X handle.',
+      DUPLICATE_DISCORD_ID: 'Duplicate Discord account.',
+      ALREADY_WHITELISTED: 'Already live on the Vibe Coders Wave 02 allowlist.',
+    };
+
+    const SYBIL_DETAIL_CODES = new Set([
+      'DIRECT_TRANSFER',
+      'CO_SPEND_SYBIL',
+      'CROSS_COLLAB_SYBIL',
+      'DELEGATED_VAULT_SYBIL',
+      'DELEGATED_VAULT_ALREADY_USED',
+      'SHARED_FUNDER',
+      'SHARED_CONSOLIDATION',
+      'SHARED_PRIVATE_RELAY',
+    ]);
+
+    function followDeferred() {
+      return Boolean(lastScan && lastScan.followCheck && lastScan.followCheck.reason === 'FOLLOW_CHECK_NOT_CONFIGURED');
+    }
+
+    function verdictView(v, row) {
+      if (!v) return { cls: 'dim', msg: 'Not in scan result. Scan again.' };
+      if (v.ok) {
+        const delTag = (v.delegationMethod ? ' · Delegated vault ✓' : '') + (v.vouched ? ' · backed by 0x ✓' : '');
+        if (v.followStatus === 'ok') return { cls: 'ok', msg: `✓ Clean${delTag} · follows @OrdVibeHQ` };
+        if (v.followStatus === 'pending') {
+          return followDeferred()
+            ? { cls: 'ok', msg: `✓ Clean${delTag} · follow check runs at cutoff` }
+            : { cls: 'warn', msg: `✓ Wallet clean${delTag} · X follow check was busy, scan again` };
+        }
+        return { cls: 'ok', msg: v.delegationMethod ? '✓ Clean · Delegated vault ✓ (no X handle)' : '✓ Clean (no X handle)' };
+      }
+      if (v.code === 'ALREADY_WHITELISTED') {
+        return { cls: 'warn', msg: `✓ ${CUT_WORDS.ALREADY_WHITELISTED}` };
+      }
+      const cset = rowCodes(v);
+      const w = row ? (row.wallet || '').trim() : '';
+      const isEvm = /^0x/i.test(w);
+      const isBtc = /^bc1p/i.test(w);
+      const actions = [];
+      if (isRescuableRow(cset)) {
+        if (cset.has('NOT_FOLLOWING')) {
+          actions.push({ label: 'Follow @OrdVibeHQ ↗', href: FOLLOW_INTENT_URL });
+        }
+        if (cset.has('EMPTY_WALLET_0TX') || cset.has('LOW_ACTIVITY_WALLET') || cset.has('VOUCH_REJECTED')) {
+          if (isEvm) {
+            actions.push({ label: 'Delegate.xyz ↗', href: DELEGATE_URL });
+            actions.push({ label: 'Warm.xyz ↗', href: WARM_URL });
+          } else if (isBtc && vouchMode() && row && row._v) {
+            actions.push({ label: 'Add backup 0x ↓', focusEl: row._v });
+          }
+        }
+      }
+      if (v.code === 'NOT_FOLLOWING' || v.code === 'HANDLE_NOT_FOUND') return { cls: 'bad', msg: `✗ ${v.detail}`, actions };
+      if (v.detail && ['VOUCH_REJECTED', 'LOW_ACTIVITY_WALLET', 'SINGLE_SENDER_DUST', 'X_ACCOUNT_TOO_NEW', 'EMPTY_WALLET_0TX'].includes(v.code)) {
+        return { cls: 'bad', msg: `✗ ${v.detail}`, actions };
+      }
+      if (SYBIL_DETAIL_CODES.has(v.code) && v.detail) {
+        return { cls: 'bad', msg: `✗ ${v.detail}`, txLink: safeProofHref(v.txLink), actions };
+      }
+      return { cls: 'bad', msg: `✗ ${CUT_WORDS[v.code] || v.detail || v.code}`, txLink: safeProofHref(v.txLink), actions };
+    }
+
+    async function copyWithFallback(text, btn, defaultLabel, previewDetails) {
+      let ok = false;
+      try {
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          await navigator.clipboard.writeText(text);
+          ok = true;
+        }
+      } catch {}
+      if (!ok) {
+        try {
+          const ta = document.createElement('textarea');
+          ta.value = text;
+          ta.setAttribute('readonly', '');
+          ta.style.position = 'fixed';
+          ta.style.top = '-9999px';
+          document.body.appendChild(ta);
+          ta.select();
+          ok = document.execCommand('copy');
+          document.body.removeChild(ta);
+        } catch {}
+      }
+      if (ok) {
+        btn.textContent = 'COPIED ✓';
+        setTimeout(() => { btn.textContent = defaultLabel; }, 2200);
+      } else {
+        if (previewDetails) previewDetails.open = true;
+        btn.textContent = 'SELECT MESSAGE BELOW ↓';
+        setTimeout(() => { btn.textContent = defaultLabel; }, 2600);
+      }
+    }
+
+    let lastRescueRenderKey = '';
+
+    function formatTagList(items) {
+      const handles = [];
+      const seen = new Set();
+      items.forEach((it) => {
+        if (it.handle) {
+          const tag = `@${it.handle}`;
+          const k = tag.toLowerCase();
+          if (!seen.has(k)) { seen.add(k); handles.push(tag); }
+        }
+      });
+      return handles;
+    }
+
+    function formatRecipientList(items) {
+      const out = [];
+      const seen = new Set();
+      items.forEach((it) => {
+        const label = it.handle ? `@${it.handle}` : mask(it.wallet || `Row #${it.rowNum}`);
+        const k = label.toLowerCase();
+        if (!seen.has(k)) { seen.add(k); out.push(label); }
+      });
+      return out;
+    }
+
+    function formatOpener(items) {
+      const hasAnyHandle = items.some((it) => Boolean(it.handle));
+      const recipients = formatRecipientList(items);
+      return hasAnyHandle
+        ? `yo ${recipients.join(', ')}`
+        : `yo winners (${recipients.join(', ')})`;
+    }
+
+    function buildFollowNudge(notFollowing, notFound) {
+      const comm = activeInvite ? activeInvite.community : 'our community';
+      const deadline = activeInvite ? activeInvite.deadlineLabel : 'the cutoff';
+      const nfTags = formatTagList(notFollowing);
+      const ghostTags = formatTagList(notFound);
+      const parts = [];
+      if (nfTags.length > 0) {
+        parts.push(`yo ${nfTags.join(' ')}, you won a Vibe Coders Wave 02 WL spot (2 guaranteed free mints) from ${comm}!`);
+        parts.push(`our checker shows you are not following @OrdVibeHQ yet. click here to follow right now: ${FOLLOW_INTENT_URL}`);
+        parts.push(`reply once you followed so I can wait ~1 min, re-scan, and lock your spot before ${deadline}`);
+      }
+      if (ghostTags.length > 0) {
+        if (parts.length > 0) {
+          parts.push(`also double-check your X handle spelling if you are on this list (could not find on X): ${ghostTags.join(' ')}`);
+        } else {
+          parts.push(`yo ${ghostTags.join(' ')}, we could not find your X handle on X for the Vibe Coders Wave 02 WL (2 guaranteed free mints) from ${comm}.`);
+          parts.push(`reply with your current @handle and make sure you follow @OrdVibeHQ here: ${FOLLOW_INTENT_URL}`);
+          parts.push(`once updated I will re-scan and lock your spot before ${deadline}`);
+        }
+      }
+      return parts.join('\n\n');
+    }
+
+    function buildBurnerNudge(evmItems, btcItems) {
+      const comm = activeInvite ? activeInvite.community : 'our community';
+      const deadline = activeInvite ? activeInvite.deadlineLabel : 'the cutoff';
+      const allItems = [...evmItems, ...btcItems];
+      const opener = `${formatOpener(allItems)}, you won a Vibe Coders Wave 02 WL spot (2 guaranteed free mints) from ${comm},`;
+
+      const lines = [];
+      if (evmItems.length > 0 && btcItems.length === 0) {
+        const minRule = activeInvite && activeInvite.activityRule === 'v2' ? 'under 2 sent mainnet TXs' : '0 mainnet TXs';
+        lines.push(`${opener} but your 0x wallet came back with ${minRule} on ETH/Base/Arb!`);
+        lines.push(`if you are using a fresh burner wallet, link it from your active main/vault wallet on ${DELEGATE_URL} (Ethereum, Base, or Arbitrum) or ${WARM_URL}, OR send me your active main wallet instead. Base/Arb delegation takes ~10 sec and costs pennies, and you never connect your vault to Vibe Coders.`);
+        lines.push(`reply once delegated or with your active wallet so I can re-scan and lock your spot before ${deadline}`);
+      } else if (btcItems.length > 0 && evmItems.length === 0) {
+        lines.push(`${opener} but your bc1p Taproot wallet came back with low/zero Bitcoin mainnet history!`);
+        if (vouchMode()) {
+          lines.push(`send me either your active bc1p Ordinals wallet, OR send your active 0x main wallet (10+ sent TXs incl. ETH mainnet) as a read-only backup vouch so we can verify you are a real collector and lock your bc1p spot.`);
+        } else if (activeInvite && activeInvite.rail === 'any') {
+          lines.push(`send me your active bc1p Ordinals wallet instead, OR a 0x Robinhood Chain wallet (active or delegated on ${DELEGATE_URL} / ${WARM_URL}).`);
+        } else {
+          lines.push(`send me your active bc1p Ordinals wallet with confirmed Bitcoin history instead.`);
+        }
+        lines.push(`reply once ready so I can re-scan and lock your spot before ${deadline}`);
+      } else {
+        const evmWho = formatRecipientList(evmItems).join(', ');
+        const btcWho = formatRecipientList(btcItems).join(', ');
+        lines.push(`${opener} but your submitted wallet came back with zero/low mainnet history!`);
+        lines.push(`for 0x burners (${evmWho}): delegate from your active main/vault wallet on ${DELEGATE_URL} (ETH/Base/Arb) or ${WARM_URL} (zero vault connect on Vibe Coders), or drop your active main wallet.`);
+        lines.push(`for bc1p wallets (${btcWho}): drop your active bc1p Ordinals wallet (or an active/delegated 0x wallet if you want Robinhood Chain instead).`);
+        lines.push(`reply once done so I can re-scan and lock your spot before ${deadline}`);
+      }
+      return lines.join('\n\n');
+    }
+
+    function buildCombinedNudge(notFollowing, notFound, evmBurners, btcBurners) {
+      const comm = activeInvite ? activeInvite.community : 'our community';
+      const deadline = activeInvite ? activeInvite.deadlineLabel : 'the cutoff';
+      const nfTags = formatTagList(notFollowing);
+      const ghostTags = formatTagList(notFound);
+      const parts = [
+        `quick heads up for our ${comm} x Vibe Coders Wave 02 WL winners (2 guaranteed free mints), our live scanner flagged a couple quick fixes before I lock the list:`,
+      ];
+      let step = 1;
+      if (nfTags.length > 0) {
+        parts.push(`${step}) Not following @OrdVibeHQ yet (${nfTags.join(' ')}): click here to follow right now -> ${FOLLOW_INTENT_URL}`);
+        step += 1;
+      }
+      if (ghostTags.length > 0) {
+        parts.push(`${step}) X handle not found (${ghostTags.join(' ')}): reply with your current X @handle and make sure you follow @OrdVibeHQ -> ${FOLLOW_INTENT_URL}`);
+        step += 1;
+      }
+      if (evmBurners.length > 0) {
+        const who = formatRecipientList(evmBurners).join(', ');
+        parts.push(`${step}) Fresh / 0-TX 0x burner wallet (${who}): link your burner from your active main wallet on ${DELEGATE_URL} (ETH/Base/Arb) or ${WARM_URL} (zero vault connect on Vibe Coders), or send me your active main wallet.`);
+        step += 1;
+      }
+      if (btcBurners.length > 0) {
+        const who = formatRecipientList(btcBurners).join(', ');
+        const btcOpt = vouchMode()
+          ? ' (or your active 0x main wallet with 10+ TXs incl. ETH mainnet to vouch for your bc1p)'
+          : activeInvite && activeInvite.rail === 'any'
+            ? ` (or an active/delegated 0x wallet via ${DELEGATE_URL} if you prefer Robinhood Chain)`
+            : '';
+        parts.push(`${step}) Fresh / 0-TX bc1p Bitcoin wallet (${who}): send me your active bc1p Ordinals wallet${btcOpt}.`);
+        step += 1;
+      }
+      parts.push(`reply once done so I can re-scan free and lock your spot before ${deadline}`);
+      return parts.join('\n\n');
+    }
+
+    function makeExternalLink(label, href, cls) {
+      const a = el('a', cls === undefined ? 'btn tiny' : cls, label);
+      a.href = href;
+      a.target = '_blank';
+      a.rel = 'noopener noreferrer';
+      return a;
+    }
+
+    function makePreviewDetails(text) {
+      const det = el('details', 'rescue-preview');
+      det.appendChild(el('summary', '', 'PREVIEW / SELECT COPY-PASTE MESSAGE ▾'));
+      det.appendChild(el('pre', 'rescue-pre', text));
+      return det;
+    }
+
+    function renderRescuePanel(fresh, isOneShot) {
+      const panel = $('rescuePanel');
+      if (!panel) return;
+      const renderKey = fresh && !isOneShot && lastScan ? `${lastScan.key}::${lastScan.scanId || 0}` : '';
+      if (renderKey === lastRescueRenderKey) return;
+      lastRescueRenderKey = renderKey;
+      panel.textContent = '';
+
+      if (!renderKey) {
+        panel.classList.add('hidden');
+        return;
+      }
+
+      const notFollowing = [];
+      const notFound = [];
+      const evmBurners = [];
+      const btcBurners = [];
+      const redRowIds = new Set();
+
+      rows.forEach((r, i) => {
+        const v = lastScan.byRow.get(i + 1);
+        if (!v || v.ok) return;
+        if (v.code !== 'ALREADY_WHITELISTED') redRowIds.add(r.id);
+        const cset = rowCodes(v);
+        if (!isRescuableRow(cset)) return;
+        const entry = { rowNum: i + 1, handle: r.handle, wallet: (r.wallet || '').trim(), row: r };
+        if (cset.has('NOT_FOLLOWING')) notFollowing.push(entry);
+        if (cset.has('HANDLE_NOT_FOUND')) notFound.push(entry);
+        if (cset.has('EMPTY_WALLET_0TX') || cset.has('LOW_ACTIVITY_WALLET') || cset.has('VOUCH_REJECTED')) {
+          if (/^0x/i.test(entry.wallet)) evmBurners.push(entry);
+          else if (/^bc1p/i.test(entry.wallet)) btcBurners.push(entry);
+        }
+      });
+
+      const hasFollowFix = notFollowing.length > 0 || notFound.length > 0;
+      const hasBurnerFix = evmBurners.length > 0 || btcBurners.length > 0;
+      const totalRed = redRowIds.size;
+
+      if (!hasFollowFix && !hasBurnerFix && totalRed === 0) {
+        panel.classList.add('hidden');
+        return;
+      }
+
+      const top = el('div', 'rescue-top');
+      const topLeft = el('div');
+      topLeft.appendChild(el('div', 'rescue-heading', hasFollowFix || hasBurnerFix ? 'RESCUE RED WINNERS BEFORE LOCKING' : 'RED ROWS CAUGHT BY SCANNER'));
+      topLeft.appendChild(el('div', 'rescue-sub', 'Your 1-time link is NOT burned yet. Fix any real winners below and hit SCAN FREE again, or remove bot rows before locking.'));
+      top.appendChild(topLeft);
+      panel.appendChild(top);
+
+      const grid = el('div', 'rescue-grid');
+
+      if (hasFollowFix) {
+        const card = el('div', 'rescue-card follow');
+        const head = el('div', 'rescue-card-head');
+        const count = notFollowing.length + notFound.length;
+        const ghostOnly = notFollowing.length === 0 && notFound.length > 0;
+        if (ghostOnly) {
+          head.appendChild(el('div', 'rescue-card-title', `X HANDLE FIX · ${count} HANDLE${count === 1 ? '' : 'S'} NOT FOUND ON X`));
+          head.appendChild(el('span', 'badge warn', 'EDIT HANDLE & RE-SCAN'));
+        } else {
+          head.appendChild(el('div', 'rescue-card-title', `FOLLOW FIX · ${count} WINNER${count === 1 ? ' NEEDS' : 'S NEED'} TO FOLLOW @ORDVIBEHQ`));
+          head.appendChild(el('span', 'badge warn', 'AUTO-FIX ON RE-SCAN'));
+        }
+        card.appendChild(head);
+
+        const copy = el('p', 'rescue-copy');
+        if (ghostOnly) {
+          copy.appendChild(document.createTextNode(`Could not find ${count === 1 ? 'this handle' : 'these handles'} on X (typo or renamed account). Ask for their current `));
+          copy.appendChild(el('strong', '', '@handle'));
+          copy.appendChild(document.createTextNode(', update the table above, make sure they follow '));
+          copy.appendChild(el('strong', '', '@OrdVibeHQ'));
+          copy.appendChild(document.createTextNode(', and hit '));
+          copy.appendChild(el('strong', '', 'SCAN FREE'));
+          copy.appendChild(document.createTextNode(' again.'));
+        } else {
+          copy.appendChild(document.createTextNode('Send these winners the 1-click follow link below. Once they follow '));
+          copy.appendChild(el('strong', '', '@OrdVibeHQ'));
+          copy.appendChild(document.createTextNode(' (give X ~1 min to update), hit '));
+          copy.appendChild(el('strong', '', 'SCAN FREE'));
+          copy.appendChild(document.createTextNode(' again and they flip green automatically.'));
+        }
+        card.appendChild(copy);
+
+        const pills = el('div', 'rescue-pills');
+        [...notFollowing, ...notFound].forEach((it) => {
+          const isGhost = notFound.includes(it);
+          const lbl = it.handle ? `@${it.handle}${isGhost ? ' (not found)' : ''}` : `Row #${it.rowNum}`;
+          pills.appendChild(el('span', 'rescue-pill', lbl));
+        });
+        card.appendChild(pills);
+
+        const nudgeText = buildFollowNudge(notFollowing, notFound);
+        const preview = makePreviewDetails(nudgeText);
+        const actions = el('div', 'rescue-actions');
+        const copyLbl = ghostOnly ? 'COPY HANDLE FIX MESSAGE FOR WINNERS' : 'COPY FOLLOW MESSAGE FOR WINNERS';
+        const copyBtn = el('button', 'btc-btn tiny', copyLbl);
+        copyBtn.type = 'button';
+        copyBtn.addEventListener('click', () => copyWithFallback(nudgeText, copyBtn, copyLbl, preview));
+        actions.appendChild(copyBtn);
+        actions.appendChild(makeExternalLink('OPEN @ORDVIBEHQ FOLLOW LINK ↗', FOLLOW_INTENT_URL, 'btn tiny'));
+        card.appendChild(actions);
+        card.appendChild(preview);
+        grid.appendChild(card);
+      }
+
+      if (hasBurnerFix) {
+        const card = el('div', 'rescue-card burner');
+        const head = el('div', 'rescue-card-head');
+        const bCount = evmBurners.length + btcBurners.length;
+        const btcOnly = evmBurners.length === 0 && btcBurners.length > 0;
+        if (btcOnly) {
+          head.appendChild(el('div', 'rescue-card-title', `FRESH BTC WALLET FIX · ${bCount} WALLET${bCount === 1 ? ' NEEDS' : 'S NEED'} BITCOIN HISTORY`));
+          head.appendChild(el('span', 'badge warn', vouchMode() ? 'BACKUP 0X VOUCH OK' : 'ACTIVE BTC NEEDED'));
+        } else {
+          head.appendChild(el('div', 'rescue-card-title', `BURNER / 0-TX FIX · ${bCount} WALLET${bCount === 1 ? ' NEEDS' : 'S NEED'} ACTIVITY OR DELEGATION`));
+          head.appendChild(el('span', 'badge warn', 'ZERO VAULT CONNECT'));
+        }
+        card.appendChild(head);
+
+        if (evmBurners.length > 0) {
+          const copy = el('p', 'rescue-copy');
+          copy.appendChild(document.createTextNode('Real human using a fresh 0x burner wallet? We auto-verify Cold Vaults on-chain with '));
+          copy.appendChild(el('strong', '', 'zero wallet connect'));
+          copy.appendChild(document.createTextNode(':'));
+          card.appendChild(copy);
+
+          const ol = el('ol', 'rescue-steps');
+          const li1 = el('li');
+          li1.appendChild(document.createTextNode('Winner opens '));
+          li1.appendChild(makeExternalLink('Delegate.xyz', DELEGATE_URL, ''));
+          li1.appendChild(document.createTextNode(' (Ethereum, Base, or Arbitrum) or '));
+          li1.appendChild(makeExternalLink('Warm.xyz', WARM_URL, ''));
+          li1.appendChild(document.createTextNode(' from their '));
+          li1.appendChild(el('strong', '', 'active main/vault wallet'));
+          li1.appendChild(document.createTextNode('.'));
+          ol.appendChild(li1);
+
+          const li2 = el('li');
+          const vaultRule = activeInvite && activeInvite.activityRule === 'v2'
+            ? '2+ TXs on ETH L1 or 3+ TXs on Base/Arb'
+            : '1+ TX on ETH L1 or 3+ TXs on Base/Arb';
+          li2.appendChild(document.createTextNode('Delegate that vault to their fresh 0x burner (Base/Arb takes ~10 sec and ~$0.01; needs '));
+          li2.appendChild(el('strong', '', vaultRule));
+          li2.appendChild(document.createTextNode(').'));
+          ol.appendChild(li2);
+
+          const li3 = el('li');
+          li3.appendChild(document.createTextNode('Leave their '));
+          li3.appendChild(el('strong', '', 'exact same 0x burner'));
+          li3.appendChild(document.createTextNode(' in this table and hit '));
+          li3.appendChild(el('strong', '', 'SCAN FREE'));
+          li3.appendChild(document.createTextNode(' again. Our scanner cross-references Delegate.xyz & Warm.xyz automatically and flips them green! (Or swap in their active main wallet.)'));
+          ol.appendChild(li3);
+          card.appendChild(ol);
+        }
+
+        if (btcBurners.length > 0) {
+          const btcCopy = el('p', 'rescue-copy');
+          btcCopy.appendChild(el('strong', '', 'Fresh bc1p Bitcoin wallet? '));
+          if (vouchMode()) {
+            btcCopy.appendChild(document.createTextNode('Paste the winner\'s active 0x main wallet (10+ sent TXs incl. ETH mainnet) into the backup 0x box under their row to vouch for their bc1p, or swap in their active bc1p wallet.'));
+          } else if (activeInvite && activeInvite.rail === 'any') {
+            btcCopy.appendChild(document.createTextNode('Swap in their active bc1p Ordinals wallet, or an active/delegated 0x wallet if they prefer Robinhood Chain.'));
+          } else {
+            btcCopy.appendChild(document.createTextNode('Swap in their active bc1p Ordinals wallet with confirmed mainnet history.'));
+          }
+          card.appendChild(btcCopy);
+        }
+
+        const pills = el('div', 'rescue-pills');
+        [...evmBurners, ...btcBurners].forEach((it) => {
+          const lbl = it.handle ? `@${it.handle} · ${mask(it.wallet)}` : `Row #${it.rowNum} · ${mask(it.wallet)}`;
+          pills.appendChild(el('span', 'rescue-pill', lbl));
+        });
+        card.appendChild(pills);
+
+        const burnerText = buildBurnerNudge(evmBurners, btcBurners);
+        const preview = makePreviewDetails(burnerText);
+        const actions = el('div', 'rescue-actions');
+        const burnerCopyLbl = btcOnly
+          ? (vouchMode() ? 'COPY BTC / BACKUP 0X MESSAGE' : 'COPY BTC WALLET FIX MESSAGE')
+          : 'COPY BURNER / DELEGATE MESSAGE';
+        const copyBtn = el('button', 'btc-btn tiny', burnerCopyLbl);
+        copyBtn.type = 'button';
+        copyBtn.addEventListener('click', () => copyWithFallback(burnerText, copyBtn, burnerCopyLbl, preview));
+        actions.appendChild(copyBtn);
+        if (evmBurners.length > 0) {
+          actions.appendChild(makeExternalLink('DELEGATE.XYZ ↗', DELEGATE_URL, 'btn tiny'));
+          actions.appendChild(makeExternalLink('WARM.XYZ ↗', WARM_URL, 'btn tiny'));
+        }
+        card.appendChild(actions);
+        card.appendChild(preview);
+        grid.appendChild(card);
+      }
+
+      if (grid.childNodes.length > 0) panel.appendChild(grid);
+
+      const foot = el('div', 'rescue-foot');
+      const leftBtns = el('div', 'rescue-actions');
+      if (hasFollowFix && hasBurnerFix) {
+        const combText = buildCombinedNudge(notFollowing, notFound, evmBurners, btcBurners);
+        const combPreview = makePreviewDetails(combText);
+        const combBtn = el('button', 'primary tiny', 'COPY COMBINED FIX MESSAGE (FOLLOW + BURNER)');
+        combBtn.type = 'button';
+        combBtn.addEventListener('click', () => copyWithFallback(combText, combBtn, 'COPY COMBINED FIX MESSAGE (FOLLOW + BURNER)', combPreview));
+        leftBtns.appendChild(combBtn);
+        foot.appendChild(leftBtns);
+        const rightBtns = el('div', 'rescue-actions');
+        if (totalRed > 0) {
+          const rmBtn = el('button', 'tiny', `REMOVE ALL ${totalRed} RED ROW${totalRed === 1 ? '' : 'S'}`);
+          rmBtn.type = 'button';
+          rmBtn.addEventListener('click', () => {
+            rows = rows.filter((r) => !redRowIds.has(r.id));
+            lastScan = null;
+            setBox('scanSummary', '', '');
+            setBox('importStatus', `Removed ${totalRed} red row${totalRed === 1 ? '' : 's'}. Paste replacement winners or hit SCAN FREE again.`, 'warn');
+            renderTable();
+          });
+          rightBtns.appendChild(rmBtn);
+        }
+        foot.appendChild(rightBtns);
+        panel.appendChild(foot);
+        panel.appendChild(combPreview);
+      } else {
+        if (totalRed > 0) {
+          const rmBtn = el('button', 'tiny', `REMOVE ALL ${totalRed} RED ROW${totalRed === 1 ? '' : 'S'} (REPLACE WITH BACKUPS)`);
+          rmBtn.type = 'button';
+          rmBtn.addEventListener('click', () => {
+            rows = rows.filter((r) => !redRowIds.has(r.id));
+            lastScan = null;
+            setBox('scanSummary', '', '');
+            setBox('importStatus', `Removed ${totalRed} red row${totalRed === 1 ? '' : 's'}. Paste replacement winners or hit SCAN FREE again.`, 'warn');
+            renderTable();
+          });
+          leftBtns.appendChild(rmBtn);
+        }
+        const tip = el('span', 'hint', 'Tip: Once winners fix it, hit SCAN FREE again to verify before locking.');
+        foot.appendChild(leftBtns);
+        foot.appendChild(tip);
+        panel.appendChild(foot);
+      }
+
+      panel.classList.remove('hidden');
+    }
+
+    function updateLockGuard(fresh, isOneShot) {
+      const guard = $('lockWarnBanner');
+      const copyEl = $('confirmOneTimeCopy');
+      if (!guard || !copyEl || isOneShot) {
+        if (guard) guard.classList.add('hidden');
+        return;
+      }
+      if (!fresh || !lastScan) {
+        guard.classList.add('hidden');
+        copyEl.textContent = '';
+        copyEl.appendChild(el('strong', '', 'One time only.'));
+        copyEl.appendChild(document.createTextNode(' Locking uses up this link. Green rows go live on '));
+        copyEl.appendChild(el('strong', '', 'ordvibehq.com/wl'));
+        copyEl.appendChild(document.createTextNode(' right away. Anything still red gets cut for good, with no replacements.'));
+        return;
+      }
+      let redCount = 0;
+      rows.forEach((r, i) => {
+        const v = lastScan.byRow.get(i + 1);
+        if (v && !v.ok && v.code !== 'ALREADY_WHITELISTED') redCount += 1;
+      });
+      const cleanCount = lastScan.cleanRows.length;
+      if (cleanCount === 0) {
+        if (redCount > 0) {
+          guard.className = 'lock-guard severe';
+          guard.textContent = '';
+          guard.appendChild(el('strong', '', `0 CLEAN WINNERS READY (${redCount} RED ROW${redCount === 1 ? '' : 'S'}). `));
+          guard.appendChild(document.createTextNode('Locking is disabled and your 1-time link is safe until you fix or replace the red rows above and hit SCAN FREE again.'));
+          copyEl.textContent = '';
+          copyEl.appendChild(el('strong', '', 'One time only.'));
+          copyEl.appendChild(document.createTextNode(' Fix or replace the red rows and scan again so at least 1 green winner is ready before locking.'));
+        } else {
+          guard.classList.add('hidden');
+          copyEl.textContent = '';
+          copyEl.appendChild(el('strong', '', 'One time only.'));
+          copyEl.appendChild(document.createTextNode(' All rows are already live on '));
+          copyEl.appendChild(el('strong', '', 'ordvibehq.com/wl'));
+          copyEl.appendChild(document.createTextNode(', so there are no new winners to lock yet (your link is safe).'));
+        }
+        return;
+      }
+
+      if (redCount === 0) {
+        guard.classList.add('hidden');
+        copyEl.textContent = '';
+        copyEl.appendChild(el('strong', '', 'One time only.'));
+        copyEl.appendChild(document.createTextNode(` Locking uses up this link and puts all ${cleanCount} green winner${cleanCount === 1 ? '' : 's'} live on `));
+        copyEl.appendChild(el('strong', '', 'ordvibehq.com/wl'));
+        copyEl.appendChild(document.createTextNode(' right away.'));
+        return;
+      }
+
+      const severe = redCount >= 3 || (rows.length > 0 && redCount / rows.length >= 0.25);
+      guard.className = 'lock-guard' + (severe ? ' severe' : '');
+      guard.textContent = '';
+      if (severe) {
+        guard.appendChild(el('strong', '', `HOLD UP: ${redCount} OF YOUR ${rows.length} WINNER${rows.length === 1 ? '' : 'S'} ${redCount === 1 ? 'IS' : 'ARE'} STILL RED. `));
+        guard.appendChild(document.createTextNode(`Locking right now permanently burns ${redCount === 1 ? 'that 1 spot' : `those ${redCount} spots`} (zero replacements) and only locks ${cleanCount} clean winner${cleanCount === 1 ? '' : 's'}. Use the rescue messages in Step 03 first if any are real humans who forgot to follow @OrdVibeHQ or used a burner, then hit SCAN FREE again.`));
+      } else {
+        guard.appendChild(el('strong', '', `${redCount} row${redCount === 1 ? '' : 's'} still red: `));
+        guard.appendChild(document.createTextNode(`Locking now permanently cuts ${redCount === 1 ? 'that row' : 'those rows'} and locks only the ${cleanCount} green winner${cleanCount === 1 ? '' : 's'}. Fix them above and hit SCAN FREE again if you want to rescue them.`));
+      }
+
+      copyEl.textContent = '';
+      copyEl.appendChild(el('strong', '', 'One time only.'));
+      copyEl.appendChild(document.createTextNode(` I understand locking cuts the ${redCount} red row${redCount === 1 ? '' : 's'} permanently (no replacements) and locks only the ${cleanCount} green winner${cleanCount === 1 ? '' : 's'} live on `));
+      copyEl.appendChild(el('strong', '', 'ordvibehq.com/wl'));
+      copyEl.appendChild(document.createTextNode('.'));
+    }
+
+    function mask(w) {
+      return w.length > 18 ? `${w.slice(0, 10)}…${w.slice(-6)}` : w;
+    }
+
+    function railOf(w) {
+      if (/^bc1p/i.test(w)) return { cls: 'btc', label: 'BTC' };
+      if (/^0x/i.test(w)) return { cls: 'rh', label: 'RH' };
+      return { cls: '', label: '-' };
+    }
+
+    function el(tag, cls, text) {
+      const e = document.createElement(tag);
+      if (cls) e.className = cls;
+      if (text !== undefined) e.textContent = text;
+      return e;
+    }
+
+    function renderTable() {
+      const body = $('winBody');
+      body.textContent = '';
+      if (rows.length === 0) {
+        const tr = el('tr');
+        const td = el('td', 'muted', 'No winners yet. Drag your list in above, paste it, or hit + ADD WINNER.');
+        td.colSpan = 6;
+        tr.appendChild(td);
+        body.appendChild(tr);
+      }
+      rows.forEach((r, i) => {
+        const tr = el('tr');
+        r._tr = tr;
+        tr.appendChild(el('td', 'mono muted', String(i + 1)));
+
+        const tdH = el('td');
+        const hIn = el('input');
+        hIn.type = 'text';
+        hIn.maxLength = 40;
+        hIn.placeholder = '@handle';
+        hIn.value = r.handle ? `@${r.handle}` : '';
+        hIn.setAttribute('aria-label', `X handle for winner ${i + 1}`);
+        hIn.addEventListener('input', () => { r.handle = cleanHandle(hIn.value); refreshState(); });
+        r._h = hIn;
+        tdH.appendChild(hIn);
+        tr.appendChild(tdH);
+
+        const tdW = el('td');
+        const tdR = el('td');
+        if (r.alt) {
+          const wrap = el('div', 'pick-wrap');
+          r.alt.forEach((w) => {
+            const b = el('button', 'tiny', `${railOf(w).label} ${mask(w)}`);
+            b.type = 'button';
+            b.addEventListener('click', () => { r.wallet = w; r.alt = null; renderTable(); });
+            wrap.appendChild(b);
+          });
+          tdW.appendChild(wrap);
+          tdR.appendChild(el('span', 'rail-tag', 'PICK'));
+          r._w = null;
+          r._rail = null;
+        } else {
+          const wIn = el('input');
+          wIn.type = 'text';
+          wIn.maxLength = 120;
+          wIn.placeholder = 'bc1p... or 0x...';
+          wIn.value = r.wallet || '';
+          wIn.spellcheck = false;
+          wIn.setAttribute('aria-label', `Wallet for winner ${i + 1}`);
+          const railTag = el('span', 'rail-tag');
+          wIn.addEventListener('input', () => { r.wallet = wIn.value.trim(); refreshState(); });
+          r._w = wIn;
+          r._rail = railTag;
+          tdW.appendChild(wIn);
+          if (vouchMode()) {
+            const vIn = el('input');
+            vIn.type = 'text';
+            vIn.maxLength = 60;
+            vIn.placeholder = 'backup 0x (only if the bc1p is new)';
+            vIn.value = r.vouch || '';
+            vIn.spellcheck = false;
+            vIn.style.marginTop = '4px';
+            vIn.style.opacity = '0.85';
+            vIn.setAttribute('aria-label', `Backup 0x wallet for winner ${i + 1}`);
+            vIn.addEventListener('input', () => { r.vouch = vIn.value.trim(); refreshState(); });
+            r._v = vIn;
+            tdW.appendChild(vIn);
+          }
+          tdR.appendChild(railTag);
+        }
+        tr.appendChild(tdW);
+        tr.appendChild(tdR);
+
+        const tdS = el('td');
+        const st = el('div', 'st dim', '');
+        r._st = st;
+        tdS.appendChild(st);
+        tr.appendChild(tdS);
+
+        const tdX = el('td');
+        const x = el('button', 'row-x', '×');
+        x.type = 'button';
+        x.title = 'Remove this winner';
+        x.setAttribute('aria-label', `Remove winner ${i + 1}`);
+        x.addEventListener('click', () => { rows = rows.filter((o) => o !== r); renderTable(); });
+        tdX.appendChild(x);
+        tr.appendChild(tdX);
+        body.appendChild(tr);
+      });
+      refreshState();
+    }
+
+    function proofLooksValid() {
+      const v = $('proofUrlInput').value.trim();
+      if (!/^https:\/\/[^\s/]+\.[^\s/]+/i.test(v)) return false;
+      try { return new URL(v).protocol === 'https:'; } catch { return false; }
+    }
+
+    function refreshState() {
+      if (!activeInvite) return;
+      const issues = rowIssues();
+      const fresh = scanFresh();
+      const isOneShot = Boolean(activeInvite.strictOneShot);
+      rows.forEach((r, i) => {
+        const issue = issues.get(r.id);
+        if (r._h) r._h.classList.toggle('bad', Boolean(issue && issue.field === 'h'));
+        if (r._w) r._w.classList.toggle('bad', Boolean(issue && issue.field === 'w'));
+        if (r._v) r._v.classList.toggle('bad', Boolean(issue && issue.field === 'v'));
+        if (r._rail) {
+          const rail = railOf((r.wallet || '').trim());
+          r._rail.className = `rail-tag ${rail.cls}`;
+          r._rail.textContent = rail.label;
+        }
+        let view;
+        if (issue) view = issue;
+        else if (isOneShot) view = { cls: 'dim', msg: 'Verified on final 1-shot lock.' };
+        else if (fresh) view = verdictView(lastScan.byRow.get(i + 1), r);
+        else if (lastScan) view = { cls: 'dim', msg: 'Edited. Scan again.' };
+        else view = { cls: 'dim', msg: 'Ready to scan.' };
+        if (r._st) {
+          r._st.className = `st ${view.cls}`;
+          r._st.textContent = view.msg;
+          if (view.txLink) {
+            r._st.appendChild(document.createTextNode(' '));
+            const a = document.createElement('a');
+            a.href = view.txLink;
+            a.target = '_blank';
+            a.rel = 'noopener noreferrer';
+            a.style.color = 'var(--btc)';
+            a.style.textDecoration = 'underline';
+            a.textContent = '[tx proof ↗]';
+            r._st.appendChild(a);
+          }
+          if (view.actions && view.actions.length > 0) {
+            const actWrap = el('div', 'inline-acts');
+            view.actions.forEach((act) => {
+              if (act.href) {
+                const a = el('a', 'inline-act', `[${act.label}]`);
+                a.href = act.href;
+                a.target = '_blank';
+                a.rel = 'noopener noreferrer';
+                actWrap.appendChild(a);
+              } else if (act.focusEl) {
+                const b = el('button', 'inline-act', `[${act.label}]`);
+                b.type = 'button';
+                b.addEventListener('click', () => { act.focusEl.focus(); });
+                actWrap.appendChild(b);
+              }
+            });
+            r._st.appendChild(actWrap);
+          }
+        }
+        if (r._tr) {
+          r._tr.classList.toggle('row-bad', view.cls === 'bad');
+          r._tr.classList.toggle('row-ok', view.cls === 'ok');
+        }
+      });
+
+      renderRescuePanel(fresh, isOneShot);
+      updateLockGuard(fresh, isOneShot);
+
+      const n = rows.length;
+      const cap = activeInvite.maxSpots;
+      const counter = $('winCounter');
+      counter.textContent = `${n} / ${cap} WINNERS`;
+      counter.className = 'counter' + (n > cap ? ' over' : n === cap ? ' full' : '');
+
+      const scanBtn = $('btnScan');
+      let scanBlock = '';
+      if (n === 0) scanBlock = 'Add your winners first.';
+      else if (n > cap) scanBlock = `You have ${n} rows but ${cap} spots. Delete ${n - cap}.`;
+      else if (issues.size > 0) scanBlock = `Fix the ${issues.size} highlighted row${issues.size === 1 ? '' : 's'} first.`;
+      scanBtn.disabled = Boolean(scanBlock) || scanning || isOneShot;
+      $('scanHint').textContent = isOneShot ? '' : scanBlock;
+
+      const lockBtn = $('btnSubmitDrop');
+      if (isOneShot) {
+        const canOneShot = !locking && !scanBlock && proofLooksValid() && $('chkConfirmOneTime').checked;
+        lockBtn.disabled = !canOneShot;
+        let lockHint = '';
+        if (scanBlock) lockHint = scanBlock;
+        else if (!proofLooksValid()) lockHint = 'Add your https:// proof link (step 1).';
+        else if (!$('chkConfirmOneTime').checked) lockHint = 'Tick the strict 1-shot box.';
+        lockBtn.textContent = n > 0
+          ? `VERIFY & LOCK ${n} WINNER${n === 1 ? '' : 'S'} (1 ATTEMPT ONLY) →`
+          : 'VERIFY & LOCK (1 ATTEMPT ONLY) →';
+        if (!locking) {
+          setBox('submitStatus', lockHint, lockHint ? 'warn' : '');
+        }
+        return;
+      }
+
+      const cleanCount = fresh ? lastScan.cleanRows.length : 0;
+      lockBtn.disabled =
+        locking || !fresh || cleanCount === 0 || !proofLooksValid() || !$('chkConfirmOneTime').checked;
+      let lockHint = '';
+      if (!fresh) lockHint = 'Scan first (step 3).';
+      else if (cleanCount === 0) lockHint = 'No clean winners to lock yet.';
+      else if (!proofLooksValid()) lockHint = 'Add your https:// proof link (step 1).';
+      else if (!$('chkConfirmOneTime').checked) lockHint = 'Tick the one-time box.';
+      lockBtn.textContent = fresh && cleanCount > 0
+        ? `LOCK IN ${cleanCount} CLEAN WINNER${cleanCount === 1 ? '' : 'S'} (ONE-TIME) →`
+        : 'LOCK IT IN (ONE-TIME) →';
+      if (!locking && !scanning) {
+        const cur = $('scanSummary').textContent;
+        if (cur && lastScan && !fresh) {
+          setBox('scanSummary', 'You changed the list after scanning. Scan again before you lock.', 'warn');
+        }
+      }
+      if (!locking) {
+        setBox('submitStatus', lockHint && fresh ? lockHint : '', lockHint && fresh ? 'warn' : '');
+      }
+    }
+
+    function apiErrorText(data, status) {
+      const msgMap = {
+        INVITE_ALREADY_USED: 'This 1-time link was already used.',
+        INVITE_EXPIRED: 'This collab link has expired past the cutoff.',
+        INVALID_PROOF_URL: 'Proof link must be a public https:// link (your X post, Discord announcement or Alphabot raffle).',
+        PROOF_URL_REQUIRED: 'Add your proof link first (step 1).',
+        WALLETS_REQUIRED: 'No wallets found. Add your winners first. Your link was NOT used.',
+        OVER_SPOT_CAP: `Too many rows. Trim to ${activeInvite ? activeInvite.maxSpots : 'your'} winners. Your link was NOT used.`,
+        TOO_MANY_ROWS: 'Too many rows. Only add your winners. Your link was NOT used.',
+        AUDIT_UPSTREAM_UNAVAILABLE: 'The blockchain checkers are busy. Your link was NOT used. Try again in 30 seconds.',
+        WL_STORE_UNAVAILABLE: 'Our server is busy. Your link was NOT used. Try again in a minute.',
+        RATE_LIMITED: 'Too many tries. Wait a few minutes and try again. Your link was NOT used.',
+        FOLLOW_CHECK_UNAVAILABLE: 'The X follow check is busy right now. Your link was NOT used. Wait a minute, scan again, then lock.',
+        NO_CLEAN_WALLETS: 'Every winner on this list got cut, so nothing was locked. Your link was NOT used. Fix the red rows and scan again.',
+        SCAN_STALE: 'Something changed since your scan (a wallet got taken by another collab, or a winner unfollowed). Your link was NOT used. Scan again.',
+        SCAN_DISABLED_ONE_SHOT: 'Preview scanning is disabled on this strict 1-shot link. Submit once when ready.',
+      };
+      return msgMap[data && data.error] || `Something went wrong (${status}${data && data.error ? `: ${data.error}` : ''}). Your link was NOT used.`;
+    }
+
+    async function runScan() {
+      if (!activeInvite || scanning) return;
+      const key = serializedKey();
+      scanning = true;
+      const btn = $('btnScan');
+      btn.disabled = true;
+      btn.textContent = 'SCANNING ON-CHAIN...';
+      setBox('scanSummary', 'Checking every wallet on Bitcoin + EVM and every X handle for the follows...', 'warn');
+      try {
+        const res = await fetch('/api/wl/collab-drop', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ token: inviteToken, mode: 'scan', rawText: key }),
+        });
+        const data = await res.json().catch(() => ({}));
+        if (!res.ok) {
+          if (data.error === 'INVITE_ALREADY_USED' && data.receipt) { renderReceipt(data.receipt); return; }
+          setBox('scanSummary', apiErrorText(data, res.status), 'bad');
+          return;
+        }
+        const scan = data.scan;
+        const byRow = new Map();
+        (scan.clean || []).forEach((c) => byRow.set(c.rowNum, { ok: true, followStatus: c.followStatus, delegationMethod: c.delegationMethod || null, vaultMasked: c.vaultMasked || null, vouched: Boolean(c.vouched) }));
+        (scan.blocked || []).forEach((b) => byRow.set(b.rowNum, { ok: false, code: b.code, codes: Array.isArray(b.codes) && b.codes.length ? b.codes : [b.code], detail: b.detail, txLink: b.txLink }));
+        (scan.duplicates || []).forEach((b) => byRow.set(b.rowNum, { ok: false, code: b.code, codes: [b.code], detail: b.detail }));
+        (scan.alreadyWhitelisted || []).forEach((b) => byRow.set(b.rowNum, { ok: false, code: b.code, codes: [b.code], detail: b.detail }));
+        lastScan = { key, scanId: Date.now(), byRow, cleanRows: (scan.clean || []).map((c) => c.rowNum), followCheck: scan.followCheck };
+        const blockedCount = (scan.blocked || []).length + (scan.duplicates || []).length;
+        if (blockedCount > 0 && $('chkConfirmOneTime')) {
+          $('chkConfirmOneTime').checked = false;
+        }
+        const alreadyCount = (scan.alreadyWhitelisted || []).length;
+        const cut = rows.length - lastScan.cleanRows.length;
+        let msg;
+        if (cut === 0) {
+          msg = `All ${rows.length} winners pass. Add your proof link, tick the box and lock it in.`;
+        } else if (alreadyCount > 0 && blockedCount === 0 && lastScan.cleanRows.length === 0) {
+          msg = `All ${alreadyCount} wallets are already live on the Wave 02 allowlist. Nothing new to lock.`;
+        } else if (alreadyCount > 0 && blockedCount === 0) {
+          msg = `${lastScan.cleanRows.length} new pass · ${alreadyCount} already live on WL. Add your proof link and lock the new clean rows.`;
+        } else if (alreadyCount > 0) {
+          msg = `${lastScan.cleanRows.length} new pass · ${alreadyCount} already live on WL · ${blockedCount} blocked (red rows).` +
+            (lastScan.cleanRows.length > 0 ? ' Fix or delete red rows and scan again, or lock the clean rows now.' : ' Fix or swap the red rows and scan again.');
+        } else {
+          msg = `${lastScan.cleanRows.length} pass · ${blockedCount} get cut (red rows). Fix or delete them and scan again, or lock now and the red rows are cut for good.`;
+        }
+        const followBusy = (scan.clean || []).some((c) => c.followStatus === 'pending');
+        if (followBusy && followDeferred()) {
+          msg += ' X follows get checked at the cutoff for this drop.';
+        } else if (followBusy) {
+          msg += ' The X follow check was busy for some handles (yellow). Scan again in a minute before you lock.';
+        }
+        setBox('scanSummary', msg, cut === 0 ? 'ok' : 'warn');
+      } catch (err) {
+        setBox('scanSummary', `Network error. Your link was NOT used. ${err instanceof Error ? err.message : ''}`, 'bad');
+      } finally {
+        scanning = false;
+        btn.textContent = 'SCAN FREE (DOES NOT USE YOUR LINK) →';
+        refreshState();
+      }
+    }
+
+    async function runLock() {
+      const isOneShot = Boolean(activeInvite && activeInvite.strictOneShot);
+      if (!activeInvite || locking || (!isOneShot && !scanFresh())) return;
+      const proofUrl = $('proofUrlInput').value.trim();
+      if (!proofLooksValid()) { setBox('submitStatus', 'Add your https:// proof link (step 1).', 'bad'); return; }
+      if (!$('chkConfirmOneTime').checked) { setBox('submitStatus', 'Tick the one-time box first.', 'bad'); return; }
+      locking = true;
+      const btn = $('btnSubmitDrop');
+      btn.disabled = true;
+      btn.textContent = 'LOCKING... DO NOT CLOSE THIS TAB';
+      setBox('submitStatus', 'Running the final scan and locking your clean winners...', 'warn');
+      try {
+        const payload = {
+          token: inviteToken,
+          proofUrl,
+          contactHandle: $('contactHandleInput').value.trim(),
+          rawText: isOneShot ? serializedKey() : lastScan.key,
+          confirmedOneTime: true,
+        };
+        if (!isOneShot) payload.expectCleanRows = lastScan.cleanRows;
+        const res = await fetch('/api/wl/collab-drop', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(payload),
+        });
+        const data = await res.json().catch(() => ({}));
+        if (!res.ok) {
+          if (data.receipt) { renderReceipt(data.receipt); return; }
+          if (data.error === 'SCAN_STALE' || data.error === 'FOLLOW_CHECK_UNAVAILABLE') {
+            lastScan = null;
+            setBox('scanSummary', 'Scan again before you lock.', 'warn');
+          }
+          locking = false;
+          refreshState();
+          setBox('submitStatus', apiErrorText(data, res.status), 'bad');
+          return;
+        }
+        renderReceipt(data.receipt);
+      } catch (err) {
+        locking = false;
+        refreshState();
+        setBox('submitStatus', `Network error. Refresh this page to see if it locked. ${err instanceof Error ? err.message : ''}`, 'bad');
+      }
+    }
+
+    // ---- wiring ----
+    function formVisible() {
+      return !$('panelForm').classList.contains('hidden');
+    }
+    function dragHasFilesOrText(e) {
+      const types = e.dataTransfer && e.dataTransfer.types ? Array.from(e.dataTransfer.types) : [];
+      return types.includes('Files') || types.includes('text/plain') || types.includes('text/uri-list');
+    }
+    let dragDepth = 0;
+    window.addEventListener('dragenter', (e) => {
+      if (!formVisible() || !dragHasFilesOrText(e)) return;
+      dragDepth += 1;
+      $('pageDrop').classList.add('show');
+    });
+    window.addEventListener('dragleave', () => {
+      if (!formVisible()) return;
+      dragDepth = Math.max(0, dragDepth - 1);
+      if (dragDepth === 0) $('pageDrop').classList.remove('show');
+    });
+    window.addEventListener('dragover', (e) => {
+      if (formVisible() && dragHasFilesOrText(e)) e.preventDefault();
+    });
+    window.addEventListener('drop', (e) => {
+      if (!formVisible()) return;
+      e.preventDefault();
+      dragDepth = 0;
+      $('pageDrop').classList.remove('show');
+      const dt = e.dataTransfer;
+      const file = dt && dt.files && dt.files[0];
+      if (file) { readUploadedFile(file); return; }
+      const txt = dt ? (dt.getData('text/uri-list') || dt.getData('text/plain')) : '';
+      const sheetUrl = extractGoogleSheetUrl(txt);
+      if (sheetUrl) { importGoogleSheetUrl(sheetUrl); return; }
+      if (txt) importText(txt, 'your drop');
+    });
+
+    function openPastedInvite() {
+      const raw = ($('invitePasteInput') && $('invitePasteInput').value || '').trim();
+      if (!raw) {
+        setBox('invitePasteStatus', 'Paste your private ordvibehq.com/collab?t=... link from DMs first.', 'warn');
+        return;
+      }
+      let tok = '';
+      const embedded = /(?:[?&]t=|\b)([A-Za-z0-9_-]{20,420}\.[A-Za-z0-9_-]{20,80})/.exec(raw);
+      if (embedded) tok = embedded[1];
+      if (!tok || !/^[A-Za-z0-9_-]{20,420}\.[A-Za-z0-9_-]{20,80}$/.test(tok)) {
+        setBox('invitePasteStatus', 'That does not look like a valid private collab link. Copy the full link from your @OrdVibeHQ DM.', 'bad');
+        return;
+      }
+      window.location.href = `/collab?t=${encodeURIComponent(tok)}`;
+    }
+    if ($('btnOpenInvite')) $('btnOpenInvite').addEventListener('click', openPastedInvite);
+    if ($('invitePasteInput')) {
+      $('invitePasteInput').addEventListener('keydown', (e) => {
+        if (e.key === 'Enter') { e.preventDefault(); openPastedInvite(); }
+      });
+    }
+    if ($('btnLoadSheet')) {
+      $('btnLoadSheet').addEventListener('click', () => importGoogleSheetUrl($('sheetUrlInput').value));
+    }
+    if ($('sheetUrlInput')) {
+      $('sheetUrlInput').addEventListener('keydown', (e) => {
+        if (e.key === 'Enter') { e.preventDefault(); importGoogleSheetUrl($('sheetUrlInput').value); }
+      });
+      $('sheetUrlInput').addEventListener('paste', () => {
+        setTimeout(() => {
+          const u = extractGoogleSheetUrl($('sheetUrlInput').value);
+          if (u) importGoogleSheetUrl(u);
+        }, 0);
+      });
+    }
+
+    $('dropZone').addEventListener('click', () => $('fileUploadInput').click());
+    $('dropZone').addEventListener('keydown', (e) => {
+      if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); $('fileUploadInput').click(); }
+    });
+    $('fileUploadInput').addEventListener('change', (e) => {
+      readUploadedFile(e.target.files && e.target.files[0]);
+      e.target.value = '';
+    });
+    $('rawInput').addEventListener('paste', () => {
+      setTimeout(() => {
+        const t = $('rawInput').value;
+        const sheetUrl = extractGoogleSheetUrl(t);
+        if (sheetUrl) { $('rawInput').value = ''; importGoogleSheetUrl(sheetUrl); return; }
+        if (t.trim()) { importText(t, 'your paste'); $('rawInput').value = ''; }
+      }, 0);
+    });
+    $('btnImportPaste').addEventListener('click', () => {
+      const t = $('rawInput').value;
+      const sheetUrl = extractGoogleSheetUrl(t);
+      if (sheetUrl) { $('rawInput').value = ''; importGoogleSheetUrl(sheetUrl); return; }
+      importText(t, 'your paste');
+      if (t.trim()) $('rawInput').value = '';
+    });
+    $('btnAddRow').addEventListener('click', () => {
+      if (!activeInvite) return;
+      if (rows.length >= MAX_TABLE_ROWS) return;
+      rows.push({ id: nextRowId++, handle: '', wallet: '', alt: null, discordId: '', vouch: '' });
+      renderTable();
+      const last = rows[rows.length - 1];
+      if (last && last._h) last._h.focus();
+    });
+    $('btnClearRows').addEventListener('click', () => {
+      rows = [];
+      lastScan = null;
+      setBox('scanSummary', '', '');
+      setBox('importStatus', '', '');
+      renderTable();
+    });
+    $('btnScan').addEventListener('click', runScan);
+    $('btnSubmitDrop').addEventListener('click', runLock);
+    $('proofUrlInput').addEventListener('input', refreshState);
+    $('chkConfirmOneTime').addEventListener('change', refreshState);
+
+    $('btnCopySummary').addEventListener('click', async () => {
+      if (!lastReceipt) return;
+      const lines = [
+        `${lastReceipt.community} x Vibe Coders Wave 02 Allowlist Locked Live!`,
+        `Clean Wallets Live: ${lastReceipt.cleanCount} / ${lastReceipt.maxSpots} (2 guaranteed free mints each)`,
+        `Blocked (0-TX / Sybil / Invalid): ${lastReceipt.blockedCount} | Duplicates: ${lastReceipt.duplicateCount}`,
+        `Receipt ID: ${lastReceipt.inviteId}`,
+        `Verify your wallet live right now: https://ordvibehq.com/wl`,
+      ];
+      try {
+        await navigator.clipboard.writeText(lines.join('\n'));
+        $('btnCopySummary').textContent = 'COPIED ✓';
+        setTimeout(() => { $('btnCopySummary').textContent = 'COPY SUMMARY FOR COMMUNITY'; }, 2000);
+      } catch {}
+    });
+
+    async function boot() {
+      if (!inviteToken) {
+        setBanner('COLLAB PORTAL · HAVE A DM LINK? PASTE IT BELOW · NOT ON THE LIST? EARN FREE WL IN HASHFALL', '');
+        $('panelLanding').classList.remove('hidden');
+        return;
+      }
+
+      try {
+        const res = await fetch(`/api/wl/collab-drop?t=${encodeURIComponent(inviteToken)}`);
+        const data = await res.json().catch(() => ({}));
+        if (!res.ok) {
+          const msg =
+            data.error === 'INVITE_REVOKED'
+              ? 'This older collab link was closed or replaced by a newer link. Check your latest DM from @OrdVibeHQ, or jump into HASHFALL below to earn a free spot.'
+              : data.error === 'INVITE_EXPIRED'
+                ? 'This collab link expired past the submission cutoff. You can still earn a free GTD spot in HASHFALL before Thu Dec 17 at 5 PM PT or catch the Public Free Mint Friday Dec 18 at 8 AM PT.'
+                : 'That collab link looks incomplete or invalid. Copy the full link from your @OrdVibeHQ DM and paste it below, or earn a free spot in HASHFALL.';
+          setBanner(`COLLAB LINK · ${data.error || 'CHECK LINK BELOW'}`, 'warn');
+          $('landingTitle').textContent =
+            data.error === 'INVITE_REVOKED'
+              ? 'Older Link Closed or Replaced'
+              : data.error === 'INVITE_EXPIRED'
+                ? 'Collab Link Past Cutoff'
+                : 'Check Your Collab Link';
+          $('landingMsg').textContent = msg;
+          $('panelLanding').classList.remove('hidden');
+          return;
+        }
+
+        if (data.used && data.receipt) {
+          renderReceipt(data.receipt);
+          return;
+        }
+
+        activeInvite = data.invite;
+        { const ah = $('activityHint'); if (ah) ah.hidden = activeInvite.activityRule !== 'v2'; const vh = $('vouchHint'); if (vh) vh.hidden = !vouchMode(); }
+        $('metaCommunity').textContent = activeInvite.community;
+        $('metaSpots').textContent = `${activeInvite.maxSpots} GTD`;
+        $('metaMints').textContent = `${activeInvite.maxSpots * 2} guaranteed free mints (2/wallet)`;
+        $('metaRail').textContent = formatRail(activeInvite.rail);
+        $('metaDeadline').textContent = activeInvite.deadlineLabel;
+
+        if (activeInvite.strictOneShot) {
+          $('stepScanBlock').classList.add('hidden');
+          $('lockStepNum').textContent = '03';
+          $('lockStepTitle').textContent = 'Verify & lock in (1 attempt only)';
+          $('formStepsIntro').textContent = '3 quick steps. Strict 1-shot link: preview scans are off and you get ONE single attempt. Make sure every wallet is a real active wallet before locking.';
+          $('confirmOneTimeCopy').innerHTML = '<strong>Strict 1-shot attempt.</strong> Preview scans are disabled. Clean wallets go live on <strong>ordvibehq.com/wl</strong> right away. Any 0-TX, linked, or bot wallet gets permanently cut, and this link burns after this single attempt even if wallets fail.';
+          setBanner(
+            `STRICT 1-SHOT LINK FOR ${activeInvite.community} · ${activeInvite.maxSpots} GTD SPOTS · NO PREVIEW SCANS · 1 ATTEMPT ONLY`,
+            'warn',
+          );
+        } else {
+          setBanner(
+            `INVITE VERIFIED FOR ${activeInvite.community} · ${activeInvite.maxSpots} GTD SPOTS · SCAN FREE AS MANY TIMES AS YOU WANT · LOCKING IS ONE-TIME`,
+            '',
+          );
+        }
+        $('panelForm').classList.remove('hidden');
+        renderTable();
+      } catch {
+        setBanner('COULD NOT REACH SERVER. REFRESH TO RETRY', 'bad');
+        $('panelLanding').classList.remove('hidden');
+      }
+    }
+
+    boot();
+  })();
+  </script>
+</body>
+</html>

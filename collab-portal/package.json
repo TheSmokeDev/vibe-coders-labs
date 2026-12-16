@@ -1,0 +1,25 @@
+{
+  "name": "@vibe-coders-labs/collab-portal",
+  "version": "1.0.0",
+  "description": "Zero-wallet-connect Bitcoin + EVM collab allowlist portal with on-chain anti-sybil scanning, Delegate.xyz/Warm.xyz Cold Vault rescue, and 1-click winner Rescue Panel.",
+  "license": "MIT",
+  "type": "module",
+  "scripts": {
+    "dev": "tsx scripts/dev-collab-drop-server.ts",
+    "mint-link": "node scripts/mint-collab-link.mjs",
+    "test": "tsx scripts/test-collab-dropbox.ts",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@noble/curves": "^2.4.0",
+    "@noble/hashes": "^2.4.0",
+    "@scure/btc-signer": "^2.4.1",
+    "@vercel/blob": "^2.9.0",
+    "viem": "^2.58.10"
+  },
+  "devDependencies": {
+    "@types/node": "^22.0.0",
+    "tsx": "^4.23.15",
+    "typescript": "^5.7.2"
+  }
+}

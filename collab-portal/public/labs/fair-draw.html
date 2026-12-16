@@ -1,0 +1,3444 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>VIBE CODERS | Anti-Bot &amp; Anti-Sybil Wallet Checker</title>
+  <meta name="description" content="Free, open-source Bitcoin Ordinals &amp; EVM anti-sybil wallet checker and Bitcoin block-hash giveaway draw. Zero AI, impossible to rig." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Anton&family=JetBrains+Mono:wght@400;500;700&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #090909;
+      --surface: #0e0e0e;
+      --surface-2: #141414;
+      --border: #222222;
+      --border-strong: #343434;
+      --ink: #f4f1ea;
+      --muted: #a6a29a;
+      --dim: #716d65;
+      --btc: #f7931a;
+      --btc-glow: rgba(247, 147, 26, 0.12);
+      --btc-border: rgba(247, 147, 26, 0.55);
+      --lime: #b4ff00;
+      --ok: #4ade80;
+      --ok-bg: rgba(74, 222, 128, 0.08);
+      --ok-border: rgba(74, 222, 128, 0.42);
+      --bad: #ef4444;
+      --bad-bg: rgba(239, 68, 68, 0.12);
+      --bad-border: rgba(239, 68, 68, 0.55);
+      --warn: #f59e0b;
+      --warn-bg: rgba(245, 158, 11, 0.10);
+      --warn-border: rgba(245, 158, 11, 0.48);
+      --display: "Anton", Impact, "Arial Black", sans-serif;
+      --mono: "JetBrains Mono", ui-monospace, Consolas, Menlo, monospace;
+      --sans: "Space Grotesk", system-ui, -apple-system, sans-serif;
+    }
+
+    * { box-sizing: border-box; }
+    html, body {
+      margin: 0;
+      padding: 0;
+      background-color: var(--bg);
+      color: var(--ink);
+      font-family: var(--sans);
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+      overflow-x: hidden;
+    }
+
+    /* Exact aerosol film grain from ordvibehq.com */
+    body::after {
+      content: "";
+      pointer-events: none;
+      position: fixed;
+      inset: 0;
+      z-index: 100;
+      opacity: 0.055;
+      background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='240' height='240'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  0 0 0 1 0'/></filter><rect width='240' height='240' filter='url(%23n)'/></svg>");
+      background-size: 240px 240px;
+    }
+
+    a { color: var(--ink); text-decoration: none; }
+    a:hover { color: var(--btc); }
+
+    .shell {
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 22px 22px 90px;
+      position: relative;
+      z-index: 1;
+    }
+
+    .nav {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      padding-bottom: 18px;
+      border-bottom: 1px solid var(--border);
+      margin-bottom: 24px;
+    }
+    .nav-brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    .nav-logo {
+      height: 36px;
+      width: auto;
+      display: block;
+    }
+    .nav-links {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: center;
+    }
+
+    .pill {
+      font-family: var(--mono);
+      font-size: 10.5px;
+      font-weight: 500;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      padding: 6px 12px;
+      border-radius: 0;
+      border: 1px solid var(--border-strong);
+      background: transparent;
+      color: var(--muted);
+      white-space: nowrap;
+      transition: border-color 0.15s, color 0.15s;
+    }
+    a.pill:hover { border-color: var(--ink); color: var(--ink); }
+    .pill.btc { color: var(--btc); background: var(--btc-glow); border-color: var(--btc-border); }
+    .pill.ok { color: var(--ok); background: var(--ok-bg); border-color: var(--ok-border); }
+
+    .eyebrow-bar {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      font-family: var(--mono);
+      font-size: 11px;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      color: var(--dim);
+      margin-bottom: 20px;
+    }
+    .eyebrow-bar strong { color: var(--ink); font-weight: 700; }
+
+    .hero {
+      display: grid;
+      grid-template-columns: minmax(0, 1.45fr) minmax(0, 1fr);
+      gap: 28px;
+      align-items: end;
+      margin-bottom: 24px;
+    }
+    @media (max-width: 820px) {
+      .hero { grid-template-columns: 1fr; gap: 18px; align-items: start; }
+    }
+
+    h1 {
+      margin: 0;
+      font-family: var(--display);
+      font-size: clamp(54px, 7.6vw, 90px);
+      font-weight: 400;
+      line-height: 0.92;
+      letter-spacing: 0.01em;
+      text-transform: uppercase;
+      color: var(--ink);
+    }
+    .text-stroke {
+      display: block;
+      color: transparent;
+      -webkit-text-stroke: 1.8px var(--ink);
+    }
+
+    .hero-right {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 18px;
+    }
+    .hero-sub {
+      margin: 0;
+      color: var(--muted);
+      font-size: 14.5px;
+      line-height: 1.6;
+      max-width: 340px;
+    }
+    .hero-sub strong { color: var(--ink); }
+
+    /* Exact street photo-print from ordvibehq.com */
+    .photo-print {
+      flex-shrink: 0;
+      width: 112px;
+      background-color: #f4f1ea;
+      padding: 4px;
+      transform: rotate(3.5deg);
+      box-shadow: 0 22px 44px -10px rgba(0, 0, 0, 0.92), 0 6px 14px rgba(0, 0, 0, 0.7);
+      transition: transform 0.35s cubic-bezier(0.2, 0.8, 0.2, 1);
+    }
+    .photo-print:hover { transform: rotate(0deg) scale(1.06); }
+    .photo-print img { display: block; width: 100%; height: auto; }
+    @media (max-width: 560px) {
+      .hero-right { flex-direction: column; align-items: flex-start; }
+      .photo-print { width: 88px; }
+    }
+
+    .collab-note {
+      margin: 0 0 24px;
+      padding: 9px 14px;
+      border-radius: 0;
+      border: 1px solid var(--btc-border);
+      background: rgba(247, 147, 26, 0.05);
+      color: #e6c69e;
+      font-family: var(--mono);
+      font-size: 11px;
+      letter-spacing: 0.09em;
+      text-transform: uppercase;
+      line-height: 1.55;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .pulse-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: var(--btc);
+      flex-shrink: 0;
+      box-shadow: 0 0 8px var(--btc);
+    }
+    .collab-note strong { color: var(--ink); }
+
+    .tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0;
+      border-top: 1px solid var(--border);
+      border-bottom: 1px solid var(--border);
+      margin-bottom: 24px;
+    }
+    .tab-btn {
+      flex: 1;
+      min-width: 150px;
+      border: none;
+      border-bottom: 2px solid transparent;
+      border-radius: 0;
+      background: transparent;
+      color: var(--dim);
+      font-family: var(--mono);
+      font-size: 11.5px;
+      font-weight: 700;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      padding: 14px 16px;
+      cursor: pointer;
+      justify-content: center;
+      transition: color 0.15s, border-color 0.15s, background 0.15s;
+    }
+    .tab-btn.active {
+      color: var(--ink);
+      border-bottom-color: var(--ink);
+      background: rgba(244, 241, 234, 0.03);
+    }
+    .tab-btn:not(.active):hover {
+      color: var(--ink);
+      background: rgba(255, 255, 255, 0.02);
+    }
+
+    .how-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      border-bottom: 1px solid var(--border);
+      margin-bottom: 26px;
+    }
+    @media (max-width: 760px) {
+      .how-grid { grid-template-columns: 1fr; }
+    }
+    .how-card {
+      padding: 16px 20px 20px;
+      border-right: 1px solid var(--border);
+    }
+    .how-card:first-child { padding-left: 0; }
+    .how-card:last-child { border-right: none; padding-right: 0; }
+    @media (max-width: 760px) {
+      .how-card { border-right: none; border-bottom: 1px solid var(--border); padding: 14px 0; }
+      .how-card:last-child { border-bottom: none; }
+    }
+    .how-num {
+      font-family: var(--mono);
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.16em;
+      color: var(--btc);
+      margin-bottom: 6px;
+    }
+    .how-title {
+      font-family: var(--mono);
+      font-size: 12.5px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--ink);
+      margin-bottom: 5px;
+    }
+    .how-desc {
+      font-size: 12.5px;
+      color: var(--muted);
+      line-height: 1.5;
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 0;
+      padding: 24px;
+      margin-bottom: 20px;
+    }
+
+    .card-head {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      padding-bottom: 16px;
+      margin-bottom: 18px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .card-title {
+      font-family: var(--mono);
+      font-size: 13px;
+      font-weight: 700;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      color: var(--ink);
+    }
+
+    .step-tag {
+      font-family: var(--mono);
+      font-size: 10.5px;
+      font-weight: 700;
+      letter-spacing: 0.14em;
+      padding: 3px 8px;
+      border-radius: 0;
+      background: var(--ink);
+      color: var(--bg);
+      text-transform: uppercase;
+    }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: 2fr 1fr;
+      gap: 14px;
+    }
+    .grid-2-eq {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 14px;
+    }
+    @media (max-width: 720px) {
+      .grid-2, .grid-2-eq { grid-template-columns: 1fr; }
+    }
+
+    label.field {
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+      font-family: var(--mono);
+      font-size: 11px;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--muted);
+      font-weight: 700;
+    }
+    .hint {
+      font-family: var(--sans);
+      font-size: 12.5px;
+      font-weight: 400;
+      letter-spacing: 0;
+      text-transform: none;
+      color: var(--dim);
+    }
+
+    input[type="text"], input[type="url"], textarea {
+      width: 100%;
+      background: var(--bg);
+      border: 1px solid var(--border-strong);
+      border-radius: 0;
+      color: var(--ink);
+      font-family: var(--mono);
+      font-size: 13px;
+      padding: 12px 14px;
+      outline: none;
+      transition: border-color 0.15s;
+    }
+    .sheet-bar { display: flex; gap: 8px; align-items: stretch; margin-bottom: 14px; }
+    .sheet-bar input { flex: 1; min-width: 0; }
+    .sheet-bar button { flex-shrink: 0; }
+    @media (max-width: 640px) { .sheet-bar { flex-direction: column; } }
+    input:focus, textarea:focus {
+      border-color: var(--ink);
+    }
+    textarea {
+      min-height: 170px;
+      resize: vertical;
+      line-height: 1.55;
+    }
+    .drop-active {
+      border-color: var(--btc) !important;
+      background: rgba(247, 147, 26, 0.04) !important;
+    }
+    .page-drop { position: fixed; inset: 0; z-index: 60; background: rgba(9, 9, 9, 0.9); border: 4px dashed var(--btc); display: none; align-items: center; justify-content: center; font-family: var(--display); font-size: 44px; color: var(--btc); pointer-events: none; text-align: center; padding: 20px; }
+    .page-drop.show { display: flex; }
+
+    .shields {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 14px;
+      margin-top: 14px;
+      padding-top: 12px;
+      border-top: 1px solid var(--border);
+    }
+    .shield-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-family: var(--mono);
+      font-size: 11px;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: var(--muted);
+    }
+
+    details.adv {
+      margin-top: 16px;
+      border: 1px solid var(--border);
+      border-radius: 0;
+      background: var(--bg);
+      padding: 11px 14px;
+    }
+    details.adv summary {
+      cursor: pointer;
+      font-family: var(--mono);
+      font-size: 11px;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      font-weight: 700;
+      color: var(--muted);
+      user-select: none;
+    }
+    .adv-body {
+      margin-top: 14px;
+      padding-top: 14px;
+      border-top: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .checks-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 14px;
+      font-size: 12.5px;
+      color: var(--muted);
+    }
+    .checks-row label {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      cursor: pointer;
+    }
+    .checks-row input[type="checkbox"] {
+      accent-color: var(--ink);
+      width: 15px;
+      height: 15px;
+    }
+
+    .btn-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: center;
+      margin-top: 18px;
+    }
+
+    button, .file-label {
+      font-family: var(--mono);
+      font-size: 11.5px;
+      font-weight: 700;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      padding: 12px 20px;
+      border-radius: 999px;
+      border: 1px solid var(--border-strong);
+      background: transparent;
+      color: var(--ink);
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      transition: transform 0.08s, border-color 0.15s, background 0.15s, color 0.15s;
+    }
+    button:hover:not(:disabled), .file-label:hover { border-color: var(--ink); background: rgba(244, 241, 234, 0.06); }
+    button:active:not(:disabled) { transform: translateY(1px); }
+    button:disabled { opacity: 0.4; cursor: not-allowed; }
+    /* Exact stark white button from ordvibehq.com hero */
+    button.primary {
+      background: var(--ink);
+      border-color: var(--ink);
+      color: var(--bg);
+      font-size: 12px;
+      padding: 13px 26px;
+    }
+    button.primary:hover:not(:disabled) { background: #ffffff; border-color: #ffffff; color: #000000; }
+    button.lime {
+      background: var(--btc);
+      border-color: var(--btc);
+      color: var(--bg);
+    }
+    button.lime:hover:not(:disabled) { background: #ffa633; border-color: #ffa633; color: #000000; }
+    button.ghost, .file-label.ghost { background: transparent; color: var(--muted); }
+    button.tiny, .file-label.tiny { font-size: 10.5px; padding: 7px 14px; }
+
+    .status-bar {
+      margin-top: 14px;
+      padding: 12px 15px;
+      border-radius: 0;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      font-family: var(--mono);
+      font-size: 12px;
+      color: var(--muted);
+      display: none;
+    }
+    .status-bar.show { display: block; }
+    .status-bar.ok { border-color: var(--ok-border); background: var(--ok-bg); color: var(--ok); }
+    .status-bar.bad { border-color: var(--bad-border); background: var(--bad-bg); color: #fca5a5; }
+    .status-bar.warn { border-color: var(--warn-border); background: var(--warn-bg); color: #fcd34d; }
+
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      border: 1px solid var(--border);
+      background: var(--surface);
+      margin-bottom: 20px;
+    }
+    @media (max-width: 720px) {
+      .kpi-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+    .kpi {
+      padding: 18px 20px;
+      border-right: 1px solid var(--border);
+    }
+    .kpi:last-child { border-right: none; }
+    @media (max-width: 720px) {
+      .kpi:nth-child(2n) { border-right: none; }
+      .kpi:nth-child(-n+2) { border-bottom: 1px solid var(--border); }
+    }
+    .kpi-val { font-family: var(--display); font-size: 46px; font-weight: 400; line-height: 1; letter-spacing: 0.02em; }
+    .kpi-val.ok { color: var(--ink); }
+    .kpi-val.bad { color: var(--bad); }
+    .kpi-val.warn { color: var(--btc); }
+    .kpi-val.btc { color: var(--ink); }
+    .kpi-lbl { font-family: var(--mono); font-size: 10.5px; letter-spacing: 0.14em; text-transform: uppercase; font-weight: 700; color: var(--muted); margin-top: 8px; }
+    .kpi-sub { font-size: 11.5px; color: var(--dim); margin-top: 3px; }
+
+    .open-draw-bar {
+      margin-top: 18px;
+      padding: 16px 18px;
+      border-radius: 0;
+      background: var(--bg);
+      border: 1px solid var(--border-strong);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    .open-draw-bar p { margin: 0; font-size: 13px; color: var(--muted); }
+    .open-draw-bar strong { color: var(--ink); }
+
+    .table-wrap {
+      overflow-x: auto;
+      border-top: 1px solid var(--border);
+      border-bottom: 1px solid var(--border);
+      background: var(--bg);
+    }
+    table { width: 100%; border-collapse: collapse; font-size: 13px; }
+    th {
+      text-align: left;
+      font-family: var(--mono);
+      font-size: 10px;
+      text-transform: uppercase;
+      letter-spacing: 0.14em;
+      color: var(--dim);
+      padding: 11px 12px;
+      border-bottom: 1px solid var(--border);
+      background: var(--surface);
+    }
+    td {
+      padding: 11px 12px;
+      border-bottom: 1px solid #191919;
+      vertical-align: top;
+    }
+    tr:last-child td { border-bottom: none; }
+    .mono { font-family: var(--mono); font-size: 12px; }
+    .muted { color: var(--muted); }
+    .dim { color: var(--dim); font-size: 11.5px; }
+
+    .badge {
+      display: inline-block;
+      font-family: var(--mono);
+      font-size: 10px;
+      font-weight: 700;
+      padding: 3px 9px;
+      border-radius: 0;
+      white-space: nowrap;
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+    }
+    .badge.ok { color: var(--ok); background: var(--ok-bg); border: 1px solid var(--ok-border); }
+    /* Exact REKT crimson block stamp from ordvibehq.com */
+    .badge.bad { color: #ffffff; background: #dc2626; border: 1px solid #dc2626; }
+    .badge.warn { color: var(--btc); background: var(--btc-glow); border: 1px solid var(--btc-border); }
+    .badge.btc { color: var(--btc); background: var(--btc-glow); border: 1px solid var(--btc-border); }
+
+    .reason-list { display: flex; flex-direction: column; gap: 5px; }
+    .reason-item { font-size: 12.5px; line-height: 1.45; color: #d8d4cc; }
+
+    .proof-box {
+      background: var(--bg);
+      border: 1px solid var(--border-strong);
+      border-radius: 0;
+      padding: 15px;
+      font-family: var(--mono);
+      font-size: 12px;
+      overflow-x: auto;
+      margin-top: 14px;
+    }
+    .proof-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      padding: 6px 0;
+      border-bottom: 1px dashed #242424;
+    }
+    .proof-row:last-child { border-bottom: none; }
+    .proof-k { color: var(--dim); min-width: 190px; }
+    .proof-v { color: var(--ink); word-break: break-all; }
+
+    .verdict-banner {
+      padding: 16px 18px;
+      border-radius: 0;
+      margin-top: 14px;
+      font-family: var(--mono);
+      font-size: 13px;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+    }
+    .verdict-banner.ok { background: var(--ok-bg); border: 1px solid var(--ok-border); color: var(--ok); }
+    .verdict-banner.bad { background: var(--bad-bg); border: 1px solid var(--bad-border); color: #fca5a5; }
+    .verdict-banner.warn { background: var(--warn-bg); border: 1px solid var(--warn-border); color: #fcd34d; }
+
+    .hidden { display: none !important; }
+
+    .foot {
+      margin-top: 40px;
+      padding-top: 18px;
+      border-top: 1px solid var(--border);
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: 10px;
+      font-family: var(--mono);
+      font-size: 11px;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--dim);
+    }
+  </style>
+</head>
+<body>
+  <div id="pageDrop" class="page-drop" aria-hidden="true">DROP YOUR LIST ANYWHERE</div>
+  <div class="shell">
+    <nav class="nav">
+      <a class="nav-brand" href="/">
+        <img src="/art/vibecoders-wordmark.webp" alt="Vibe Coders" class="nav-logo" />
+      </a>
+      <div class="nav-links">
+        <span class="pill ok">OPEN SOURCE · 0% AI</span>
+        <a class="pill" href="/wl">WL CHECKER ↗</a>
+        <a class="pill" href="/">HOME ↗</a>
+      </div>
+    </nav>
+
+    <div class="eyebrow-bar">
+      <span id="eyebrowLeft"><strong>01</strong> / ANTI-SYBIL SCANNER</span>
+      <span>LA REGLA DEL BARRIO · DON'T TRUST, VERIFY</span>
+    </div>
+
+    <header class="hero">
+      <h1 id="heroTitle">
+        <span id="heroLine1">NO BOTS.</span>
+        <span id="heroLine2" class="text-stroke">NO SYBILS.</span>
+      </h1>
+      <div class="hero-right">
+        <p id="heroSub" class="hero-sub">
+          We read the chain like graffiti on a wall. Paste any collab list to catch <strong>0-TX burners</strong>, <strong>linked sybil rings</strong>, and duplicates straight off Bitcoin &amp; EVM — 100% in your browser.
+        </p>
+        <div class="photo-print" title="UP ONLY #2993">
+          <img src="/catalog/genesis/2993.webp" alt="UP ONLY #2993" />
+        </div>
+      </div>
+    </header>
+
+    <div class="collab-note">
+      <span class="pulse-dot"></span>
+      <span>FREE OPEN-SOURCE COMMUNITY TOOL · SCANNING DOES <strong>NOT</strong> AUTO-GRANT WL — OFFICIAL WAVE 02 COLLABS REQUIRE DM APPROVAL FROM <strong>@ORDVIBEHQ</strong></span>
+    </div>
+
+    <div class="tabs" role="tablist">
+      <button type="button" id="tabCheck" class="tab-btn active" role="tab" aria-selected="true">01 / Check Wallets</button>
+      <button type="button" id="tabRun" class="tab-btn" role="tab" aria-selected="false">02 / Run Fair Draw</button>
+      <button type="button" id="tabVerify" class="tab-btn" role="tab" aria-selected="false">03 / Verify Draw</button>
+    </div>
+
+    <!-- =================================================================== -->
+    <!-- TAB 1 & 2: CHECK WALLETS (/check) & RUN FAIR DRAW (/draw)           -->
+    <!-- =================================================================== -->
+    <main id="panelRun">
+      <div class="how-grid">
+        <div class="how-card">
+          <div class="how-num">01 /</div>
+          <div class="how-title">Paste or Drop Your List</div>
+          <div class="how-desc">Drop a CSV or Alphabot export anywhere on the page, or paste from Google Sheets. Auto-reads bc1p &amp; 0x wallets, @handles and X profile links.</div>
+        </div>
+        <div class="how-card">
+          <div class="how-num">02 /</div>
+          <div class="how-title">Read The Chain Live</div>
+          <div class="how-desc">Catches 0-TX burners, wallets passing sats back &amp; forth, shared private funders, co-spends, and duplicates. Zero overrides.</div>
+        </div>
+        <div class="how-card">
+          <div class="how-num">03 /</div>
+          <div id="how3Title" class="how-title">Export Clean Proof Receipt</div>
+          <div id="how3Desc" class="how-desc">Copy clean wallets or export a standalone verifiable HTML receipt — or switch to 02 / Run Fair Draw to pick winners off a future Bitcoin block.</div>
+        </div>
+      </div>
+
+      <section class="card">
+        <div class="card-head">
+          <div class="card-title"><span class="step-tag">Step 1</span> <span id="step1Heading">Paste Your Wallet List</span></div>
+          <div class="btn-row" style="margin-top:0">
+            <label class="file-label ghost tiny" for="fileUploadInput">Upload CSV / TXT</label>
+            <input id="fileUploadInput" type="file" accept=".csv,.txt,.tsv" class="hidden" />
+            <button type="button" id="btnLoadDemo" class="ghost tiny">Try Example</button>
+            <button type="button" id="btnClear" class="ghost tiny">Clear</button>
+          </div>
+        </div>
+
+        <div id="metaGrid" class="grid-2" style="margin-bottom:14px">
+          <label class="field">
+            <span id="collabNameLbl">Community / List Name</span>
+            <input id="collabName" type="text" value="Community Wallet Check" maxlength="80" placeholder="e.g. Wizards of Ord x Vibe Coders" />
+          </label>
+          <label id="winnerCountWrap" class="field">
+            How Many Winners?
+            <input id="winnerCount" type="text" inputmode="numeric" value="10" />
+          </label>
+        </div>
+
+        <label class="field" style="margin-bottom:6px">
+          Import directly from a public Google Sheets link
+          <span class="hint">Google Sheets only (Share &gt; Anyone with the link). Pulls plain-text CSV only, zero scripts or file downloads.</span>
+        </label>
+        <div class="sheet-bar">
+          <input id="sheetUrlInput" type="url" placeholder="https://docs.google.com/spreadsheets/d/..." />
+          <button type="button" id="btnLoadSheet" class="ghost tiny">Load Google Sheet</button>
+        </div>
+
+        <label class="field">
+          Paste your list below (or drop a CSV anywhere on this page)
+          <span class="hint">Works with public Google Sheets links, copy-paste rows, CSV / Alphabot exports, or 1 wallet per line. Automatically grabs wallets, @handles, X profile links and Discord IDs.</span>
+          <textarea id="rawInput" spellcheck="false" placeholder="Paste wallets, rows, or a public Google Sheets link here...&#10;&#10;Examples:&#10;@satoshi, bc1p...&#10;alice, 889911223344556677, bc1p...&#10;0xAbCd...1234"></textarea>
+        </label>
+
+        <div class="shields">
+          <span class="shield-chip">&#10003; Empty 0-TX Burners Blocked</span>
+          <span class="shield-chip">&#10003; Linked Sybil Wallets Blocked</span>
+          <span class="shield-chip">&#10003; Duplicates Merged (1 Slot Max)</span>
+          <span class="shield-chip">&#10003; Strict Anti-Tamper (No Overrides)</span>
+          <span class="shield-chip">&#10003; X Follows Checked (@OrdVibeHQ)</span>
+        </div>
+
+        <details class="adv">
+          <summary>Advanced Settings (Optional — defaults already set to maximum protection)</summary>
+          <div class="adv-body">
+            <div class="grid-2-eq">
+              <label class="field">
+                Min Confirmed Mainnet Transactions
+                <span class="hint">Default 1 blocks brand-new empty wallets (BTC + ETH/Arbitrum mainnet).</span>
+                <input id="minTxCount" type="text" inputmode="numeric" value="1" />
+              </label>
+              <div style="display:flex;align-items:flex-end">
+                <div class="checks-row" style="margin-top:0">
+                  <label><input type="checkbox" id="chkOnchain" checked /> Live Bitcoin &amp; EVM blockchain scan</label>
+                  <label><input type="checkbox" id="chkFollow" checked /> X follow check: anyone with an @handle must follow @OrdVibeHQ (Vibe Coders collab rule)</label>
+                  <label><input type="checkbox" id="chkDiscordBurst" checked /> Catch Discord accounts made within 10 mins</label>
+                  <label><input type="checkbox" id="chkWlLookup" /> Cross-check live ordvibehq.com/wl (&lt;= 40 wallets)</label>
+                  <label><input type="checkbox" id="chkAllowEmpty" /> Allow 0-TX wallets (not recommended)</label>
+                </div>
+              </div>
+            </div>
+          </div>
+        </details>
+
+        <div class="btn-row">
+          <button type="button" id="btnRunAudit" class="primary">Check Wallets Now</button>
+          <button type="button" id="btnStopAudit" class="ghost hidden">Stop</button>
+          <span id="liveTipBadge" class="dim mono"></span>
+        </div>
+
+        <div id="auditStatus" class="status-bar"></div>
+      </section>
+
+      <section id="resultsWrap" class="hidden">
+        <div class="kpi-grid">
+          <div class="kpi">
+            <div id="kpiClean" class="kpi-val ok">0</div>
+            <div class="kpi-lbl">Real Clean Wallets</div>
+            <div id="kpiCleanSub" class="kpi-sub">Passed every check</div>
+          </div>
+          <div class="kpi">
+            <div id="kpiCut" class="kpi-val bad">0</div>
+            <div class="kpi-lbl">Caught &amp; Blocked</div>
+            <div id="kpiCutSub" class="kpi-sub">Locked out (no overrides)</div>
+          </div>
+          <div class="kpi">
+            <div id="kpiDedup" class="kpi-val warn">0</div>
+            <div class="kpi-lbl">Duplicates Merged</div>
+            <div class="kpi-sub">Max 1 spot per person</div>
+          </div>
+          <div class="kpi">
+            <div id="kpiOpen" class="kpi-val btc">0</div>
+            <div class="kpi-lbl">Clean Pool vs Spots</div>
+            <div id="kpiOpenSub" class="kpi-sub">Ready for Bitcoin Draw</div>
+          </div>
+        </div>
+
+        <section class="card">
+          <div class="card-head">
+            <div class="card-title"><span class="step-tag">Step 2</span> Wallet Check Results <span class="pill ok" style="font-size:10px">Strict Mode · 0 Overrides</span></div>
+            <div class="btn-row" style="margin-top:0">
+              <button type="button" id="btnCopyClean" class="tiny">Copy Clean Wallets</button>
+              <button type="button" id="btnCopyCleanJson" class="tiny">Copy JSON</button>
+              <button type="button" id="btnDownloadHtml" class="lime tiny">Download Proof Page (.html)</button>
+            </div>
+          </div>
+
+          <div id="serviceNotes" class="status-bar"></div>
+
+          <h3 style="margin:10px 0 8px;font-size:13.5px;color:#4ade80;text-transform:uppercase;letter-spacing:0.05em">Real Clean Wallets (<span id="cleanCountTitle">0</span>)</h3>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>#</th>
+                  <th>Entrant</th>
+                  <th>Chain</th>
+                  <th>Wallet</th>
+                  <th>Blockchain Activity</th>
+                  <th>Result</th>
+                </tr>
+              </thead>
+              <tbody id="cleanTbody"></tbody>
+            </table>
+          </div>
+
+          <h3 style="margin:24px 0 8px;font-size:13.5px;color:#fb7185;text-transform:uppercase;letter-spacing:0.05em">Caught &amp; Blocked (<span id="cutCountTitle">0</span>)</h3>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Row</th>
+                  <th>Entrant</th>
+                  <th>Wallet</th>
+                  <th>Why Blocked (Click Proof Links to Verify Yourself)</th>
+                  <th>Status</th>
+                </tr>
+              </thead>
+              <tbody id="cutTbody"></tbody>
+            </table>
+          </div>
+          <div id="openDrawCta" class="open-draw-bar hidden">
+            <p><strong>Need to pick random winners from these clean wallets?</strong> Lock them to a future Bitcoin block so nobody can rig it.</p>
+            <button type="button" id="btnOpenDrawMode" class="primary tiny">Open Fair Draw (/draw)</button>
+          </div>
+        </section>
+
+        <section id="step3DrawCard" class="card">
+          <div class="card-head">
+            <div class="card-title"><span class="step-tag">Step 3</span> Pick Winners with a Future Bitcoin Block</div>
+            <span class="pill btc">Impossible to Rig</span>
+          </div>
+          <p class="hint" style="font-size:13.5px;color:var(--muted);margin:0 0 14px">
+            Only <strong>Real Clean Wallets</strong> enter the draw. To prove nobody rigged or rerolled it: <strong>(1)</strong> Click <strong>Lock List Before Block Mines</strong> using a future block (default: live block + 2) and post the Lock Code on X. <strong>(2)</strong> Once Bitcoin mines that block (~20 mins), click <strong>Pick Winners</strong>.
+          </p>
+
+          <div class="grid-2-eq">
+            <label class="field">
+              Giveaway ID (Slug)
+              <input id="drawIdInput" type="text" value="wave-02-collab-giveaway" maxlength="100" />
+            </label>
+            <label class="field">
+              Target Bitcoin Block Number
+              <span class="hint" id="blockTargetHint">Defaults to 2 blocks in the future so nobody can cheat.</span>
+              <input id="blockHeightInput" type="text" inputmode="numeric" placeholder="Fetching live Bitcoin block..." />
+            </label>
+          </div>
+
+          <div class="btn-row">
+            <button type="button" id="btnPreCommit" class="lime">1. Lock List Before Block Mines</button>
+            <button type="button" id="btnRunDraw" class="primary">2. Pick Winners (Verify Block)</button>
+            <button type="button" id="btnFetchTip" class="ghost tiny">Refresh Live Block (+2)</button>
+          </div>
+
+          <details class="adv">
+            <summary>Bitcoin Core / Offline Verification (Optional)</summary>
+            <div class="adv-body">
+              <label class="field">
+                Manual Block Hash Override (Marks receipt as OFFLINE TEST ONLY)
+                <input id="blockHashOverride" type="text" placeholder="Leave blank for live dual-explorer verification (recommended)" />
+              </label>
+            </div>
+          </details>
+
+          <div id="rngStatus" class="status-bar"></div>
+
+          <div id="rngProofWrap" class="hidden">
+            <div class="btn-row" style="margin-top:14px">
+              <button type="button" id="btnCopyPreCommitTweet" class="tiny">Copy X Post with Lock Code</button>
+              <button type="button" id="btnDownloadCommit" class="ghost tiny hidden">Download commitment.json</button>
+              <button type="button" id="btnDownloadResult" class="ghost tiny hidden">Download result.json</button>
+              <button type="button" id="btnDownloadHtmlBottom" class="lime tiny">Download Final Proof Page (.html)</button>
+            </div>
+
+            <div id="rngProofBox" class="proof-box"></div>
+
+            <div id="rngWinnersWrap" class="hidden" style="margin-top:18px">
+              <h3 style="margin:0 0 8px;font-size:14px;color:#ffb347;text-transform:uppercase;letter-spacing:0.05em">Official Bitcoin-Verified Winners (<span id="rngWinnerCountTitle">0</span>)</h3>
+              <div class="table-wrap">
+                <table>
+                  <thead>
+                    <tr>
+                      <th>Rank</th>
+                      <th>Winner</th>
+                      <th>Wallet</th>
+                      <th>Activity</th>
+                    </tr>
+                  </thead>
+                  <tbody id="rngWinnersTbody"></tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+        </section>
+      </section>
+    </main>
+
+    <!-- =================================================================== -->
+    <!-- TAB 2: VERIFY SOMEONE ELSE'S DRAW                                   -->
+    <!-- =================================================================== -->
+    <main id="panelVerify" class="hidden">
+      <section class="card">
+        <div class="card-head">
+          <div class="card-title"><span class="step-tag">Verify</span> Check If Any Giveaway Was Legit or Rigged</div>
+          <span class="pill ok">Checks 2 Bitcoin Explorers Live</span>
+        </div>
+        <p class="hint" style="font-size:13.5px;color:var(--muted);margin:0 0 16px">
+          Don't trust any host's screenshot. Paste (or upload) their <strong>commitment.json</strong> and <strong>result.json</strong> below. We check the real Bitcoin block hash on both <strong>mempool.space</strong> and <strong>blockstream.info</strong> and re-run the exact math right in your browser.
+        </p>
+
+        <div class="grid-2-eq" style="margin-bottom:14px">
+          <label class="field">
+            <span style="display:flex;justify-content:space-between;align-items:center">
+              <span>1. commitment.json (Pre-Block List)</span>
+              <label class="file-label ghost tiny" for="verifyCommitFile">Upload File</label>
+              <input id="verifyCommitFile" type="file" accept=".json" class="hidden" />
+            </span>
+            <textarea id="verifyCommitInput" spellcheck="false" style="min-height:150px" placeholder="Paste commitment.json here..."></textarea>
+          </label>
+          <label class="field">
+            <span style="display:flex;justify-content:space-between;align-items:center">
+              <span>2. result.json (Final Winners)</span>
+              <label class="file-label ghost tiny" for="verifyResultFile">Upload File</label>
+              <input id="verifyResultFile" type="file" accept=".json" class="hidden" />
+            </span>
+            <textarea id="verifyResultInput" spellcheck="false" style="min-height:150px" placeholder="Paste result.json here..."></textarea>
+          </label>
+        </div>
+
+        <label class="field" style="margin-bottom:14px">
+          Optional: Paste the Lock Code (commitmentSha256) the host posted on X BEFORE the block mined
+          <input id="verifyExpectedHash" type="text" placeholder="64-character hex Lock Code from host's pre-block X post (optional but strongest proof)" />
+        </label>
+
+        <div class="btn-row">
+          <button type="button" id="btnVerifyExternal" class="primary">Verify Draw on Bitcoin Mainnet</button>
+          <button type="button" id="btnVerifyUseCurrent" class="ghost tiny">Load My Current Draw</button>
+        </div>
+
+        <div id="verifyBanner" class="verdict-banner hidden"></div>
+        <div id="verifyDetailsBox" class="proof-box hidden"></div>
+      </section>
+    </main>
+
+    <footer class="foot">
+      <span>Vibe Coders: Genesis · MIT Open-Source Protocol (VIBE-CODERS-BTC-BLOCK-RNG-V1)</span>
+      <span>Wallet Checks Run In Your Browser · Zero AI · Zero Sybils · <a href="https://github.com/TheSmokeDev/vibe-coders-labs/tree/main/btc-block-rng" target="_blank" rel="noopener noreferrer">Audit Code on GitHub</a></span>
+    </footer>
+  </div>
+
+  <script>
+  (() => {
+    'use strict';
+
+    // =========================================================================
+    // Constants & Strict Parity Validators (Zero External Deps)
+    // =========================================================================
+    const PROTOCOL_VERSION = 'VIBE-CODERS-BTC-BLOCK-RNG-V1';
+    const TWO_256 = 1n << 256n;
+    const SECP256K1_P = 0xFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFEFFFFFC2Fn;
+    const SECP256K1_EXP = (SECP256K1_P - 1n) >> 1n;
+    const BECH32_CHARSET = 'qpzry9x8gf2tvdw0s3jn54khce6mua7l';
+    const BECH32M_CONST = 0x2bc830a3;
+    const DISCORD_EPOCH_MS = 1420070400000n;
+    const DISCORD_BURST_MS = 10 * 60 * 1000;
+    const PUBLIC_SERVICE_TX_THRESHOLD = 500;
+    const LARGE_FARM_HUB_TX_THRESHOLD = 1500;
+    const MIN_REAL_BTC_TRANSFER_SATS = 2000;
+    const MIN_CONSOL_SWEEP_SATS = 5000;
+    const HEX_64_RE = /^[0-9a-f]{64}$/;
+    const DECIMAL_UINT_RE = /^\d+$/;
+    const SAFE_BTC_ADDR_RE = /^(bc1[a-z0-9]{38,87}|[13][1-9A-HJ-NP-Za-km-z]{25,34})$/;
+    const SAFE_EVM_ADDR_RE = /^0x[0-9a-fA-F]{40}$/;
+    const FORBIDDEN_CHARS_RE = /[\x00-\x1F\x7F-\x9F\u2028\u2029\p{Cf}]/u;
+    const LONE_SURROGATE_RE = /(?:^|[^\uD800-\uDBFF])[\uDC00-\uDFFF]|[\uD800-\uDBFF](?![\uDC00-\uDFFF])/;
+
+    const DISALLOWED_BTC = new Set([
+      'bc1ptm54csr4aj3uhryneav6afe2k7lgvlkhzma7m8g940vrn9ftle5qds2dl6', // Wave 02 Custody Vault
+    ]);
+
+    const DISALLOWED_EVM = new Set([
+      '0x0000000000000000000000000000000000000000',
+      '0x0000000000000000000000000000000000000001',
+      '0x0000000000000000000000000000000000000002',
+      '0x0000000000000000000000000000000000000003',
+      '0x0000000000000000000000000000000000000004',
+      '0x0000000000000000000000000000000000000005',
+      '0x0000000000000000000000000000000000000006',
+      '0x0000000000000000000000000000000000000007',
+      '0x0000000000000000000000000000000000000008',
+      '0x0000000000000000000000000000000000000009',
+      '0x000000000000000000000000000000000000dead',
+      '0xffffffffffffffffffffffffffffffffffffffff',
+      '0x28ba571d714591345031d8bae44b7de20456606c',
+    ]);
+
+    const EVM_RPCS = [
+      { id: 'ETH', mainnet: true,  url: 'https://ethereum-rpc.publicnode.com' },
+      { id: 'ARB', mainnet: true,  url: 'https://arbitrum-one-rpc.publicnode.com' },
+      { id: 'RH',  mainnet: false, url: 'https://rpc.testnet.chain.robinhood.com' },
+    ];
+
+    const BTC_EXPLORERS = [
+      'https://blockstream.info/api',
+      'https://mempool.space/api',
+    ];
+    let btcExplorerIdx = 0;
+
+    const FRIENDLY_CODE_LABELS = {
+      INVALID_WALLET: 'Invalid Wallet',
+      DUPLICATE_WALLET: 'Duplicate Wallet',
+      DUPLICATE_X_HANDLE: 'Same X Handle Used Twice',
+      DUPLICATE_DISCORD_ID: 'Same Discord Used Twice',
+      MULTIPLE_WALLETS_IN_ROW: 'Multiple Wallets on 1 Row',
+      DISCORD_BURST: 'Fake Account Burst',
+      ZERO_TX_BURNER: 'Empty Burner Wallet',
+      ZERO_ACTIVITY_EVM: 'Empty EVM Wallet',
+      LOW_TX_COUNT: 'Too Few Transactions',
+      DIRECT_TRANSFER: 'Direct Transfer',
+      CO_SPEND_SYBIL: 'Shared Transaction Inputs',
+      SHARED_FUNDER: 'Shared Fee/Funding Wallet',
+      SHARED_FUNDER_UNVERIFIED: 'Unverified Shared Funder',
+      SHARED_CONSOLIDATION: 'Sweeps to Same Master Wallet',
+      SHARED_CONSOLIDATION_UNVERIFIED: 'Unverified Shared Master Wallet',
+      SHARED_PRIVATE_RELAY: 'Shared Private Relay Wallet',
+      SHARED_PRIVATE_RELAY_UNVERIFIED: 'Unverified Shared Relay Wallet',
+      UNVERIFIED_ONCHAIN: 'Could Not Verify On-Chain',
+      NOT_FOLLOWING: 'Not Following @OrdVibeHQ',
+      X_HANDLE_NOT_FOUND: 'X Handle Not Found',
+    };
+
+    const state = {
+      running: false,
+      abortCtrl: null,
+      auditedAtIso: null,
+      rows: [],
+      ignoredPublicServices: [],
+      wlRateLimited: false,
+      commitment: null,
+      commitmentWasFutureBlock: false,
+      drawResult: null,
+      drawBlockSource: null, // 'DUAL_EXPLORER' | 'MANUAL_OVERRIDE'
+      drawConfirmations: null,
+      liveTipHeight: null,
+    };
+
+    const $ = (id) => document.getElementById(id);
+
+    // =========================================================================
+    // Tab & Route Mode Switching (/check vs /draw vs verify)
+    // =========================================================================
+    function switchTab(which, syncUrl = true) {
+      const isCheck = which === 'check';
+      const isDraw = which === 'run';
+      const isVerify = which === 'verify';
+
+      $('tabCheck').classList.toggle('active', isCheck);
+      $('tabRun').classList.toggle('active', isDraw);
+      $('tabVerify').classList.toggle('active', isVerify);
+      $('tabCheck').setAttribute('aria-selected', String(isCheck));
+      $('tabRun').setAttribute('aria-selected', String(isDraw));
+      $('tabVerify').setAttribute('aria-selected', String(isVerify));
+
+      $('panelRun').classList.toggle('hidden', isVerify);
+      $('panelVerify').classList.toggle('hidden', !isVerify);
+      if (isVerify) {
+        $('eyebrowLeft').innerHTML = '<strong>03</strong> / INDEPENDENT VERIFIER';
+        $('heroLine1').textContent = "DON'T TRUST.";
+        $('heroLine2').textContent = 'VERIFY IT.';
+        $('heroSub').innerHTML = 'Paste any <strong>commitment.json</strong> and <strong>result.json</strong> from a draw. Checks Bitcoin mainnet live across two explorers to prove zero tampering.';
+      }
+
+      if (!isVerify) {
+        $('winnerCountWrap').classList.toggle('hidden', isCheck);
+        $('metaGrid').style.gridTemplateColumns = isCheck ? '1fr' : '';
+        $('step3DrawCard').classList.toggle('hidden', isCheck);
+        $('openDrawCta').classList.toggle('hidden', !isCheck);
+
+        if (isCheck) {
+          document.title = 'VIBE CODERS | Anti-Bot & Anti-Sybil Wallet Checker';
+          $('eyebrowLeft').innerHTML = '<strong>01</strong> / ANTI-SYBIL SCANNER';
+          $('heroLine1').textContent = 'NO BOTS.';
+          $('heroLine2').textContent = 'NO SYBILS.';
+          $('heroSub').innerHTML = 'We read the chain like graffiti on a wall. Paste any collab list to catch <strong>0-TX burners</strong>, <strong>linked sybil rings</strong>, and duplicates straight off Bitcoin &amp; EVM — 100% in your browser.';
+          $('how3Title').textContent = 'Export Clean Proof Receipt';
+          $('how3Desc').textContent = 'Copy clean wallets or export a standalone verifiable HTML receipt — or switch to 02 / Run Fair Draw to pick winners off a future Bitcoin block.';
+          $('step1Heading').textContent = 'Paste Your Wallet List';
+          $('collabNameLbl').textContent = 'Community / List Name';
+          if ($('collabName').value === 'Community Fair Draw') $('collabName').value = 'Community Wallet Check';
+        } else {
+          document.title = 'VIBE CODERS | Fair Bitcoin-Block Giveaway Draw';
+          $('eyebrowLeft').innerHTML = '<strong>02</strong> / BITCOIN-BLOCK FAIR DRAW';
+          $('heroLine1').textContent = 'IMPOSSIBLE';
+          $('heroLine2').textContent = 'TO RIG.';
+          $('heroSub').innerHTML = 'Filter out <strong>0-TX burners</strong> and <strong>sybil farms</strong> on-chain first, then lock winners to a future Bitcoin block hash nobody on Earth can predict or reroll.';
+          $('how3Title').textContent = 'Lock Future Bitcoin Block';
+          $('how3Desc').textContent = 'Post your Lock Code BEFORE the block mines. Once Bitcoin mines it, anyone on Earth can verify the exact winners.';
+          $('step1Heading').textContent = 'Add Your Entrants';
+          $('collabNameLbl').textContent = 'Giveaway Name';
+          if ($('collabName').value === 'Community Wallet Check') $('collabName').value = 'Community Fair Draw';
+        }
+
+        if (syncUrl && window.history && typeof window.history.replaceState === 'function') {
+          const p = (window.location.pathname || '').toLowerCase();
+          if (p === '/check' || p === '/check/' || p === '/draw' || p === '/draw/') {
+            const target = isCheck ? '/check' : '/draw';
+            if (p !== target) window.history.replaceState(null, '', target);
+          }
+        }
+      }
+    }
+    $('tabCheck').addEventListener('click', () => switchTab('check'));
+    $('tabRun').addEventListener('click', () => switchTab('run'));
+    $('tabVerify').addEventListener('click', () => switchTab('verify'));
+    $('btnOpenDrawMode').addEventListener('click', () => {
+      switchTab('run');
+      $('step3DrawCard').scrollIntoView({ behavior: 'smooth', block: 'start' });
+    });
+
+    // Initialize from URL path (/check defaults to Check mode; /draw defaults to Fair Draw mode)
+    const initialPath = (window.location.pathname || '').toLowerCase();
+    switchTab(initialPath.startsWith('/check') ? 'check' : 'run', false);
+
+    // =========================================================================
+    // Escaping, Safe Integer & Safe URL Helpers (Zero XSS surface)
+    // =========================================================================
+    function escHtml(v) {
+      return String(v ?? '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    function parseStrictUint(raw, label, { min = 0, max = Number.MAX_SAFE_INTEGER } = {}) {
+      const s = String(raw ?? '').trim();
+      if (!DECIMAL_UINT_RE.test(s)) throw new Error(`Invalid ${label}: enter a whole number (no decimals or letters).`);
+      const n = Number(s);
+      if (!Number.isSafeInteger(n) || n < min || n > max) {
+        throw new Error(`Invalid ${label}: must be between ${min} and ${max}.`);
+      }
+      return n;
+    }
+
+    function safeNonNegInt(v) {
+      return typeof v === 'number' && Number.isSafeInteger(v) && v >= 0 ? v : null;
+    }
+
+    function safeMempoolTxUrl(txid) {
+      const clean = String(txid || '').trim().toLowerCase();
+      return HEX_64_RE.test(clean) ? `https://mempool.space/tx/${clean}` : null;
+    }
+
+    function safeMempoolAddrUrl(addr) {
+      const clean = String(addr || '').trim();
+      return SAFE_BTC_ADDR_RE.test(clean) ? `https://mempool.space/address/${clean}` : null;
+    }
+
+    function safeEvmExplorerUrl(addr, breakdown) {
+      const clean = String(addr || '').trim();
+      if (!SAFE_EVM_ADDR_RE.test(clean)) return null;
+      if (Array.isArray(breakdown)) {
+        const eth = breakdown.find((b) => b.id === 'ETH' && b.ok && (b.tx > 0 || b.wei > 0n));
+        const arb = breakdown.find((b) => b.id === 'ARB' && b.ok && (b.tx > 0 || b.wei > 0n));
+        if (!eth && arb) return `https://arbiscan.io/address/${clean}`;
+      }
+      return `https://etherscan.io/address/${clean}`;
+    }
+
+    function shortAddr(addr) {
+      if (!addr || addr.length < 18) return addr || '—';
+      return `${addr.slice(0, 12)}...${addr.slice(-6)}`;
+    }
+
+    function shortTx(txid) {
+      if (!txid || txid.length < 16) return txid || '';
+      return `${txid.slice(0, 8)}...${txid.slice(-6)}`;
+    }
+
+    function slugify(str) {
+      return String(str || 'vibecoders-draw')
+        .toLowerCase()
+        .replace(/[^a-z0-9]+/g, '-')
+        .replace(/^-+|-+$/g, '')
+        .slice(0, 48) || 'vibecoders-draw';
+    }
+
+    function friendlyFlagLabel(code) {
+      return FRIENDLY_CODE_LABELS[code] || code;
+    }
+
+    // =========================================================================
+    // BIP-350 Bech32m + secp256k1 BIP-340 On-Curve Taproot Validator
+    // =========================================================================
+    function modPow(base, exp, mod) {
+      let result = 1n;
+      let b = ((base % mod) + mod) % mod;
+      let e = exp;
+      while (e > 0n) {
+        if ((e & 1n) === 1n) result = (result * b) % mod;
+        e >>= 1n;
+        b = (b * b) % mod;
+      }
+      return result;
+    }
+
+    function isValidSecp256k1XOnly(bytes32) {
+      let x = 0n;
+      for (let i = 0; i < 32; i++) x = (x << 8n) | BigInt(bytes32[i]);
+      if (x <= 0n || x >= SECP256K1_P) return false;
+      const rhs = (modPow(x, 3n, SECP256K1_P) + 7n) % SECP256K1_P;
+      return modPow(rhs, SECP256K1_EXP, SECP256K1_P) === 1n;
+    }
+
+    function bech32Polymod(values) {
+      const GEN = [0x3b6a57b2, 0x26508e6d, 0x1ea119fa, 0x3d4233dd, 0x2a1462b3];
+      let chk = 1;
+      for (const v of values) {
+        const b = chk >>> 25;
+        chk = ((chk & 0x1ffffff) << 5) ^ v;
+        for (let i = 0; i < 5; i++) {
+          if ((b >>> i) & 1) chk ^= GEN[i];
+        }
+      }
+      return chk >>> 0;
+    }
+
+    function hrpExpand(hrp) {
+      const ret = [];
+      for (let i = 0; i < hrp.length; i++) ret.push(hrp.charCodeAt(i) >>> 5);
+      ret.push(0);
+      for (let i = 0; i < hrp.length; i++) ret.push(hrp.charCodeAt(i) & 31);
+      return ret;
+    }
+
+    function convertBits(data, fromBits, toBits, pad) {
+      let acc = 0;
+      let bits = 0;
+      const ret = [];
+      const maxv = (1 << toBits) - 1;
+      for (const value of data) {
+        if (value < 0 || (value >>> fromBits) !== 0) return null;
+        acc = (acc << fromBits) | value;
+        bits += fromBits;
+        while (bits >= toBits) {
+          bits -= toBits;
+          ret.push((acc >>> bits) & maxv);
+        }
+      }
+      if (pad) {
+        if (bits > 0) ret.push((acc << (toBits - bits)) & maxv);
+      } else if (bits >= fromBits || ((acc << (toBits - bits)) & maxv) !== 0) {
+        return null;
+      }
+      return ret;
+    }
+
+    function validateTaprootBech32m(raw) {
+      if (typeof raw !== 'string') return { ok: false, reason: 'INVALID_WALLET_TYPE' };
+      const s = raw.trim();
+      if (!/^[\x20-\x7E]+$/.test(s)) return { ok: false, reason: 'NON_ASCII_BECH32M' };
+      const hasLower = /[a-z]/.test(s);
+      const hasUpper = /[A-Z]/.test(s);
+      if (hasLower && hasUpper) return { ok: false, reason: 'MIXED_CASE_BECH32M' };
+      const lower = s.toLowerCase();
+      if (!lower.startsWith('bc1p')) return { ok: false, reason: 'NOT_TAPROOT_BC1P' };
+      if (lower.length !== 62) return { ok: false, reason: 'INVALID_TAPROOT_LENGTH' };
+      const sep = lower.lastIndexOf('1');
+      if (sep !== 2) return { ok: false, reason: 'INVALID_BECH32M_HRP' };
+      const dataPart = lower.slice(sep + 1);
+      const data = [];
+      for (let i = 0; i < dataPart.length; i++) {
+        const idx = BECH32_CHARSET.indexOf(dataPart[i]);
+        if (idx === -1) return { ok: false, reason: 'INVALID_BECH32M_CHAR' };
+        data.push(idx);
+      }
+      const mod = bech32Polymod(hrpExpand('bc').concat(data));
+      if (mod !== BECH32M_CONST) return { ok: false, reason: 'INVALID_BECH32M_CHECKSUM' };
+      if (data[0] !== 1) return { ok: false, reason: 'NOT_WITNESS_V1' };
+      const prog = convertBits(data.slice(1, data.length - 6), 5, 8, false);
+      if (!prog || prog.length !== 32) return { ok: false, reason: 'INVALID_TAPROOT_PROGRAM' };
+      if (!isValidSecp256k1XOnly(prog)) return { ok: false, reason: 'INVALID_TAPROOT_ADDRESS_OFF_CURVE' };
+      if (DISALLOWED_BTC.has(lower)) return { ok: false, reason: 'CUSTODY_VAULT_BLOCKLISTED' };
+      return { ok: true, normalized: lower };
+    }
+
+    function validateWalletToken(raw) {
+      const s = String(raw || '').trim();
+      if (!s) return { ok: false, rail: 'none', reason: 'No valid bc1p or 0x wallet found on this row.' };
+      if (/^bc1p/i.test(s)) {
+        const res = validateTaprootBech32m(s);
+        return res.ok
+          ? { ok: true, rail: 'btc', normalized: res.normalized }
+          : { ok: false, rail: 'btc', reason: res.reason };
+      }
+      if (/^bc1q[a-z0-9]{38,58}$/i.test(s) || /^[13][1-9A-HJ-NP-Za-km-z]{25,34}$/.test(s)) {
+        return { ok: false, rail: 'btc', reason: 'Old Bitcoin address format (must start with bc1p Taproot for Ordinals).' };
+      }
+      if (SAFE_EVM_ADDR_RE.test(s)) {
+        const lower = s.toLowerCase();
+        if (DISALLOWED_EVM.has(lower)) {
+          return { ok: false, rail: 'evm', reason: 'Burn or contract address is not allowed.' };
+        }
+        return { ok: true, rail: 'evm', normalized: lower };
+      }
+      return { ok: false, rail: 'unknown', reason: 'Unrecognized wallet format.' };
+    }
+
+    // =========================================================================
+    // Discord Snowflake Decoder & Smart Row Parser
+    // =========================================================================
+    function decodeDiscordSnowflake(rawToken) {
+      const cleaned = String(rawToken || '').trim().replace(/^'+/, '').replace(/^<@!?(\d+)>$/, '$1');
+      if (!/^[1-9][0-9]{16,19}$/.test(cleaned)) return null;
+      try {
+        const id = BigInt(cleaned);
+        const ms = Number((id >> 22n) + DISCORD_EPOCH_MS);
+        const minMs = Date.parse('2015-05-01T00:00:00Z');
+        const maxMs = Date.now() + 86400000;
+        if (!Number.isFinite(ms) || ms < minMs || ms > maxMs) return null;
+        return { id: cleaned, createdAtMs: ms, createdAtIso: new Date(ms).toISOString() };
+      } catch {
+        return null;
+      }
+    }
+
+    function splitCsvFields(line, sep = ',') {
+      const out = [];
+      let cur = '';
+      let inQ = false;
+      for (let i = 0; i < line.length; i++) {
+        const ch = line[i];
+        if (ch === '"') {
+          if (inQ && line[i + 1] === '"') { cur += '"'; i++; }
+          else inQ = !inQ;
+        } else if (ch === sep && !inQ) {
+          out.push(cur.trim());
+          cur = '';
+        } else {
+          cur += ch;
+        }
+      }
+      out.push(cur.trim());
+      return out;
+    }
+
+    // European Excel saves CSV with semicolons, and its cells can hold commas ("1,5", "thanks, gm"):
+    // the separator is decided once for the whole list, never line by line
+    function detectListSeparator(lines) {
+      const sample = [];
+      for (const l of lines) {
+        const t = l.trim();
+        if (!t || t.startsWith('#')) continue;
+        sample.push(t);
+        if (sample.length >= 12) break;
+      }
+      const count = (t, ch) => t.split(ch).length - 1;
+      const semi = sample.filter((t) => count(t, ';') > 0 && count(t, ';') > count(t, ',') && !t.includes('\t')).length;
+      return sample.length > 0 && semi * 2 > sample.length ? ';' : null;
+    }
+
+    function splitRowFields(line, listSep) {
+      if (line.includes('\t')) return line.split('\t').map((s) => s.trim());
+      if (listSep === ';') return splitCsvFields(line, ';');
+      if (line.includes(';') && !line.includes(',')) return splitCsvFields(line, ';');
+      const csvFields = line.includes(',') ? splitCsvFields(line) : null;
+      if (csvFields && csvFields.length >= 2) return csvFields;
+      if (line.includes('|')) return line.split('|').map((s) => s.trim());
+      return line.split(/\s+/).map((s) => s.trim()).filter(Boolean);
+    }
+
+    function extractAllWallets(line) {
+      const matches = [];
+      const re = /\b(?:bc1[a-z0-9]{20,90}|0x[0-9a-f]{30,50}|[13][1-9A-HJ-NP-Za-km-z]{25,34})\b/gi;
+      let m;
+      while ((m = re.exec(line)) !== null) {
+        const tok = m[0];
+        if (/^[13]/.test(tok) && !(/[a-z]/.test(tok) && /[A-Z]/.test(tok) && /[0-9]/.test(tok))) continue;
+        matches.push(tok);
+      }
+      return matches;
+    }
+
+    function isLikelyHeaderRow(line, fields, allowPlainNames) {
+      if (extractAllWallets(line).length > 0) return false;
+      if (/(?:^|[\s,;|/"])@[A-Za-z0-9_]{1,15}\b/.test(line)) return false;
+      const joined = fields.join(' ').toLowerCase();
+      if (/\b(wallets?|address(?:es)?|discord|twitter|x handles?|handles?|usernames?|winners?|entrants?|entries|taproot|evm)\b/.test(joined)) return true;
+      // A plain column-name row ("Name,BTC,Notes") counts only as the very first line of a list, and only when
+      // no cell looks like a wallet, ENS name or number
+      return Boolean(allowPlainNames) && fields.length >= 2 && fields.every((f) =>
+        f.length <= 40 && !/\d{4,}/.test(f) && !/^(?:0x|bc1|tb1)/i.test(f) && !/\.(?:eth|btc|sats|ord|xyz)$/i.test(f));
+    }
+
+    // Same handle reading as the collab verifier: @handles, x.com / twitter.com links, header columns
+    // (Alphabot / Premint exports), emails never read as handles, hidden characters stripped.
+    const X_URL_RE = /(?:^|[\s/@(,;|"'])(?:https?:\/\/)?(?:www\.|mobile\.)?(?:x|twitter)\.com\/@?([A-Za-z0-9_]{1,15})(?=[\/?#\s,;|"')]|$)/i;
+    const X_INTENT_RE = /(?:x|twitter)\.com\/intent\/(?:user|follow)\?(?:[^#\s]*&)?screen_name=([A-Za-z0-9_]{1,15})(?![A-Za-z0-9_])/i;
+    const AT_HANDLE_RE = /(?:^|[^A-Za-z0-9_.@])@([A-Za-z0-9_]{1,15})(?![A-Za-z0-9_])/g;
+    const EMAIL_RE = /[A-Za-z0-9._%+-]{1,64}@[A-Za-z0-9.-]{1,253}\.[A-Za-z]{2,24}/g;
+    const ZW_RE = /[\u200B-\u200D\u2060\uFEFF\u00AD]/g;
+    const URL_RE = /https?:\/\/\S+/gi;
+    const BARE_LINK_RE = /(?:^|[\s,;|"'(])(?:[A-Za-z0-9-]+\.)+[A-Za-z]{2,24}\/\S*/g;
+    const RESERVED_X_PATHS = ['i', 'home', 'search', 'intent', 'share', 'hashtag', 'explore', 'settings', 'messages',
+      'notifications', 'compose', 'login', 'logout', 'signup', 'tos', 'privacy', 'about', 'download', 'jobs', 'account'];
+    // Filler people type into an empty handle cell: never a real winner's handle
+    const PLACEHOLDER_HANDLES = ['none', 'na', 'n_a', 'nan', 'tbd', 'tba', 'tbc', 'null', 'nil', 'unknown', 'pending', 'no', 'yes',
+      'y', 'n', 'true', 'false', 'ok', 'okay', 'done', 'followed', 'following', 'follows', 'verified', 'checked', 'confirmed',
+      'complete', 'completed', 'won', 'winner',
+      'x', 'twitter', 'handle', 'username', 'user', 'test', 'empty', 'nope', 'idk', 'dm', 'nothing', 'blank', 'skip', 'same',
+      'missing', 'private', 'hidden', 'anon', 'anonymous', 'later', 'soon', 'discord', 'telegram', 'email', 'wallet', 'see',
+      'ask', 'check', 'notprovided', 'not_provided', 'noaccount', 'no_account', 'noxhandle', 'no_x', 'nox', 'redacted'];
+    // Our own accounts show up in thank-you notes; they are never the winner
+    const OUR_ACCOUNTS = ['ordvibehq', 'itssmokedev'];
+    function usableHandle(h) {
+      const l = String(h || '').toLowerCase();
+      return /^[a-z0-9_]{1,15}$/.test(l) && !RESERVED_X_PATHS.includes(l) && !PLACEHOLDER_HANDLES.includes(l) && !OUR_ACCOUNTS.includes(l);
+    }
+    const MAX_LINE_CHARS = 1000;
+
+    function handleColumnOf(fields) {
+      let idx = -1;
+      let best = 0;
+      fields.forEach((c, i) => {
+        const h = String(c || '').toLowerCase().trim();
+        // Counts, ids, dates and other platforms are never the handle column ("Twitter Followers", "Twitter ID")
+        if (/follow|count|number|\bid\b|_id|ids?$|date|time|discord|telegram|email|wallet|address|verified|score|rank|link to/.test(h)) return;
+        let score = 0;
+        if (/(twitter|\bx)[\s_-]*(handle|user ?name|account|@)/.test(h)) score = 3;
+        else if (/^(twitter|x)$/.test(h) || /^(twitter|x)[\s_-]*(link|url|profile)$/.test(h)) score = 2;
+        else if (/^(handle|user ?name|@)$/.test(h) || /\btwitter\b/.test(h)) score = 1;
+        if (score > best) { best = score; idx = i; }
+      });
+      // A bare "Username" next to Discord / server columns is the Discord name, never an X handle
+      if (best === 1 && /^(handle|user ?name|@)$/i.test(String(fields[idx] || '').trim()) &&
+          fields.some((c) => /discord|server|guild|user ?id|telegram/i.test(String(c || '')))) return -2;
+      return idx;
+    }
+
+    // "alice", "@alice", "@alice (Alice)", "x.com/alice", "x.com/@alice", intent links. Anything else: no handle.
+    function handleFromCell(cell) {
+      let h = String(cell || '').trim().replace(/^["']+|["']+$/g, '').trim();
+      const intent = X_INTENT_RE.exec(h);
+      const u = intent || X_URL_RE.exec(h);
+      if (u) h = u[1];
+      h = h.replace(/^@+/, '').split(/[\s(,;|]/)[0].trim();
+      return usableHandle(h) ? h : '';
+    }
+
+    // A handle column cell counts only when it IS a handle: "alice", "@alice", "@alice (Alice)", or an X link.
+    // Free text ("will send later", "see discord") is never read as a handle.
+    function handleFromColumnCell(cell) {
+      const c = String(cell || '').trim().replace(/^["']+|["']+$/g, '').trim();
+      if (!c) return '';
+      if (/(?:x|twitter)\.com\//i.test(c)) {
+        if (!/^(?:https?:\/\/)?(?:www\.|mobile\.)?(?:x|twitter)\.com\/\S+$/i.test(c)) return '';
+        return handleFromCell(c);
+      }
+      const m = /^@?([A-Za-z0-9_]{1,15})$/.exec(c) || /^@([A-Za-z0-9_]{1,15})[\s(,;|]/.exec(c);
+      return m && usableHandle(m[1]) ? m[1] : '';
+    }
+
+    // A cell that is nothing but a handle or an X link (never free text like notes or comments)
+    function isPureHandleCell(cell) {
+      const c = String(cell || '').trim().replace(/^["']+|["']+$/g, '').trim();
+      return /^@[A-Za-z0-9_]{1,15}$/.test(c) || /^(?:https?:\/\/)?(?:www\.|mobile\.)?(?:x|twitter)\.com\/\S+$/i.test(c);
+    }
+
+    function handleFromLine(line) {
+      // Links (with or without https://) are never read for @mentions: medium.com/@alice is not an X handle
+      const clean = line.replace(X_INTENT_RE, ' ').replace(URL_RE, ' ').replace(BARE_LINK_RE, ' ').replace(EMAIL_RE, ' ')
+        .replace(/(?<![@\w])(?:discord|dc|telegram|tg)(?:\s*[:=\-]\s*|\s+)@?[\w.#]+/gi, ' ');
+      AT_HANDLE_RE.lastIndex = 0;
+      let a;
+      while ((a = AT_HANDLE_RE.exec(clean))) if (usableHandle(a[1])) return a[1];
+      const intent = X_INTENT_RE.exec(line);
+      if (intent && usableHandle(intent[1])) return intent[1];
+      const u = X_URL_RE.exec(line);
+      if (u && usableHandle(u[1])) return u[1];
+      return '';
+    }
+
+    function parseInputRows(rawText) {
+      const lines = String(rawText || '').replace(/^\uFEFF/, '').normalize('NFKC').replace(ZW_RE, '').split(/\r?\n/);
+      const listSep = detectListSeparator(lines.slice(0, 40).map((l) => l.slice(0, MAX_LINE_CHARS)));
+      const rows = [];
+      let rowNum = 0;
+      let handleCol = -1;
+      let headerSeen = false;
+
+      for (const rawLine of lines) {
+        const line = rawLine.slice(0, MAX_LINE_CHARS).trim();
+        // "#1 @alice bc1p..." is a numbered winner: only lines with no wallet are comments
+        if (!line || (line.startsWith('#') && extractAllWallets(line).length === 0)) continue;
+        const fields = splitRowFields(line, listSep);
+        // The header can sit under a title line or two ("Our Collab Winners Dec 2026"): lines before it with no
+        // wallet and no handle are titles. Once a real header is read, later rows are never taken for one.
+        const headerCandidate =
+          (!headerSeen && rows.length <= 4 && rows.every((r) => !r.rawWallet && !r.xHandle)) ||
+          (headerSeen && handleCol === -1 && rows.length === 0);
+        if (headerCandidate && isLikelyHeaderRow(line, fields, !headerSeen && rows.length === 0)) {
+          handleCol = handleColumnOf(fields);
+          headerSeen = true;
+          rows.length = 0;
+          rowNum = 0;
+          continue;
+        }
+        rowNum++;
+
+        const foundWallets = extractAllWallets(line);
+        const rawWallet = foundWallets[0] || '';
+        const extraWallets = foundWallets.slice(1);
+
+        // With a header, the handle only ever comes from the handle column, or (no such column)
+        // from exactly one cell that holds nothing but a handle. Notes and Discord names never count.
+        let found = '';
+        if (handleCol >= 0) found = handleFromColumnCell(fields[handleCol]);
+        else if (handleCol === -1 && headerSeen) {
+          const pure = fields.filter(isPureHandleCell).map(handleFromCell).filter(Boolean);
+          if (pure.length === 1) found = pure[0];
+        } else if (!headerSeen) found = handleFromLine(line);
+        const xHandle = found ? '@' + found : '';
+
+        let discord = null;
+        for (const f of fields) {
+          const dec = decodeDiscordSnowflake(f);
+          if (dec) { discord = dec; break; }
+        }
+
+        // An @handle is the best name for a row; a Notes or comment column never is
+        let label = xHandle || '';
+        for (const f of label ? [] : fields) {
+          if (!f) continue;
+          if (rawWallet && f.includes(rawWallet)) continue;
+          if (discord && decodeDiscordSnowflake(f)?.id === discord.id) continue;
+          if (/^\d{1,4}\.?$/.test(f)) continue;
+          if (/^@?[A-Za-z0-9_]{1,15}$/.test(f) && xHandle && f.toLowerCase().replace(/^@/, '') === xHandle.slice(1).toLowerCase()) continue;
+          if (xHandle && X_URL_RE.test(f)) continue;
+          label = f.slice(0, 64);
+          break;
+        }
+        if (!label && xHandle) label = xHandle;
+        if (!label && rawWallet) label = shortAddr(rawWallet);
+        if (!label) label = `Row #${rowNum}`;
+
+        const v = validateWalletToken(rawWallet);
+        const flags = [];
+        if (extraWallets.length > 0) {
+          flags.push({
+            code: 'MULTIPLE_WALLETS_IN_ROW',
+            text: `This row listed ${foundWallets.length} wallets (only 1 wallet per person is allowed).`,
+          });
+        }
+        rows.push({
+          rowNum,
+          rawLine: line.slice(0, 260),
+          label,
+          xHandle,
+          xHandleLower: xHandle ? xHandle.toLowerCase() : '',
+          discord,
+          rawWallet,
+          wallet: v.ok ? v.normalized : rawWallet,
+          rail: v.rail,
+          walletValid: v.ok,
+          walletError: v.ok ? null : v.reason,
+          duplicateOfRow: null,
+          onchain: null,
+          wlLookup: null,
+          flags,
+          autoVerdict: 'PENDING',
+        });
+      }
+      return rows;
+    }
+
+    // =========================================================================
+    // Polite Async Fetch + Dual-Explorer Esplora + Strict EVM Mainnet Checks
+    // =========================================================================
+    async function fetchJsonRetry(url, opts = {}, retries = 1, signal = null) {
+      let lastErr = null;
+      for (let attempt = 0; attempt <= retries; attempt++) {
+        if (signal && signal.aborted) throw new Error('ABORTED');
+        const ctrl = new AbortController();
+        const timer = setTimeout(() => ctrl.abort(), 14000);
+        const onOuterAbort = () => ctrl.abort();
+        if (signal) signal.addEventListener('abort', onOuterAbort, { once: true });
+        try {
+          const res = await fetch(url, { ...opts, signal: ctrl.signal });
+          if (res.status === 404) {
+            const err404 = new Error('HTTP_404');
+            err404.status = 404;
+            throw err404;
+          }
+          if (res.status === 429 || res.status >= 500) {
+            lastErr = new Error(`HTTP_${res.status}`);
+            lastErr.status = res.status;
+            if (attempt < retries) await new Promise((r) => setTimeout(r, 600 * (attempt + 1)));
+            continue;
+          }
+          if (!res.ok) {
+            const err = new Error(`HTTP_${res.status}`);
+            err.status = res.status;
+            throw err;
+          }
+          const text = await res.text();
+          return { text, json: tryParseJson(text) };
+        } catch (err) {
+          lastErr = err;
+          if (signal && signal.aborted) throw new Error('ABORTED');
+          if (err && err.status === 404) throw err;
+          if (attempt < retries) await new Promise((r) => setTimeout(r, 500 * (attempt + 1)));
+        } finally {
+          clearTimeout(timer);
+          if (signal) signal.removeEventListener('abort', onOuterAbort);
+        }
+      }
+      throw lastErr || new Error('FETCH_FAILED');
+    }
+
+    function tryParseJson(t) {
+      try { return JSON.parse(t); } catch { return null; }
+    }
+
+    async function runPool(items, concurrency, fn) {
+      let idx = 0;
+      const workers = Array.from({ length: Math.min(concurrency, items.length) }, async () => {
+        while (idx < items.length) {
+          const cur = idx++;
+          await fn(items[cur], cur);
+        }
+      });
+      await Promise.all(workers);
+    }
+
+    async function fetchEsploraJson(subpath, signal) {
+      let lastErr = null;
+      for (let i = 0; i < BTC_EXPLORERS.length; i++) {
+        const idx = (btcExplorerIdx + i) % BTC_EXPLORERS.length;
+        const base = BTC_EXPLORERS[idx];
+        try {
+          const res = await fetchJsonRetry(`${base}${subpath}`, {}, 1, signal);
+          if (res.json !== null) {
+            btcExplorerIdx = idx;
+            return res.json;
+          }
+          lastErr = new Error('BAD_ESPLORA_JSON');
+        } catch (err) {
+          if (err && err.message === 'ABORTED') throw err;
+          lastErr = err;
+        }
+      }
+      throw lastErr || new Error('BTC_EXPLORER_UNAVAILABLE');
+    }
+
+    async function fetchBtcWalletData(addr, signal) {
+      if (!SAFE_BTC_ADDR_RE.test(addr)) throw new Error('INVALID_BTC_ADDR');
+      const info = await fetchEsploraJson(`/address/${addr}`, signal);
+      if (!info || !info.chain_stats) throw new Error('BAD_EXPLORER_PAYLOAD');
+      const cs = info.chain_stats;
+      const ms = info.mempool_stats || { tx_count: 0, funded_txo_sum: 0, spent_txo_sum: 0 };
+
+      const confirmedTxCount = safeNonNegInt(cs.tx_count);
+      const mempoolTxCount = safeNonNegInt(ms.tx_count ?? 0);
+      const fundedConfirmed = safeNonNegInt(cs.funded_txo_sum);
+      const spentConfirmed = safeNonNegInt(cs.spent_txo_sum);
+      if (
+        confirmedTxCount === null ||
+        mempoolTxCount === null ||
+        fundedConfirmed === null ||
+        spentConfirmed === null
+      ) {
+        throw new Error('MALFORMED_EXPLORER_STATS');
+      }
+
+      const fundedSats = fundedConfirmed + (safeNonNegInt(ms.funded_txo_sum ?? 0) || 0);
+      const spentSats = spentConfirmed + (safeNonNegInt(ms.spent_txo_sum ?? 0) || 0);
+      const balanceSats = fundedSats - spentSats;
+      const totalTxCount = confirmedTxCount + mempoolTxCount;
+
+      let txs = [];
+      if (confirmedTxCount > 0) {
+        const p1 = await fetchEsploraJson(`/address/${addr}/txs`, signal);
+        if (!Array.isArray(p1)) throw new Error('BAD_TXS_PAYLOAD');
+        txs = p1.filter((t) => t && t.status && t.status.confirmed && typeof t.txid === 'string' && HEX_64_RE.test(t.txid));
+        if (confirmedTxCount > 25 && txs.length > 0) {
+          const lastConfirmed = txs[txs.length - 1];
+          if (lastConfirmed) {
+            const p2 = await fetchEsploraJson(`/address/${addr}/txs/chain/${lastConfirmed.txid}`, signal);
+            if (!Array.isArray(p2)) throw new Error('BAD_TXS_PAGE2_PAYLOAD');
+            const seen = new Set(txs.map((t) => t.txid));
+            for (const t of p2) {
+              if (t && t.status && t.status.confirmed && typeof t.txid === 'string' && HEX_64_RE.test(t.txid) && !seen.has(t.txid)) {
+                txs.push(t);
+                seen.add(t.txid);
+              }
+            }
+          }
+        }
+      }
+
+      return {
+        rail: 'btc',
+        txCount: confirmedTxCount,
+        mempoolTxCount,
+        fundedSats,
+        balanceSats,
+        txs: txs.slice(0, 50),
+        error: null,
+      };
+    }
+
+    async function fetchEvmWalletData(addr, signal) {
+      if (!SAFE_EVM_ADDR_RE.test(addr)) throw new Error('INVALID_EVM_ADDR');
+      const checks = await Promise.all(
+        EVM_RPCS.map(async (rpc) => {
+          try {
+            const body = JSON.stringify([
+              { jsonrpc: '2.0', id: 1, method: 'eth_getTransactionCount', params: [addr, 'latest'] },
+              { jsonrpc: '2.0', id: 2, method: 'eth_getBalance', params: [addr, 'latest'] },
+            ]);
+            const res = await fetchJsonRetry(
+              rpc.url,
+              { method: 'POST', headers: { 'Content-Type': 'application/json' }, body },
+              1,
+              signal,
+            );
+            if (!Array.isArray(res.json)) return { id: rpc.id, mainnet: rpc.mainnet, ok: false, tx: 0, wei: 0n };
+            const txObj = res.json.find((x) => x && x.id === 1);
+            const balObj = res.json.find((x) => x && x.id === 2);
+            if (
+              !txObj || txObj.error || typeof txObj.result !== 'string' || !/^0x[0-9a-fA-F]+$/.test(txObj.result) ||
+              !balObj || balObj.error || typeof balObj.result !== 'string' || !/^0x[0-9a-fA-F]+$/.test(balObj.result)
+            ) {
+              return { id: rpc.id, mainnet: rpc.mainnet, ok: false, tx: 0, wei: 0n };
+            }
+            const tx = parseInt(txObj.result, 16);
+            const wei = BigInt(balObj.result);
+            if (!Number.isSafeInteger(tx) || tx < 0) {
+              return { id: rpc.id, mainnet: rpc.mainnet, ok: false, tx: 0, wei: 0n };
+            }
+            return { id: rpc.id, mainnet: rpc.mainnet, ok: true, tx, wei };
+          } catch {
+            return { id: rpc.id, mainnet: rpc.mainnet, ok: false, tx: 0, wei: 0n };
+          }
+        }),
+      );
+
+      const mainnetChecks = checks.filter((c) => c.mainnet);
+      if (!mainnetChecks.some((c) => c.ok)) throw new Error('EVM_MAINNET_RPC_UNAVAILABLE');
+      const mainnetTxCount = mainnetChecks.reduce((s, c) => s + (c.ok ? c.tx : 0), 0);
+      const mainnetWei = mainnetChecks.reduce((s, c) => s + (c.ok ? c.wei : 0n), 0n);
+      const testnetTxCount = checks.filter((c) => !c.mainnet).reduce((s, c) => s + (c.ok ? c.tx : 0), 0);
+      if (mainnetTxCount === 0 && mainnetChecks.some((c) => !c.ok)) {
+        throw new Error('EVM_MAINNET_PARTIAL_RPC_FAILURE');
+      }
+      return {
+        rail: 'evm',
+        txCount: mainnetTxCount,
+        testnetTxCount,
+        totalWei: mainnetWei,
+        breakdown: checks,
+        error: null,
+      };
+    }
+
+    async function fetchWlLookup(addr, signal) {
+      if (state.wlRateLimited) return null;
+      const host = window.location.hostname.toLowerCase();
+      if (host !== 'ordvibehq.com' && host !== 'www.ordvibehq.com' && host !== 'localhost' && host !== '127.0.0.1') {
+        return null;
+      }
+      try {
+        const res = await fetchJsonRetry(`/api/wl/lookup?address=${encodeURIComponent(addr)}`, {}, 0, signal);
+        return res.json;
+      } catch (err) {
+        if (err && err.status === 429) state.wlRateLimited = true;
+        return null;
+      }
+    }
+
+    // =========================================================================
+    // Core Strict Anti-Sybil Audit Runner (Zero Silent Overrides!)
+    // =========================================================================
+    function setStatus(el, msg, cls = '') {
+      el.className = 'status-bar show' + (cls ? ' ' + cls : '');
+      el.textContent = msg;
+    }
+
+    // =========================================================================
+    // X follow check (Vibe Coders collab rule): server-side, budget-capped, never cuts on a hiccup
+    // =========================================================================
+    const FOLLOW_MAX_HANDLES = 300;
+
+    async function runFollowCheck(rows, signal) {
+      // Only rows still clean on-chain: already-blocked rows never spend the follow budget
+      const withHandle = rows.filter((r) => r.xHandleLower && r.flags.length === 0);
+      const handles = [...new Set(withHandle.map((r) => r.xHandleLower.slice(1)))];
+      if (handles.length === 0) return;
+      // Until a real answer comes back, every handle row shows "Follow not checked yet" (never a silent pass)
+      for (const r of withHandle) r.follow = 'pending';
+      if (handles.length > FOLLOW_MAX_HANDLES) {
+        state.followNote = `X follow check skipped: ${handles.length} handles is over the ${FOLLOW_MAX_HANDLES} max. Check your winners only.`;
+        return;
+      }
+      setStatus($('auditStatus'), `Checking that ${handles.length} X handle${handles.length === 1 ? '' : 's'} follow @OrdVibeHQ...`);
+      let data = null;
+      let status = 0;
+      try {
+        const res = await fetch('/api/wl/check-follows', {
+          method: 'POST',
+          headers: { 'content-type': 'application/json' },
+          body: JSON.stringify({ handles }),
+          signal,
+        });
+        status = res.status;
+        data = await res.json().catch(() => null);
+      } catch (err) {
+        if (signal && signal.aborted) throw new Error('ABORTED');
+      }
+      if (status === 429) {
+        const mins = Math.max(1, Math.ceil(((data && data.retryAfterSeconds) || 600) / 60));
+        state.followNote = `X follow check is busy for you right now, try again in about ${mins} min. Wallet results below are still real.`;
+        return;
+      }
+      if (!data || !data.ok || !data.verdicts) {
+        state.followNote = 'X follow check could not run right now. Nobody was cut for follows; scan again later.';
+        return;
+      }
+      let pending = 0;
+      let budgetPending = 0;
+      for (const r of withHandle) {
+        const key = r.xHandleLower.slice(1);
+        const v = Object.prototype.hasOwnProperty.call(data.verdicts, key) ? data.verdicts[key] : null;
+        if (!v || typeof v !== 'object') { pending++; continue; }
+        if (v.status === 'ok') r.follow = 'ok';
+        else if (v.status === 'not_following') {
+          r.follow = 'no';
+          const missing = (v.missing || []).map((a) => '@' + a).join(' + ') || '@OrdVibeHQ';
+          r.flags.push({ code: 'NOT_FOLLOWING', text: `${r.xHandle} does not follow ${missing} yet. They follow, you scan again.` });
+        } else if (v.status === 'not_found') {
+          r.follow = 'no';
+          r.flags.push({ code: 'X_HANDLE_NOT_FOUND', text: `${r.xHandle} does not exist on X. Use their current handle.` });
+        } else {
+          r.follow = 'pending';
+          pending++;
+          if (v.reason === 'FOLLOW_BUDGET_EXHAUSTED') budgetPending++;
+        }
+      }
+      if (pending > 0) {
+        state.followNote = budgetPending > 0 || data.reason === 'FOLLOW_BUDGET_EXHAUSTED'
+          ? `X follow check hit today's free limit for ${pending} handle${pending === 1 ? '' : 's'}. They were not cut; scan again tomorrow or let our collab verifier check them.`
+          : `Could not confirm the X follow for ${pending} handle${pending === 1 ? '' : 's'} right now. They were not cut; scan again in a bit.`;
+      }
+    }
+
+    const GOOGLE_SHEET_URL_RE = /^https:\/\/docs\.google\.com\/spreadsheets\/(?:u\/[0-9]{1,2}\/)?d\/(?:e\/2PACX-[A-Za-z0-9_-]{20,140}|[A-Za-z0-9_-]{20,80})(?:[/?#][^\s]*)?$/i;
+    let loadingSheet = false;
+
+    function extractGoogleSheetUrl(raw) {
+      const t = String(raw || '').trim();
+      if (!t || /\s/.test(t)) return null;
+      return GOOGLE_SHEET_URL_RE.test(t) ? t : null;
+    }
+
+    async function loadGoogleSheetUrl(rawUrl) {
+      if (state.running || loadingSheet) return false;
+      const url = extractGoogleSheetUrl(rawUrl);
+      if (!url) {
+        setStatus($('auditStatus'), 'Only public Google Sheets links (https://docs.google.com/spreadsheets/d/...) are allowed.', 'bad');
+        return false;
+      }
+      loadingSheet = true;
+      const btn = $('btnLoadSheet');
+      if (btn) { btn.disabled = true; btn.textContent = 'Loading...'; }
+      setStatus($('auditStatus'), 'Pulling plain-text CSV from Google Sheets...', 'info');
+      try {
+        const res = await fetch('/api/wl/check-follows', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ action: 'fetch-sheet', url }),
+        });
+        const data = await res.json().catch(() => ({}));
+        if (!res.ok || !data.ok || typeof data.csvText !== 'string') {
+          const msgMap = {
+            SHEET_NOT_PUBLIC: 'That Google Sheet is private. In Google Sheets click Share > Anyone with the link (Viewer), then try again.',
+            SHEET_NOT_FOUND: 'Google Sheet not found. Double-check the full link.',
+            SHEET_TOO_LARGE: 'That sheet is over 256 KB. Trim it to your winners tab and try again.',
+            SHEET_EMPTY: 'That Google Sheet looks empty.',
+            SHEET_INVALID_CONTENT: 'Google did not return a plain-text CSV for that link.',
+            RATE_LIMITED: 'Too many sheet imports right now. Wait a few minutes or upload a CSV file.',
+            INVALID_GOOGLE_SHEET_URL: 'Only public Google Sheets links (https://docs.google.com/spreadsheets/d/...) are allowed.',
+          };
+          setStatus($('auditStatus'), msgMap[data.error] || `Could not load Google Sheet (${data.error || res.status}).`, 'bad');
+          return false;
+        }
+        if (state.running) return false;
+        loadListText(data.csvText, 'Google Sheet');
+        if ($('sheetUrlInput')) $('sheetUrlInput').value = '';
+        return true;
+      } catch {
+        setStatus($('auditStatus'), 'Could not reach server to fetch Google Sheet. Try again or upload a CSV.', 'bad');
+        return false;
+      } finally {
+        loadingSheet = false;
+        if (btn) { btn.disabled = false; btn.textContent = 'Load Google Sheet'; }
+      }
+    }
+
+    async function runFullAudit() {
+      if (state.running) return;
+      let rawText = $('rawInput').value;
+      const pastedSheetUrl = extractGoogleSheetUrl(rawText);
+      if (pastedSheetUrl) {
+        const ok = await loadGoogleSheetUrl(pastedSheetUrl);
+        if (!ok) return;
+        rawText = $('rawInput').value;
+      }
+      const rows = parseInputRows(rawText);
+      if (rows.length === 0) {
+        setStatus($('auditStatus'), 'Paste at least one wallet or row first (or click "Try Example").', 'warn');
+        return;
+      }
+
+      let minTx = 1;
+      try {
+        parseStrictUint($('winnerCount').value, 'How Many Winners', { min: 1, max: 5000 });
+        minTx = $('chkAllowEmpty').checked ? 0 : parseStrictUint($('minTxCount').value, 'Min Confirmed TXs', { min: 0, max: 10000 });
+      } catch (err) {
+        setStatus($('auditStatus'), err.message, 'bad');
+        return;
+      }
+
+      const doOnchain = $('chkOnchain').checked;
+      const doDiscordBurst = $('chkDiscordBurst').checked;
+      const doWlLookup = $('chkWlLookup').checked;
+      const doFollow = $('chkFollow').checked;
+      state.followNote = '';
+
+      state.running = true;
+      state.abortCtrl = new AbortController();
+      state.rows = rows;
+      state.ignoredPublicServices = [];
+      state.wlRateLimited = false;
+      state.commitment = null;
+      state.commitmentWasFutureBlock = false;
+      state.drawResult = null;
+      state.drawBlockSource = null;
+      state.drawConfirmations = null;
+      state.auditedAtIso = new Date().toISOString();
+
+      $('btnRunAudit').disabled = true;
+      $('btnStopAudit').classList.remove('hidden');
+      $('resultsWrap').classList.add('hidden');
+      $('rngProofWrap').classList.add('hidden');
+      $('rngStatus').className = 'status-bar';
+
+      const signal = state.abortCtrl.signal;
+
+      try {
+        const firstByWallet = new Map();
+        const firstByHandle = new Map();
+        const firstByDiscord = new Map();
+        const uniqueValidRows = [];
+
+        for (const r of rows) {
+          if (!r.walletValid) {
+            r.flags.push({ code: 'INVALID_WALLET', text: r.walletError });
+            r.autoVerdict = 'CUT';
+            continue;
+          }
+          if (firstByWallet.has(r.wallet)) {
+            const firstRow = firstByWallet.get(r.wallet);
+            r.duplicateOfRow = firstRow.rowNum;
+            r.flags.push({
+              code: 'DUPLICATE_WALLET',
+              text: `Exact same wallet as Row #${firstRow.rowNum} (${firstRow.label}). Merged to 1 slot max.`,
+            });
+            r.autoVerdict = 'DEDUPED';
+            continue;
+          }
+          firstByWallet.set(r.wallet, r);
+
+          if (r.xHandleLower) {
+            if (firstByHandle.has(r.xHandleLower)) {
+              const firstRow = firstByHandle.get(r.xHandleLower);
+              r.flags.push({
+                code: 'DUPLICATE_X_HANDLE',
+                text: `Same X handle (${r.xHandle}) already entered on Row #${firstRow.rowNum} with a different wallet.`,
+              });
+            } else {
+              firstByHandle.set(r.xHandleLower, r);
+            }
+          }
+
+          if (r.discord) {
+            if (firstByDiscord.has(r.discord.id)) {
+              const firstRow = firstByDiscord.get(r.discord.id);
+              r.flags.push({
+                code: 'DUPLICATE_DISCORD_ID',
+                text: `Same Discord account (${r.discord.id}) already entered on Row #${firstRow.rowNum} with a different wallet.`,
+              });
+            } else {
+              firstByDiscord.set(r.discord.id, r);
+            }
+          }
+
+          uniqueValidRows.push(r);
+        }
+
+        // Discord creation burst check (grouped cleanly)
+        if (doDiscordBurst) {
+          const withDiscord = uniqueValidRows
+            .filter((r) => r.discord)
+            .sort((a, b) => a.discord.createdAtMs - b.discord.createdAtMs);
+          let cStart = 0;
+          while (cStart < withDiscord.length) {
+            let cEnd = cStart;
+            while (
+              cEnd + 1 < withDiscord.length &&
+              withDiscord[cEnd + 1].discord.createdAtMs - withDiscord[cEnd].discord.createdAtMs <= DISCORD_BURST_MS
+            ) {
+              cEnd++;
+            }
+            if (cEnd > cStart) {
+              const cluster = withDiscord.slice(cStart, cEnd + 1);
+              const distinctIds = new Set(cluster.map((x) => x.discord.id));
+              if (distinctIds.size >= 2) {
+                const spanMs = cluster[cluster.length - 1].discord.createdAtMs - cluster[0].discord.createdAtMs;
+                const mins = Math.floor(spanMs / 60000);
+                const secs = Math.floor((spanMs % 60000) / 1000);
+                for (const member of cluster) {
+                  const peers = cluster.filter((p) => p !== member).map((p) => p.label).slice(0, 4).join(', ');
+                  member.flags.push({
+                    code: 'DISCORD_BURST',
+                    text: `Discord account created on ${member.discord.createdAtIso.slice(0, 19).replace('T', ' ')} UTC — within ${mins}m ${secs}s of: ${peers}.`,
+                  });
+                }
+              }
+            }
+            cStart = cEnd + 1;
+          }
+        }
+
+        // Live On-Chain Audit
+        if (doOnchain && uniqueValidRows.length > 0) {
+          let done = 0;
+          setStatus($('auditStatus'), `Checking ${uniqueValidRows.length} unique wallets on Bitcoin & EVM (0 / ${uniqueValidRows.length})...`);
+
+          await runPool(uniqueValidRows, 2, async (row) => {
+            try {
+              if (row.rail === 'btc') row.onchain = await fetchBtcWalletData(row.wallet, signal);
+              else if (row.rail === 'evm') row.onchain = await fetchEvmWalletData(row.wallet, signal);
+            } catch (err) {
+              if (err && err.message === 'ABORTED') throw err;
+              row.onchain = { rail: row.rail, txCount: null, error: err ? err.message : 'RPC_ERROR' };
+              row.flags.push({
+                code: 'UNVERIFIED_ONCHAIN',
+                text: `Blockchain lookup failed (${row.onchain.error}). Blocked until verified.`,
+              });
+            }
+
+            if (doWlLookup) row.wlLookup = await fetchWlLookup(row.wallet, signal);
+
+            done++;
+            setStatus($('auditStatus'), `Checking ${uniqueValidRows.length} unique wallets on Bitcoin & EVM (${done} / ${uniqueValidRows.length})...`);
+            if (!signal.aborted) await new Promise((r) => setTimeout(r, 150));
+          });
+
+          const btcRows = uniqueValidRows.filter((r) => r.rail === 'btc' && r.onchain && !r.onchain.error);
+          const btcSet = new Map(btcRows.map((r) => [r.wallet, r]));
+          const directPairs = new Map();
+          const coSpendMap = new Map();
+          const funderMap = new Map();
+          const consolidationMap = new Map();
+
+          for (const row of uniqueValidRows) {
+            if (!row.onchain || row.onchain.error) continue;
+            if (row.rail === 'btc') {
+              if (row.onchain.txCount === 0 && minTx > 0) {
+                row.flags.push({
+                  code: 'ZERO_TX_BURNER',
+                  text: row.onchain.mempoolTxCount > 0
+                    ? `Brand-new wallet with 0 confirmed Bitcoin transactions (${row.onchain.mempoolTxCount} unconfirmed ignored).`
+                    : 'Brand-new empty Bitcoin wallet (0 transactions ever).',
+                });
+              } else if (row.onchain.txCount < minTx) {
+                row.flags.push({ code: 'LOW_TX_COUNT', text: `Only ${row.onchain.txCount} confirmed Bitcoin TXs (minimum required: ${minTx}).` });
+              }
+            } else if (row.rail === 'evm') {
+              if (row.onchain.txCount === 0 && minTx > 0) {
+                row.flags.push({
+                  code: 'ZERO_ACTIVITY_EVM',
+                  text: row.onchain.testnetTxCount > 0
+                    ? '0 real mainnet transactions (free testnet dust does not pass).'
+                    : 'Empty wallet with 0 transactions on Ethereum & Arbitrum mainnet.',
+                });
+              } else if (row.onchain.txCount < minTx) {
+                row.flags.push({ code: 'LOW_TX_COUNT', text: `Only ${row.onchain.txCount} mainnet TXs (minimum required: ${minTx}).` });
+              }
+            }
+          }
+
+          for (const row of btcRows) {
+            for (const tx of row.onchain.txs || []) {
+              if (!tx || typeof tx.txid !== 'string' || !HEX_64_RE.test(tx.txid)) continue;
+              const vins = Array.isArray(tx.vin) ? tx.vin : [];
+              const vouts = Array.isArray(tx.vout) ? tx.vout : [];
+
+              const inAddrs = new Set();
+              for (const vin of vins) {
+                const a = vin && vin.prevout && vin.prevout.scriptpubkey_address;
+                if (typeof a === 'string' && SAFE_BTC_ADDR_RE.test(a)) inAddrs.add(a);
+              }
+              const outMap = new Map();
+              for (const vout of vouts) {
+                const a = vout && vout.scriptpubkey_address;
+                if (typeof a === 'string' && SAFE_BTC_ADDR_RE.test(a)) {
+                  const val = safeNonNegInt(vout.value);
+                  if (val === null) throw new Error('Bitcoin output amount unavailable. Retry the scan.');
+                  outMap.set(a, (outMap.get(a) || 0) + val);
+                }
+              }
+
+              // Co-spend evidence for review, capped at 40 unique inputs and 60 vins.
+              const batchIn = [];
+              for (const a of inAddrs) if (btcSet.has(a)) batchIn.push(a);
+              if (batchIn.length >= 2 && inAddrs.size <= 40 && vins.length <= 60 && vouts.length <= 100) {
+                if (!coSpendMap.has(tx.txid)) coSpendMap.set(tx.txid, new Set());
+                for (const a of batchIn) coSpendMap.get(tx.txid).add(a);
+              }
+
+              // Direct transfer between two entrants (catches 1-to-1 and batch dispersals, skips >50-output airdrops)
+              if (vins.length <= 40 && vouts.length <= 50) {
+                for (const src of batchIn) {
+                  for (const [dst, sats] of outMap.entries()) {
+                    if (inAddrs.has(dst) || !btcSet.has(dst) || sats <= MIN_REAL_BTC_TRANSFER_SATS) continue;
+                    const pairKey = [src, dst].sort().join('|');
+                    if (!directPairs.has(pairKey)) directPairs.set(pairKey, new Map());
+                    if (!directPairs.get(pairKey).has(tx.txid)) {
+                      directPairs.get(pairKey).set(tx.txid, {
+                        from: btcSet.get(src),
+                        to: btcSet.get(dst),
+                        txid: tx.txid,
+                        sats,
+                      });
+                    }
+                  }
+                }
+              }
+
+              // Shared external funder/fee wallet (skips >100-output airdrops, >20-input CoinJoin, and atomic PSBT counterparties)
+              const batchOut = [];
+              for (const a of outMap.keys()) if (btcSet.has(a)) batchOut.push(a);
+              const isLikelyPsbtSwap = inAddrs.size >= 2 && batchIn.length >= 1 && batchOut.length >= 1;
+              if (batchOut.length >= 1 && vouts.length <= 100 && vins.length <= 20) {
+                for (const ext of inAddrs) {
+                  if (btcSet.has(ext)) continue;
+                  if (isLikelyPsbtSwap && outMap.has(ext)) continue;
+                  if (!funderMap.has(ext)) funderMap.set(ext, new Map());
+                  const m = funderMap.get(ext);
+                  for (const bw of batchOut) {
+                    const sats = outMap.get(bw) || 0;
+                    // Airdrops count as activity, not common ownership. Ignore change too.
+                    if (inAddrs.has(bw) || sats <= MIN_REAL_BTC_TRANSFER_SATS) continue;
+                    const prev = m.get(bw);
+                    if (!prev) m.set(bw, { txids: new Set([tx.txid]), maxSats: sats });
+                    else { prev.txids.add(tx.txid); if (sats > prev.maxSats) prev.maxSats = sats; }
+                  }
+                }
+              }
+
+              // Shared external consolidation wallet (up to 12-output sweeps, skips PSBT swaps & <5,000 sat dust/royalties)
+              if (batchIn.length >= 1 && vouts.length <= 12 && !isLikelyPsbtSwap) {
+                for (const [extOut, destSats] of outMap.entries()) {
+                  if (btcSet.has(extOut) || inAddrs.has(extOut) || destSats < MIN_CONSOL_SWEEP_SATS) continue;
+                  if (!consolidationMap.has(extOut)) consolidationMap.set(extOut, new Map());
+                  const m = consolidationMap.get(extOut);
+                  for (const bw of batchIn) {
+                    const prev = m.get(bw);
+                    if (!prev) m.set(bw, { txids: new Set([tx.txid]), maxSats: destSats });
+                    else { prev.txids.add(tx.txid); if (destSats > prev.maxSats) prev.maxSats = destSats; }
+                  }
+                }
+              }
+            }
+          }
+          // Free raw TX payloads once graph maps are built (prevents browser RAM bloat on 100+ wallet sheets)
+          for (const row of btcRows) {
+            if (row.onchain) row.onchain.txs = [];
+          }
+
+          for (const [txid, addrSet] of coSpendMap.entries()) {
+            const members = Array.from(addrSet).map((w) => btcSet.get(w)).filter(Boolean);
+            for (const m of members) {
+              const others = members.filter((x) => x !== m).map((x) => x.label).join(', ');
+              m.flags.push({
+                code: 'CO_SPEND_SYBIL',
+                text: `Spent inputs in the same Bitcoin transaction as ${others}. Check the transaction before deciding.`,
+                txid,
+              });
+            }
+          }
+
+          for (const txMap of directPairs.values()) {
+            const list = Array.from(txMap.values());
+            const a = list[0].from;
+            const b = list[0].to;
+            const firstTx = list[0];
+            a.flags.push({
+              code: 'DIRECT_TRANSFER',
+              text: `Sent or received Bitcoin directly with ${b.label} (${list.length} direct TX${list.length > 1 ? 's' : ''}, e.g. ${firstTx.sats.toLocaleString()} sats).`,
+              txid: firstTx.txid,
+            });
+            b.flags.push({
+              code: 'DIRECT_TRANSFER',
+              text: `Sent or received Bitcoin directly with ${a.label} (${list.length} direct TX${list.length > 1 ? 's' : ''}, e.g. ${firstTx.sats.toLocaleString()} sats).`,
+              txid: firstTx.txid,
+            });
+          }
+
+          const externalChecks = [];
+          for (const [extAddr, bwMap] of funderMap.entries()) {
+            if (bwMap.size >= 2) externalChecks.push({ kind: 'funder', extAddr, bwMap });
+          }
+          for (const [extAddr, bwMap] of consolidationMap.entries()) {
+            if (bwMap.size >= 2) externalChecks.push({ kind: 'consolidation', extAddr, bwMap });
+          }
+          for (const [extAddr, fundedMap] of funderMap.entries()) {
+            const drainedMap = consolidationMap.get(extAddr);
+            if (!drainedMap) continue;
+            const merged = new Map();
+            for (const [w, entry] of fundedMap.entries()) merged.set(w, { txids: new Set(entry.txids), maxSats: entry.maxSats });
+            for (const [w, entry] of drainedMap.entries()) {
+              if (!merged.has(w)) merged.set(w, { txids: new Set(entry.txids), maxSats: entry.maxSats });
+              else {
+                const cur = merged.get(w);
+                for (const t of entry.txids) cur.txids.add(t);
+                if (entry.maxSats > cur.maxSats) cur.maxSats = entry.maxSats;
+              }
+            }
+            if (merged.size < 2) continue;
+            let distinctRelay = false;
+            for (const fw of fundedMap.keys()) {
+              for (const dw of drainedMap.keys()) {
+                if (fw !== dw) { distinctRelay = true; break; }
+              }
+              if (distinctRelay) break;
+            }
+            if (distinctRelay) externalChecks.push({ kind: 'relay', extAddr, bwMap: merged });
+          }
+
+          if (externalChecks.length > 0) {
+            const uniqueExtAddrs = Array.from(new Set(externalChecks.map((x) => x.extAddr)));
+            const extTxCache = new Map();
+            setStatus($('auditStatus'), `Checking ${uniqueExtAddrs.length} shared wallet(s) to separate personal farms from public exchanges...`);
+            await runPool(uniqueExtAddrs, 2, async (extAddr) => {
+              try {
+                if (!SAFE_BTC_ADDR_RE.test(extAddr)) throw new Error('BAD_ADDR');
+                const info = await fetchEsploraJson(`/address/${extAddr}`, signal);
+                const cTx = info && info.chain_stats ? safeNonNegInt(info.chain_stats.tx_count) : null;
+                if (cTx === null) throw new Error('BAD_STATS');
+                extTxCache.set(extAddr, { ok: true, txCount: cTx });
+              } catch (err) {
+                if (err && err.message === 'ABORTED') throw err;
+                extTxCache.set(extAddr, { ok: false, error: err ? err.message : 'LOOKUP_FAILED' });
+              }
+              if (!signal.aborted) await new Promise((r) => setTimeout(r, 150));
+            });
+
+            const blockedExtAddrs = new Set();
+            const candidateIgnored = new Map();
+            for (const item of externalChecks) {
+              const res = extTxCache.get(item.extAddr) || { ok: false, error: 'LOOKUP_FAILED' };
+              const linkedRows = Array.from(item.bwMap.keys()).map((w) => btcSet.get(w)).filter(Boolean);
+              const linkedNames = linkedRows.map((r) => r.label).join(', ');
+              const realValCount = Array.from(item.bwMap.values()).filter((v) => v.maxSats > MIN_REAL_BTC_TRANSFER_SATS).length;
+              const hubLimit = linkedRows.length >= 4 && realValCount >= 4 ? LARGE_FARM_HUB_TX_THRESHOLD : PUBLIC_SERVICE_TX_THRESHOLD;
+              if (!res.ok) {
+                blockedExtAddrs.add(item.extAddr);
+                for (const lr of linkedRows) {
+                  const entry = item.bwMap.get(lr.wallet);
+                  const sampleTx = entry ? Array.from(entry.txids)[0] || null : null;
+                  lr.flags.push({
+                    code: item.kind === 'funder' ? 'SHARED_FUNDER_UNVERIFIED' : item.kind === 'relay' ? 'SHARED_PRIVATE_RELAY_UNVERIFIED' : 'SHARED_CONSOLIDATION_UNVERIFIED',
+                    text: `Shares a ${item.kind === 'funder' ? 'fee/funding' : item.kind === 'relay' ? 'relay' : 'destination'} wallet with ${linkedNames} (could not confirm exchange status, blocked for safety).`,
+                    addr: item.extAddr,
+                    txid: sampleTx,
+                  });
+                }
+              } else if (res.txCount >= hubLimit) {
+                if (!candidateIgnored.has(item.extAddr)) {
+                  candidateIgnored.set(item.extAddr, { addr: item.extAddr, txCount: res.txCount, wallets: linkedRows.length });
+                }
+              } else {
+                blockedExtAddrs.add(item.extAddr);
+                for (const lr of linkedRows) {
+                  const entry = item.bwMap.get(lr.wallet);
+                  const sampleTx = entry ? Array.from(entry.txids)[0] || null : null;
+                  lr.flags.push({
+                    code: item.kind === 'funder' ? 'SHARED_FUNDER' : item.kind === 'relay' ? 'SHARED_PRIVATE_RELAY' : 'SHARED_CONSOLIDATION',
+                    text: item.kind === 'funder'
+                      ? `Funded or paid fees from the same private wallet (${res.txCount} TXs) as: ${linkedNames}.`
+                      : item.kind === 'relay'
+                        ? `Moved BTC through the same private relay wallet (${res.txCount} TXs) connecting: ${linkedNames}.`
+                        : `Sent funds to the same private master wallet (${res.txCount} TXs) as: ${linkedNames}.`,
+                    addr: item.extAddr,
+                    txid: sampleTx,
+                  });
+                }
+              }
+            }
+            for (const [extAddr, info] of candidateIgnored.entries()) {
+              if (!blockedExtAddrs.has(extAddr)) state.ignoredPublicServices.push(info);
+            }
+          }
+        }
+
+        if (doFollow) await runFollowCheck(uniqueValidRows, signal);
+
+        for (const r of uniqueValidRows) {
+          r.autoVerdict = r.flags.length === 0 ? 'CLEAN' : 'CUT';
+        }
+
+        $('drawIdInput').value = slugify($('collabName').value);
+        renderAuditResults();
+
+        const cleanCount = state.rows.filter((r) => r.autoVerdict === 'CLEAN').length;
+        const cutCount = state.rows.filter((r) => r.autoVerdict === 'CUT').length;
+        const dupCount = state.rows.filter((r) => r.autoVerdict === 'DEDUPED').length;
+        const followCut = state.rows.filter((r) => r.autoVerdict === 'CUT' && r.follow === 'no').length;
+        const followMsg = followCut > 0 ? ` ${followCut} blocked by the X follow rule (they follow @OrdVibeHQ, you scan again).` : '';
+        setStatus(
+          $('auditStatus'),
+          `Done! Found ${cleanCount} real clean wallet${cleanCount === 1 ? '' : 's'}, blocked ${cutCount} wallet${cutCount === 1 ? '' : 's'}, merged ${dupCount} duplicate${dupCount === 1 ? '' : 's'}.${followMsg}${state.followNote ? ' ' + state.followNote : ''}`,
+          cutCount > 0 || state.followNote ? 'warn' : 'ok',
+        );
+      } catch (err) {
+        if (err && err.message === 'ABORTED') setStatus($('auditStatus'), 'Check stopped.', 'warn');
+        else setStatus($('auditStatus'), `Error: ${err ? err.message : 'Unknown error'}`, 'bad');
+      } finally {
+        state.running = false;
+        state.abortCtrl = null;
+        $('btnRunAudit').disabled = false;
+        $('btnStopAudit').classList.add('hidden');
+      }
+    }
+
+    // =========================================================================
+    // Render Live Results (Plain English + Zero Overrides!)
+    // =========================================================================
+    function formatOnchainCell(row) {
+      if (!row.onchain) return '<span class="dim">Format checked</span>';
+      if (row.onchain.error) return `<span class="badge bad">${escHtml(row.onchain.error)}</span>`;
+      const wlTag = row.wlLookup && row.wlLookup.collab && row.wlLookup.collab.eligible
+        ? ' <span class="badge btc">Already on WL</span>'
+        : '';
+      if (row.rail === 'btc') {
+        const btc = (row.onchain.fundedSats / 1e8).toFixed(4);
+        const bal = escHtml(row.onchain.balanceSats.toLocaleString());
+        const txs = escHtml(row.onchain.txCount.toLocaleString());
+        return `<span class="mono">${txs} TXs</span><div class="dim">${bal} sats bal · ${escHtml(btc)} BTC total${wlTag}</div>`;
+      }
+      if (row.rail === 'evm') {
+        const active = (row.onchain.breakdown || [])
+          .filter((b) => b.ok && (b.tx > 0 || b.wei > 0n))
+          .map((b) => `${b.id}: ${b.tx} TXs`)
+          .join(' · ') || '0 mainnet TXs';
+        const txs = escHtml(row.onchain.txCount.toLocaleString());
+        return `<span class="mono">${txs} Mainnet TXs</span><div class="dim">${escHtml(active)}${wlTag}</div>`;
+      }
+      return '<span class="dim">—</span>';
+    }
+
+    function formatWalletLink(row) {
+      if (!row.wallet) return '<span class="dim">None</span>';
+      const url = row.rail === 'btc'
+        ? safeMempoolAddrUrl(row.wallet)
+        : safeEvmExplorerUrl(row.wallet, row.onchain && row.onchain.breakdown);
+      if (url) {
+        return `<a class="mono" href="${escHtml(url)}" target="_blank" rel="noopener noreferrer" title="${escHtml(row.wallet)}">${escHtml(shortAddr(row.wallet))}</a>`;
+      }
+      return `<span class="mono muted">${escHtml(shortAddr(row.wallet))}</span>`;
+    }
+
+    function formatReasonsHtml(row) {
+      return '<div class="reason-list">' + row.flags.map((f) => {
+        let extra = '';
+        const txUrl = f.txid ? safeMempoolTxUrl(f.txid) : null;
+        if (txUrl) extra += ` <a class="mono" href="${escHtml(txUrl)}" target="_blank" rel="noopener noreferrer">View TX &rarr;</a>`;
+        const addrUrl = f.addr ? safeMempoolAddrUrl(f.addr) : null;
+        if (addrUrl) extra += ` <a class="mono" href="${escHtml(addrUrl)}" target="_blank" rel="noopener noreferrer">View Shared Wallet &rarr;</a>`;
+        if (f.code === 'NOT_FOLLOWING') {
+          extra += ' <a class="mono" href="https://x.com/intent/follow?screen_name=OrdVibeHQ" target="_blank" rel="noopener noreferrer">Follow @OrdVibeHQ &nearr;</a>';
+        } else if (f.code === 'ZERO_ACTIVITY_EVM') {
+          extra += ' <span class="dim">(Using a fresh burner? Link via <a class="mono" href="https://delegate.xyz" target="_blank" rel="noopener noreferrer">Delegate.xyz &nearr;</a> or <a class="mono" href="https://warm.xyz" target="_blank" rel="noopener noreferrer">Warm.xyz &nearr;</a> so /collab auto-approves it.)</span>';
+        }
+        return `<div class="reason-item"><span class="badge bad" style="font-size:9.5px;padding:2px 7px;margin-right:6px">${escHtml(friendlyFlagLabel(f.code))}</span>${escHtml(f.text)}${extra}</div>`;
+      }).join('') + '</div>';
+    }
+
+    function renderAuditResults() {
+      $('resultsWrap').classList.remove('hidden');
+
+      const cleanRows = state.rows.filter((r) => r.autoVerdict === 'CLEAN');
+      const cutRows = state.rows.filter((r) => r.autoVerdict === 'CUT');
+      const dedupRows = state.rows.filter((r) => r.autoVerdict === 'DEDUPED');
+      let cap = 10;
+      try { cap = parseStrictUint($('winnerCount').value, 'How Many Winners', { min: 1, max: 5000 }); } catch {}
+
+      $('kpiClean').textContent = String(cleanRows.length);
+      $('kpiCleanSub').textContent = `${cleanRows.length * 2} free mints @ 2/wallet`;
+      $('kpiCut').textContent = String(cutRows.length);
+      $('kpiDedup').textContent = String(dedupRows.length);
+      if (cleanRows.length <= cap) {
+        $('kpiOpen').textContent = `${cleanRows.length} / ${cap}`;
+        $('kpiOpenSub').textContent = `${cap - cleanRows.length} spot(s) left open`;
+      } else {
+        $('kpiOpen').textContent = `${cleanRows.length} -> ${cap}`;
+        $('kpiOpenSub').textContent = 'Use Step 3 Bitcoin Draw below';
+      }
+
+      if (state.ignoredPublicServices.length > 0) {
+        const msg = 'Note: Safely ignored high-volume public exchanges & marketplaces (not sybils): ' +
+          state.ignoredPublicServices.map((s) => `${shortAddr(s.addr)} (${s.txCount.toLocaleString()} TXs)`).join(', ');
+        setStatus($('serviceNotes'), msg, '');
+      } else {
+        $('serviceNotes').className = 'status-bar';
+      }
+
+      $('cleanCountTitle').textContent = String(cleanRows.length);
+      $('cleanTbody').innerHTML = cleanRows.length === 0
+        ? '<tr><td colspan="6" class="dim">No clean wallets passed.</td></tr>'
+        : cleanRows.map((r, i) => `
+          <tr>
+            <td class="mono muted">${i + 1}</td>
+            <td>
+              <strong>${escHtml(r.label)}</strong>
+              ${r.xHandle && r.xHandle !== r.label ? `<div class="dim">${escHtml(r.xHandle)}</div>` : ''}
+              ${r.discord ? `<div class="dim">Discord joined ${escHtml(r.discord.createdAtIso.slice(0, 10))}</div>` : ''}
+            </td>
+            <td><span class="badge ${r.rail === 'btc' ? 'btc' : 'ok'}">${escHtml(r.rail.toUpperCase())}</span></td>
+            <td>${formatWalletLink(r)}</td>
+            <td>${formatOnchainCell(r)}</td>
+            <td>
+              <span class="badge ok">Real Wallet</span>
+              ${r.follow === 'ok' ? '<div class="dim">Follows @OrdVibeHQ</div>' : r.follow === 'pending' ? '<div class="dim">Follow not checked yet</div>' : ''}
+            </td>
+          </tr>`).join('');
+
+      const flaggedAll = [...cutRows, ...dedupRows];
+      $('cutCountTitle').textContent = String(flaggedAll.length);
+      $('cutTbody').innerHTML = flaggedAll.length === 0
+        ? '<tr><td colspan="5" class="dim">Zero fake or duplicate wallets caught. Clean list!</td></tr>'
+        : flaggedAll.map((r) => {
+          const isDup = r.autoVerdict === 'DEDUPED';
+          return `
+            <tr>
+              <td class="mono muted">#${r.rowNum}</td>
+              <td>
+                <strong>${escHtml(r.label)}</strong>
+                ${r.xHandle && r.xHandle !== r.label ? `<div class="dim">${escHtml(r.xHandle)}</div>` : ''}
+              </td>
+              <td>${formatWalletLink(r)}</td>
+              <td>${formatReasonsHtml(r)}</td>
+              <td><span class="badge ${isDup ? 'warn' : 'bad'}">${isDup ? 'Duplicate (1 Slot)' : 'Blocked'}</span></td>
+            </tr>`;
+        }).join('');
+    }
+
+    // =========================================================================
+    // Bit-Identical VIBE-CODERS-BTC-BLOCK-RNG-V1 + External Verifier
+    // =========================================================================
+    const utf8Enc = new TextEncoder();
+
+    function compareUtf8Bytes(a, b) {
+      const ba = utf8Enc.encode(a);
+      const bb = utf8Enc.encode(b);
+      const len = Math.min(ba.length, bb.length);
+      for (let i = 0; i < len; i++) if (ba[i] !== bb[i]) return ba[i] - bb[i];
+      return ba.length - bb.length;
+    }
+
+    function bytesToHex(bytes) {
+      let out = '';
+      for (let i = 0; i < bytes.length; i++) out += bytes[i].toString(16).padStart(2, '0');
+      return out;
+    }
+
+    async function sha256Bytes(input) {
+      const buf = typeof input === 'string' ? utf8Enc.encode(input) : input;
+      const digest = await crypto.subtle.digest('SHA-256', buf);
+      return new Uint8Array(digest);
+    }
+
+    async function sha256Hex(input) {
+      return bytesToHex(await sha256Bytes(input));
+    }
+
+    function validateStrictDrawId(raw) {
+      if (typeof raw !== 'string') throw new Error('Giveaway ID must be a single line of text.');
+      if (FORBIDDEN_CHARS_RE.test(raw) || LONE_SURROGATE_RE.test(raw)) {
+        throw new Error('Giveaway ID contains hidden or invalid characters.');
+      }
+      const trimmed = raw.normalize('NFC').trim();
+      if (!trimmed) throw new Error('Giveaway ID cannot be empty.');
+      return trimmed;
+    }
+
+    async function computeCommitmentSha256Browser(core) {
+      return sha256Hex(JSON.stringify({
+        protocol: core.protocol,
+        drawId: core.drawId,
+        targetBlockHeight: core.targetBlockHeight,
+        winnerCount: core.winnerCount,
+        normalizeMode: core.normalizeMode,
+        entryCount: core.entryCount,
+        entriesSha256: core.entriesSha256,
+      }));
+    }
+
+    async function buildCommitmentManifest() {
+      const cleanRows = state.rows.filter((r) => r.autoVerdict === 'CLEAN');
+      if (cleanRows.length === 0) throw new Error('No real clean wallets available for draw.');
+      const drawId = validateStrictDrawId($('drawIdInput').value);
+      const targetBlockHeight = parseStrictUint($('blockHeightInput').value, 'Bitcoin Block Number', { min: 0, max: 100000000 });
+      const winnerCount = parseStrictUint($('winnerCount').value, 'How Many Winners', { min: 1, max: 5000 });
+
+      const unique = Array.from(new Set(cleanRows.map((r) => r.wallet.normalize('NFC')))).sort(compareUtf8Bytes);
+      const entriesSha256 = await sha256Hex(JSON.stringify(unique));
+      const core = {
+        protocol: PROTOCOL_VERSION,
+        drawId,
+        targetBlockHeight,
+        winnerCount,
+        normalizeMode: 'raw',
+        entryCount: unique.length,
+        entriesSha256,
+      };
+      const commitmentSha256 = await computeCommitmentSha256Browser(core);
+
+      return {
+        ...core,
+        commitmentSha256,
+        duplicatesRemoved: 0,
+        blanksSkipped: 0,
+        createdAtIso: new Date().toISOString(),
+        canonicalEntries: unique,
+      };
+    }
+
+    async function fetchDualExplorerBlockHash(height) {
+      let mRes, bRes;
+      try {
+        [mRes, bRes] = await Promise.all([
+          fetchJsonRetry(`https://mempool.space/api/block-height/${height}`, {}, 1),
+          fetchJsonRetry(`https://blockstream.info/api/block-height/${height}`, {}, 1),
+        ]);
+      } catch (err) {
+        if (err && err.status === 404) {
+          throw new Error(`Bitcoin Block #${height} has not been mined yet! That's good — post your Lock Code on X now, and click "2. Pick Winners" once Block #${height} mines.`);
+        }
+        throw err;
+      }
+      const h1 = mRes.text.trim().toLowerCase();
+      const h2 = bRes.text.trim().toLowerCase();
+      if (!HEX_64_RE.test(h1) || !HEX_64_RE.test(h2)) {
+        throw new Error(`Block #${height} is not mined yet. Wait for it to mine before picking winners.`);
+      }
+      if (h1 !== h2) {
+        throw new Error(`Explorer mismatch on Block #${height}: mempool=${h1} vs blockstream=${h2}`);
+      }
+      if (!h1.startsWith('00000000')) {
+        throw new Error(`Invalid Bitcoin mainnet Proof-of-Work hash: ${h1}`);
+      }
+      return h1;
+    }
+
+    async function executeBtcBlockDraw(commitment, blockHash) {
+      const preimage = [
+        PROTOCOL_VERSION,
+        `drawId:${commitment.drawId}`,
+        `blockHeight:${commitment.targetBlockHeight}`,
+        `blockHash:${blockHash}`,
+        `entriesSha256:${commitment.entriesSha256}`,
+      ].join('\n');
+      const seedBytes = await sha256Bytes(preimage);
+      const seedSha256 = bytesToHex(seedBytes);
+
+      let counter = 0n;
+      async function nextUint256() {
+        const buf = new Uint8Array(40);
+        buf.set(seedBytes, 0);
+        new DataView(buf.buffer).setBigUint64(32, counter, false);
+        counter += 1n;
+        const digest = await sha256Bytes(buf);
+        return BigInt('0x' + bytesToHex(digest));
+      }
+
+      async function nextIntBelow(bound) {
+        if (bound === 1) return 0;
+        const bigBound = BigInt(bound);
+        const limit = TWO_256 - (TWO_256 % bigBound);
+        while (true) {
+          const val = await nextUint256();
+          if (val < limit) return Number(val % bigBound);
+        }
+      }
+
+      const pool = commitment.canonicalEntries.slice();
+      const n = pool.length;
+      const k = Math.min(commitment.winnerCount, n);
+      const winners = [];
+
+      for (let i = 0; i < k; i++) {
+        const offset = await nextIntBelow(n - i);
+        const tmp = pool[i];
+        pool[i] = pool[i + offset];
+        pool[i + offset] = tmp;
+        winners.push({ rank: i + 1, entry: pool[i] });
+      }
+
+      const winnersSha256 = await sha256Hex(JSON.stringify(winners.map((w) => w.entry)));
+
+      return {
+        protocol: PROTOCOL_VERSION,
+        drawId: commitment.drawId,
+        targetBlockHeight: commitment.targetBlockHeight,
+        blockHash,
+        normalizeMode: commitment.normalizeMode,
+        requestedWinnerCount: commitment.winnerCount,
+        selectedWinnerCount: winners.length,
+        allEntrantsPromoted: n <= commitment.winnerCount,
+        entryCount: n,
+        entriesSha256: commitment.entriesSha256,
+        seedSha256,
+        prngBlocksConsumed: Number(counter),
+        winnersSha256,
+        drawnAtIso: new Date().toISOString(),
+        winners,
+      };
+    }
+
+    async function verifyExternalDrawFiles(commitText, resultText, expectedLockCodeRaw) {
+      const errors = [];
+      let commit, result;
+      try { commit = JSON.parse(commitText); } catch { return { ok: false, errors: ['commitment.json is not valid JSON.'] }; }
+      try { result = JSON.parse(resultText); } catch { return { ok: false, errors: ['result.json is not valid JSON.'] }; }
+
+      if (!commit || typeof commit !== 'object' || Array.isArray(commit)) errors.push('commitment.json must be a JSON object.');
+      if (!result || typeof result !== 'object' || Array.isArray(result)) errors.push('result.json must be a JSON object.');
+      if (errors.length > 0) return { ok: false, errors };
+
+      if (commit.protocol !== PROTOCOL_VERSION) errors.push(`Wrong commitment protocol: ${commit.protocol}`);
+      if (result.protocol !== PROTOCOL_VERSION) errors.push(`Wrong result protocol: ${result.protocol}`);
+      if (!Array.isArray(commit.canonicalEntries) || commit.canonicalEntries.length === 0) {
+        errors.push('commitment.json is missing canonicalEntries array.');
+        return { ok: false, errors };
+      }
+
+      // Verify canonical entries hash & sort order
+      const sorted = Array.from(new Set(commit.canonicalEntries.map((x) => String(x).normalize('NFC')))).sort(compareUtf8Bytes);
+      if (JSON.stringify(sorted) !== JSON.stringify(commit.canonicalEntries)) {
+        errors.push('TAMPERED: canonicalEntries is not deduplicated or UTF-8 sorted.');
+      }
+      const recomputedEntriesHash = await sha256Hex(JSON.stringify(commit.canonicalEntries));
+      if (recomputedEntriesHash !== commit.entriesSha256) {
+        errors.push('TAMPERED: entriesSha256 does not match the entrant list.');
+      }
+      if (commit.entryCount !== commit.canonicalEntries.length) {
+        errors.push('TAMPERED: entryCount does not match canonicalEntries length.');
+      }
+
+      const recomputedCommitHash = await computeCommitmentSha256Browser(commit);
+      if (recomputedCommitHash !== commit.commitmentSha256) {
+        errors.push('TAMPERED: commitmentSha256 does not match commitment fields.');
+      }
+
+      const expectedLock = String(expectedLockCodeRaw || '').trim().toLowerCase();
+      if (expectedLock) {
+        if (!HEX_64_RE.test(expectedLock)) {
+          errors.push('Expected Lock Code must be 64 lowercase hex characters.');
+        } else if (expectedLock !== recomputedCommitHash) {
+          errors.push(`TAMPERED: Lock Code mismatch! Host posted ${expectedLock}, but this file hashes to ${recomputedCommitHash}.`);
+        }
+      }
+
+      if (result.drawId !== commit.drawId) errors.push('TAMPERED: result.drawId does not match commitment.');
+      if (result.targetBlockHeight !== commit.targetBlockHeight) errors.push('TAMPERED: result block height does not match commitment.');
+      if (result.entriesSha256 !== commit.entriesSha256) errors.push('TAMPERED: result entriesSha256 does not match commitment.');
+      if (result.requestedWinnerCount !== commit.winnerCount) errors.push('TAMPERED: winner count does not match commitment.');
+
+      // Verify real Bitcoin block hash live against BOTH explorers
+      let chainBlockHash = null;
+      let confirmations = null;
+      try {
+        chainBlockHash = await fetchDualExplorerBlockHash(commit.targetBlockHeight);
+        const tip = state.liveTipHeight || await fetchLiveTip();
+        if (tip !== null && tip >= commit.targetBlockHeight) confirmations = tip - commit.targetBlockHeight + 1;
+        if (String(result.blockHash || '').toLowerCase() !== chainBlockHash) {
+          errors.push(`TAMPERED: result.blockHash (${result.blockHash}) does NOT match real Bitcoin Block #${commit.targetBlockHeight} (${chainBlockHash})!`);
+        }
+      } catch (err) {
+        errors.push(`Bitcoin mainnet check failed: ${err.message}`);
+      }
+
+      // Re-run deterministic shuffle and compare every winner byte-for-byte
+      if (chainBlockHash && errors.length === 0) {
+        const expectedDraw = await executeBtcBlockDraw(commit, chainBlockHash);
+        if (result.seedSha256 !== expectedDraw.seedSha256) errors.push('TAMPERED: seedSha256 mismatch.');
+        if (result.prngBlocksConsumed !== expectedDraw.prngBlocksConsumed) errors.push('TAMPERED: prngBlocksConsumed mismatch.');
+        if (result.winnersSha256 !== expectedDraw.winnersSha256) errors.push('TAMPERED: winnersSha256 mismatch.');
+        if (JSON.stringify(result.winners) !== JSON.stringify(expectedDraw.winners)) {
+          errors.push('TAMPERED: Winner list was altered and does NOT match Bitcoin Block RNG!');
+        }
+      }
+
+      return {
+        ok: errors.length === 0,
+        errors,
+        commit,
+        result,
+        chainBlockHash,
+        confirmations,
+        lockCodeMatched: Boolean(expectedLock && expectedLock === recomputedCommitHash),
+      };
+    }
+
+    function renderRngProof() {
+      const c = state.commitment;
+      const r = state.drawResult;
+      if (!c) return;
+      $('rngProofWrap').classList.remove('hidden');
+      $('btnDownloadCommit').classList.remove('hidden');
+
+      const slug = slugify(c.drawId);
+      const rows = [
+        ['Lock Code (commitmentSha256)', c.commitmentSha256],
+        ['Target Bitcoin Block', `#${c.targetBlockHeight}`],
+        ['Clean Pool Size', `${c.entryCount} real wallets (0 overrides)`],
+        ['List Fingerprint (entriesSha256)', c.entriesSha256],
+        ['Giveaway ID', c.drawId],
+      ];
+
+      if (r) {
+        $('btnDownloadResult').classList.remove('hidden');
+        const srcLabel = state.drawBlockSource === 'MANUAL_OVERRIDE'
+          ? 'OFFLINE TEST ONLY — NOT VERIFIED ON BITCOIN MAINNET'
+          : `VERIFIED ON 2 BITCOIN EXPLORERS (${state.drawConfirmations !== null ? `${state.drawConfirmations} confirmations` : 'mempool.space + blockstream.info'})`;
+        rows.push(
+          ['Bitcoin Verification', srcLabel],
+          ['Bitcoin Block Hash', r.blockHash],
+          ['Winners Fingerprint', r.winnersSha256],
+          ['CLI Check Command', `node src/cli.mjs verify --result result-${slug}.json --commitment commitment-${slug}.json --online`],
+        );
+      } else {
+        $('btnDownloadResult').classList.add('hidden');
+      }
+
+      $('rngProofBox').innerHTML = rows
+        .map(([k, v]) => `<div class="proof-row"><span class="proof-k">${escHtml(k)}</span><span class="proof-v">${escHtml(v)}</span></div>`)
+        .join('');
+
+      if (r) {
+        $('rngWinnersWrap').classList.remove('hidden');
+        $('rngWinnerCountTitle').textContent = String(r.winners.length);
+        const byWallet = new Map(state.rows.filter((x) => x.autoVerdict === 'CLEAN').map((x) => [x.wallet, x]));
+        $('rngWinnersTbody').innerHTML = r.winners.map((w) => {
+          const rec = byWallet.get(w.entry);
+          return `
+            <tr>
+              <td class="mono" style="color:#ffb347;font-weight:700">#${w.rank}</td>
+              <td><strong>${escHtml(rec ? rec.label : shortAddr(w.entry))}</strong>${rec && rec.xHandle && rec.xHandle !== rec.label ? ` <span class="dim">${escHtml(rec.xHandle)}</span>` : ''}</td>
+              <td>${rec ? formatWalletLink(rec) : `<span class="mono">${escHtml(w.entry)}</span>`}</td>
+              <td>${rec ? formatOnchainCell(rec) : '<span class="dim">—</span>'}</td>
+            </tr>`;
+        }).join('');
+      } else {
+        $('rngWinnersWrap').classList.add('hidden');
+      }
+    }
+
+    // =========================================================================
+    // Standalone Dark-Mode Proof Page (.html — Strict CSP, Anti-Gaming Banner)
+    // =========================================================================
+    function buildStandaloneReceiptHtml() {
+      const title = $('collabName').value.trim() || 'Wave 02 Collab Giveaway';
+      const cleanRows = state.rows.filter((r) => r.autoVerdict === 'CLEAN');
+      const cutRows = state.rows.filter((r) => r.autoVerdict === 'CUT');
+      const dedupRows = state.rows.filter((r) => r.autoVerdict === 'DEDUPED');
+      const draw = state.drawResult;
+      const commit = state.commitment;
+      let cap = 10;
+      if (draw) cap = draw.requestedWinnerCount;
+      else { try { cap = parseStrictUint($('winnerCount').value, 'How Many Winners', { min: 1, max: 5000 }); } catch {} }
+
+      const finalCleanRows = draw
+        ? draw.winners.map((w) => ({ rank: w.rank, row: cleanRows.find((r) => r.wallet === w.entry), wallet: w.entry }))
+        : cleanRows.map((row, idx) => ({ rank: idx + 1, row, wallet: row.wallet }));
+
+      const cleanRowsHtml = finalCleanRows.map(({ rank, row, wallet }) => {
+        const label = row ? row.label : shortAddr(wallet);
+        const xh = row && row.xHandle && row.xHandle !== label ? `<div class="sub">${escHtml(row.xHandle)}</div>` : '';
+        const rail = row ? row.rail.toUpperCase() : 'BTC';
+        const addrUrl = row && row.rail === 'evm'
+          ? safeEvmExplorerUrl(wallet, row.onchain && row.onchain.breakdown)
+          : safeMempoolAddrUrl(wallet);
+        const addrHtml = addrUrl
+          ? `<a class="mono" href="${escHtml(addrUrl)}" target="_blank" rel="noopener noreferrer">${escHtml(shortAddr(wallet))}</a>`
+          : `<span class="mono">${escHtml(shortAddr(wallet))}</span>`;
+        const txText = row && row.onchain && !row.onchain.error
+          ? `${row.onchain.txCount.toLocaleString()} TXs`
+          : 'Verified';
+        const statusText = draw ? `WINNER #${rank}` : 'REAL WALLET';
+        return `<tr>
+          <td class="mono">${rank}</td>
+          <td><strong>${escHtml(label)}</strong>${xh}</td>
+          <td><span class="tag">${escHtml(rail)}</span></td>
+          <td>${addrHtml}</td>
+          <td class="mono">${escHtml(txText)}</td>
+          <td><span class="pill ok">${escHtml(statusText)}</span></td>
+        </tr>`;
+      }).join('');
+
+      const cutAll = [...cutRows, ...dedupRows];
+      const cutRowsHtml = cutAll.length === 0
+        ? '<tr><td colspan="4" class="sub">Zero fake or duplicate wallets caught.</td></tr>'
+        : cutAll.map((r) => {
+            const isDup = r.autoVerdict === 'DEDUPED';
+            const addrUrl = r.rail === 'evm'
+              ? safeEvmExplorerUrl(r.wallet, r.onchain && r.onchain.breakdown)
+              : safeMempoolAddrUrl(r.wallet);
+            const addrHtml = addrUrl
+              ? `<a class="mono" href="${escHtml(addrUrl)}" target="_blank" rel="noopener noreferrer">${escHtml(shortAddr(r.wallet))}</a>`
+              : `<span class="mono">${escHtml(shortAddr(r.wallet) || 'None')}</span>`;
+            const reasons = r.flags.map((f) => {
+              const txU = f.txid ? safeMempoolTxUrl(f.txid) : null;
+              const adU = f.addr ? safeMempoolAddrUrl(f.addr) : null;
+              const txL = txU ? ` <a class="mono" href="${escHtml(txU)}" target="_blank" rel="noopener noreferrer">[View TX]</a>` : '';
+              const adL = adU ? ` <a class="mono" href="${escHtml(adU)}" target="_blank" rel="noopener noreferrer">[View Wallet]</a>` : '';
+              return `<div><strong>${escHtml(friendlyFlagLabel(f.code))}:</strong> ${escHtml(f.text)}${txL}${adL}</div>`;
+            }).join('');
+            return `<tr>
+              <td><strong>${escHtml(r.label)}</strong>${r.xHandle && r.xHandle !== r.label ? `<div class="sub">${escHtml(r.xHandle)}</div>` : ''}</td>
+              <td>${addrHtml}</td>
+              <td>${reasons}</td>
+              <td><span class="pill ${isDup ? 'warn' : 'bad'}">${isDup ? 'DUPLICATE' : 'BLOCKED'}</span></td>
+            </tr>`;
+          }).join('');
+
+      let integrityNotice = '';
+      if (draw) {
+        if (state.drawBlockSource === 'MANUAL_OVERRIDE') {
+          integrityNotice = `<div class="warn-box">OFFLINE TEST ONLY: Manual block hash override was used and NOT verified against Bitcoin mainnet.</div>`;
+        } else if (!state.commitmentWasFutureBlock) {
+          integrityNotice = `<div class="warn-box">VERIFY CHECK: Compare the Lock Code below against the host's public X post timestamped BEFORE Bitcoin Block #${draw.targetBlockHeight} was mined.</div>`;
+        }
+      }
+
+      let rngHtml = '';
+      if (commit) {
+        const items = [
+          ['Protocol', PROTOCOL_VERSION],
+          ['Anti-Tamper Mode', 'STRICT (0 manual overrides allowed)'],
+          ['Giveaway ID', commit.drawId],
+          ['Target BTC Block', `#${commit.targetBlockHeight}`],
+          ['Clean Pool Size', `${commit.entryCount} unique wallets (UTF-8 sorted)`],
+          ['List Fingerprint (entriesSha256)', commit.entriesSha256],
+          ['Lock Code (commitmentSha256)', commit.commitmentSha256],
+        ];
+        if (draw) {
+          const srcLabel = state.drawBlockSource === 'MANUAL_OVERRIDE'
+            ? 'OFFLINE TEST ONLY (UNVERIFIED ONLINE)'
+            : `DUAL-VERIFIED (mempool.space + blockstream.info${state.drawConfirmations !== null ? `, ${state.drawConfirmations} confirmations` : ''})`;
+          items.push(
+            ['Block Hash Source', srcLabel],
+            ['Bitcoin Block Hash', draw.blockHash],
+            ['seedSha256', draw.seedSha256],
+            ['winnersSha256', draw.winnersSha256],
+            ['PRNG Blocks Consumed', String(draw.prngBlocksConsumed)],
+          );
+        }
+        rngHtml = `<section class="panel">
+          <h2>Bitcoin Block-Hash Fairness Proof</h2>
+          ${integrityNotice}
+          <div class="proof">${items.map(([k, v]) => `<div class="pr"><span class="pk">${escHtml(k)}</span><span class="pv">${escHtml(v)}</span></div>`).join('')}</div>
+        </section>`;
+      }
+
+      const winnersText = finalCleanRows.map((x) => x.wallet).join('\n');
+      const fullPoolHtml = commit
+        ? `<section class="panel">
+            <h2>Full Canonical Clean Pool (${commit.canonicalEntries.length} UTF-8 Sorted Wallets — Recompute entriesSha256)</h2>
+            <pre>${escHtml(commit.canonicalEntries.join('\n'))}</pre>
+          </section>`
+        : '';
+
+      return `<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none';" />
+  <title>${escHtml(title)} — Vibe Coders Fair-Draw Receipt</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { background: #08090d; color: #f5f3ee; font-family: system-ui, -apple-system, sans-serif; padding: 28px 18px; line-height: 1.45; }
+    .wrap { max-width: 1040px; margin: 0 auto; background: #10131b; border: 1px solid #252b3b; border-radius: 16px; padding: 28px; }
+    .eyebrow { display: inline-block; font-family: ui-monospace, monospace; font-size: 11px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: #ffb347; background: rgba(247,147,26,0.14); border: 1px solid rgba(247,147,26,0.4); padding: 4px 10px; border-radius: 999px; margin-bottom: 10px; }
+    h1 { font-size: 26px; letter-spacing: -0.02em; }
+    .meta { color: #9ba6bc; font-size: 13px; margin-top: 4px; }
+    .kpis { display: grid; grid-template-columns: repeat(4, minmax(0,1fr)); gap: 10px; margin: 20px 0; }
+    @media (max-width: 680px) { .kpis { grid-template-columns: repeat(2, 1fr); } }
+    .kpi { background: #151924; border: 1px solid #252c3e; border-radius: 10px; padding: 14px; }
+    .kv { font-size: 26px; font-weight: 800; line-height: 1.05; }
+    .kv.ok { color: #4ade80; } .kv.bad { color: #fb7185; } .kv.warn { color: #fbbf24; } .kv.btc { color: #ffb347; }
+    .kl { font-size: 11px; font-weight: 700; text-transform: uppercase; color: #9ba6bc; margin-top: 5px; }
+    .panel { background: #141822; border: 1px solid #232a3b; border-radius: 12px; padding: 18px; margin-bottom: 16px; overflow-x: auto; }
+    .warn-box { background: rgba(245,158,11,0.12); border: 1px solid rgba(245,158,11,0.45); color: #fcd34d; border-radius: 8px; padding: 10px 12px; font-size: 12.5px; font-weight: 600; margin-bottom: 12px; }
+    h2 { font-size: 15px; margin-bottom: 12px; }
+    table { width: 100%; border-collapse: collapse; font-size: 12.5px; }
+    th { text-align: left; font-size: 10.5px; text-transform: uppercase; color: #7d89a3; padding: 7px 8px; border-bottom: 1px solid #232a3b; }
+    td { padding: 8px; border-bottom: 1px solid #1b2130; vertical-align: top; }
+    tr:last-child td { border-bottom: none; }
+    .mono { font-family: ui-monospace, monospace; font-size: 12px; }
+    .sub { color: #8894ad; font-size: 11.5px; }
+    a { color: #ffb347; text-decoration: none; } a:hover { text-decoration: underline; }
+    .tag { display: inline-block; background: #1c2333; border: 1px solid #2e3950; padding: 2px 7px; border-radius: 5px; font-family: ui-monospace, monospace; font-size: 10.5px; }
+    .pill { display: inline-block; font-family: ui-monospace, monospace; font-size: 10.5px; font-weight: 700; padding: 2px 8px; border-radius: 999px; white-space: nowrap; }
+    .pill.ok { color: #4ade80; background: rgba(34,197,94,0.14); border: 1px solid rgba(34,197,94,0.4); }
+    .pill.bad { color: #fda4af; background: rgba(244,63,94,0.14); border: 1px solid rgba(244,63,94,0.4); }
+    .pill.warn { color: #fcd34d; background: rgba(245,158,11,0.14); border: 1px solid rgba(245,158,11,0.4); }
+    .proof { font-family: ui-monospace, monospace; font-size: 12px; }
+    .pr { display: flex; flex-wrap: wrap; gap: 8px; padding: 4px 0; border-bottom: 1px dashed #242c3c; }
+    .pr:last-child { border-bottom: none; }
+    .pk { color: #7d89a3; min-width: 195px; }
+    .pv { word-break: break-all; }
+    pre { background: #08090d; border: 1px solid #242c3c; border-radius: 8px; padding: 12px; font-family: ui-monospace, monospace; font-size: 11.5px; color: #cbd5e7; overflow-x: auto; }
+    .foot { margin-top: 14px; font-size: 12px; color: #9ba6bc; display: flex; flex-wrap: wrap; justify-content: space-between; gap: 10px; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="eyebrow">Vibe Coders: Genesis · Strict Mode · $0 Paid Boosts</div>
+    <h1>${escHtml(title)}</h1>
+    <div class="meta">Checked ${escHtml(state.auditedAtIso || new Date().toISOString())} · 100% On-Chain Public Data · Zero AI · Zero Overrides · Verify at <a href="https://ordvibehq.com/draw">ordvibehq.com/draw</a></div>
+
+    <div class="kpis">
+      <div class="kpi"><div class="kv ok">${finalCleanRows.length}</div><div class="kl">${draw ? 'Selected Winners' : 'Real Wallets'}</div></div>
+      <div class="kpi"><div class="kv bad">${cutRows.length}</div><div class="kl">Blocked</div></div>
+      <div class="kpi"><div class="kv warn">${dedupRows.length}</div><div class="kl">Duplicates</div></div>
+      <div class="kpi"><div class="kv btc">${cap}</div><div class="kl">Target Spots</div></div>
+    </div>
+
+    <section class="panel">
+      <h2>${draw ? `Bitcoin-Verified Winners (${finalCleanRows.length})` : `Real Clean Wallets (${finalCleanRows.length})`}</h2>
+      <table>
+        <thead><tr><th>#</th><th>Entrant</th><th>Chain</th><th>Wallet</th><th>Activity</th><th>Result</th></tr></thead>
+        <tbody>${cleanRowsHtml || '<tr><td colspan="6" class="sub">None</td></tr>'}</tbody>
+      </table>
+    </section>
+
+    <section class="panel">
+      <h2>Caught &amp; Blocked (${cutAll.length})</h2>
+      <table>
+        <thead><tr><th>Entrant</th><th>Wallet</th><th>On-Chain Proof</th><th>Status</th></tr></thead>
+        <tbody>${cutRowsHtml}</tbody>
+      </table>
+    </section>
+
+    ${rngHtml}
+
+    <section class="panel">
+      <h2>${draw ? `Official Winner Wallets (${finalCleanRows.length})` : `Clean Wallets (${finalCleanRows.length})`}</h2>
+      <pre>${escHtml(winnersText || '(none)')}</pre>
+    </section>
+
+    ${fullPoolHtml}
+
+    <div class="foot">
+      <span>Verify this draw yourself at <a href="https://ordvibehq.com/draw">ordvibehq.com/draw</a></span>
+      <span>Vibe Coders Labs · Open-Source &amp; Unriggable</span>
+    </div>
+  </div>
+</body>
+</html>`;
+    }
+
+    function downloadTextFile(filename, content, mime) {
+      const blob = new Blob([content], { type: mime });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = filename;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+    }
+
+    // =========================================================================
+    // Live Tip Loader, Drag-and-Drop CSV, & Button Wiring
+    // =========================================================================
+    async function fetchLiveTip(forceUpdateInput = false) {
+      $('liveTipBadge').textContent = 'Checking live Bitcoin block...';
+      try {
+        const [m, b] = await Promise.all([
+          fetchJsonRetry('https://mempool.space/api/blocks/tip/height', {}, 1),
+          fetchJsonRetry('https://blockstream.info/api/blocks/tip/height', {}, 1),
+        ]);
+        const h1 = parseStrictUint(m.text.trim(), 'tip', { min: 1, max: 100000000 });
+        const h2 = parseStrictUint(b.text.trim(), 'tip', { min: 1, max: 100000000 });
+        const tip = Math.min(h1, h2);
+        state.liveTipHeight = tip;
+        $('liveTipBadge').textContent = `Bitcoin Live: Block #${tip}`;
+        if (forceUpdateInput || !$('blockHeightInput').value) {
+          $('blockHeightInput').value = String(tip + 2);
+          $('blockTargetHint').textContent = `Set to future Block #${tip + 2} (live tip #${tip} + 2). Post your Lock Code before it mines!`;
+        }
+        return tip;
+      } catch {
+        $('liveTipBadge').textContent = 'Bitcoin block tip unavailable';
+        return null;
+      }
+    }
+
+    // Drag-and-drop anywhere + Upload CSV/TXT support (same feel as our collab verifier)
+    const rawInputEl = $('rawInput');
+    const pageDropEl = $('pageDrop');
+    const MAX_LIST_BYTES = 2 * 1024 * 1024;
+    let dragDepth = 0;
+
+    function listDropEnabled() {
+      return !$('panelRun').classList.contains('hidden') && !state.running;
+    }
+
+    function hasFiles(e) {
+      const types = e.dataTransfer && e.dataTransfer.types;
+      return !!types && Array.from(types).includes('Files');
+    }
+
+    function hidePageDrop() {
+      dragDepth = 0;
+      pageDropEl.classList.remove('show');
+      rawInputEl.classList.remove('drop-active');
+    }
+
+    function loadListText(txt, sourceName) {
+      rawInputEl.value = txt;
+      const lines = txt.split(/\r?\n/).filter((l) => l.trim()).length;
+      setStatus($('auditStatus'), `Loaded "${sourceName}" (${lines} line${lines === 1 ? '' : 's'}). Click "Check Wallets Now".`, 'ok');
+      rawInputEl.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    }
+
+    function loadListFile(file) {
+      if (!file) return;
+      const name = String(file.name || 'list');
+      if (/\.(xlsx|xls|numbers|ods)$/i.test(name)) {
+        setStatus($('auditStatus'), `"${name}" is a spreadsheet file. In Excel or Google Sheets, use File > Download > CSV, then drop the .csv here.`, 'warn');
+        return;
+      }
+      if (file.size > MAX_LIST_BYTES) {
+        setStatus($('auditStatus'), `"${name}" is over 2 MB. Trim it to the wallet + handle columns and try again.`, 'warn');
+        return;
+      }
+      file.arrayBuffer().then((buf) => {
+        const b = new Uint8Array(buf);
+        // Excel "Unicode Text" exports are UTF-16 with a byte-order mark
+        const enc = b[0] === 0xFF && b[1] === 0xFE ? 'utf-16le' : b[0] === 0xFE && b[1] === 0xFF ? 'utf-16be' : 'utf-8';
+        const txt = new TextDecoder(enc).decode(b);
+        if (txt.indexOf('\u0000') !== -1) {
+          setStatus($('auditStatus'), `"${name}" is not a text file. Save it as CSV or TXT first.`, 'warn');
+          return;
+        }
+        loadListText(txt, name);
+      }).catch(() => setStatus($('auditStatus'), `Could not read "${name}". Save it as CSV or TXT and try again.`, 'bad'));
+    }
+
+    window.addEventListener('dragenter', (e) => {
+      if (!hasFiles(e) || !listDropEnabled()) return;
+      e.preventDefault();
+      dragDepth++;
+      pageDropEl.classList.add('show');
+    });
+    window.addEventListener('dragover', (e) => {
+      if (!hasFiles(e)) return;
+      // Always cancel file drags so a stray drop never opens the file and wipes a running scan
+      e.preventDefault();
+      e.dataTransfer.dropEffect = listDropEnabled() ? 'copy' : 'none';
+    });
+    window.addEventListener('dragleave', (e) => {
+      if (!hasFiles(e)) return;
+      dragDepth = Math.max(0, dragDepth - 1);
+      if (dragDepth === 0) hidePageDrop();
+    });
+    window.addEventListener('drop', (e) => {
+      if (!hasFiles(e)) return;
+      e.preventDefault();
+      hidePageDrop();
+      if (!listDropEnabled()) return;
+      loadListFile(e.dataTransfer.files && e.dataTransfer.files[0]);
+    });
+    window.addEventListener('blur', hidePageDrop);
+
+    $('fileUploadInput').addEventListener('change', (e) => {
+      loadListFile(e.target.files && e.target.files[0]);
+      e.target.value = '';
+    });
+
+    if ($('btnLoadSheet')) {
+      $('btnLoadSheet').addEventListener('click', () => loadGoogleSheetUrl($('sheetUrlInput').value));
+    }
+    if ($('sheetUrlInput')) {
+      $('sheetUrlInput').addEventListener('keydown', (e) => {
+        if (e.key === 'Enter') { e.preventDefault(); loadGoogleSheetUrl($('sheetUrlInput').value); }
+      });
+      $('sheetUrlInput').addEventListener('paste', () => {
+        setTimeout(() => {
+          const u = extractGoogleSheetUrl($('sheetUrlInput').value);
+          if (u) loadGoogleSheetUrl(u);
+        }, 0);
+      });
+    }
+    $('rawInput').addEventListener('paste', () => {
+      setTimeout(() => {
+        const u = extractGoogleSheetUrl($('rawInput').value);
+        if (u) loadGoogleSheetUrl(u);
+      }, 0);
+    });
+
+    $('verifyCommitFile').addEventListener('change', (e) => {
+      const file = e.target.files && e.target.files[0];
+      if (!file) return;
+      file.text().then((txt) => { $('verifyCommitInput').value = txt; });
+      e.target.value = '';
+    });
+
+    $('verifyResultFile').addEventListener('change', (e) => {
+      const file = e.target.files && e.target.files[0];
+      if (!file) return;
+      file.text().then((txt) => { $('verifyResultInput').value = txt; });
+      e.target.value = '';
+    });
+
+    $('btnRunAudit').addEventListener('click', runFullAudit);
+    $('btnStopAudit').addEventListener('click', () => { if (state.abortCtrl) state.abortCtrl.abort(); });
+
+    $('btnClear').addEventListener('click', () => {
+      if (state.abortCtrl) state.abortCtrl.abort();
+      $('rawInput').value = '';
+      state.rows = [];
+      state.commitment = null;
+      state.commitmentWasFutureBlock = false;
+      state.drawResult = null;
+      state.drawBlockSource = null;
+      state.drawConfirmations = null;
+      $('resultsWrap').classList.add('hidden');
+      $('auditStatus').className = 'status-bar';
+    });
+
+    $('btnLoadDemo').addEventListener('click', () => {
+      $('collabName').value = 'Demo Collab Anti-Bot Check';
+      $('winnerCount').value = '3';
+      $('rawInput').value = [
+        '# Example list: 1 real wallet + 1 duplicate + 1 fake off-curve wallet + 1 typo checksum + 1 dead EVM + 1 old BTC format',
+        'alice_demo, @alice_demo, 889911223344556677, bc1p5fqshjg4pqxw24mdgztpn8vzjzr2ypvxe4qqvek3u7qj28s437wqty8m8m',
+        'bob_duplicate, @bob_dup, 889911223344556678, bc1p5fqshjg4pqxw24mdgztpn8vzjzr2ypvxe4qqvek3u7qj28s437wqty8m8m',
+        'fake_offcurve, @fake_burn, bc1pqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqpqqenm',
+        'typo_wallet, @typo_btc, bc1p0000000000000000000000000000000000000000000000000000000000',
+        'burn_evm, @burn_0x, 0x000000000000000000000000000000000000dead',
+        'old_btc_format, @old_btc, bc1qw508d6qejxtdg4y5r3zarvary0c5xw7kv8f3t4',
+      ].join('\n');
+      setStatus($('auditStatus'), 'Example list loaded! Click "Check Wallets Now" to see how it catches fake & duplicate entries.', '');
+    });
+
+    $('btnCopyClean').addEventListener('click', async () => {
+      try {
+        const wallets = state.drawResult
+          ? state.drawResult.winners.map((w) => w.entry)
+          : state.rows.filter((r) => r.autoVerdict === 'CLEAN').map((r) => r.wallet);
+        await navigator.clipboard.writeText(wallets.join('\n'));
+        setStatus($('auditStatus'), `Copied ${wallets.length} clean wallet(s) to clipboard!`, 'ok');
+      } catch {
+        setStatus($('auditStatus'), 'Clipboard blocked by browser. Use "Download Proof Page (.html)" instead.', 'warn');
+      }
+    });
+
+    $('btnCopyCleanJson').addEventListener('click', async () => {
+      try {
+        const wallets = state.drawResult
+          ? state.drawResult.winners.map((w) => w.entry)
+          : state.rows.filter((r) => r.autoVerdict === 'CLEAN').map((r) => r.wallet);
+        await navigator.clipboard.writeText(JSON.stringify(wallets, null, 2));
+        setStatus($('auditStatus'), `Copied ${wallets.length} clean wallet(s) as JSON!`, 'ok');
+      } catch {
+        setStatus($('auditStatus'), 'Clipboard blocked by browser.', 'warn');
+      }
+    });
+
+    function triggerDownloadReceipt() {
+      const slug = slugify($('collabName').value);
+      const html = buildStandaloneReceiptHtml();
+      downloadTextFile(`vibecoders-proof-${slug}.html`, html, 'text/html;charset=utf-8');
+      setStatus($('auditStatus'), `Downloaded proof page: vibecoders-proof-${slug}.html`, 'ok');
+    }
+    $('btnDownloadHtml').addEventListener('click', triggerDownloadReceipt);
+    $('btnDownloadHtmlBottom').addEventListener('click', triggerDownloadReceipt);
+
+    $('btnFetchTip').addEventListener('click', async () => {
+      const tip = await fetchLiveTip(true);
+      if (tip !== null) {
+        setStatus($('rngStatus'), `Updated to future Bitcoin Block #${tip + 2} (current live tip is #${tip}).`, 'ok');
+      }
+    });
+
+    $('btnPreCommit').addEventListener('click', async () => {
+      try {
+        const c = await buildCommitmentManifest();
+        const tip = state.liveTipHeight || await fetchLiveTip(false);
+        state.commitment = c;
+        state.commitmentWasFutureBlock = Boolean(tip !== null && c.targetBlockHeight > tip);
+        state.drawResult = null;
+        state.drawBlockSource = null;
+        state.drawConfirmations = null;
+        renderRngProof();
+        if (state.commitmentWasFutureBlock) {
+          setStatus(
+            $('rngStatus'),
+            `LOCKED FOR FUTURE BLOCK #${c.targetBlockHeight}! Click "Copy X Post with Lock Code" and post it BEFORE Block #${c.targetBlockHeight} mines (~${(c.targetBlockHeight - tip) * 10} min).`,
+            'ok',
+          );
+        } else {
+          setStatus(
+            $('rngStatus'),
+            `Manifest created for ALREADY-MINED Block #${c.targetBlockHeight}. For an unriggable live draw, click "Refresh Live Block (+2)" to lock a future block!`,
+            'warn',
+          );
+        }
+      } catch (err) {
+        setStatus($('rngStatus'), err.message || 'Could not lock list.', 'bad');
+      }
+    });
+
+    $('btnCopyPreCommitTweet').addEventListener('click', async () => {
+      if (!state.commitment) return;
+      const c = state.commitment;
+      const text = [
+        `Locking our ${$('collabName').value.trim() || c.drawId} giveaway list BEFORE Bitcoin Block #${c.targetBlockHeight} mines (bots & sybils filtered out):`,
+        '',
+        `Clean wallets: ${c.entryCount} | Winners: ${c.winnerCount}`,
+        `Lock Code: ${c.commitmentSha256}`,
+        '',
+        `Anyone can verify the exact winners at https://ordvibehq.com/draw`,
+      ].join('\n');
+      try {
+        await navigator.clipboard.writeText(text);
+        setStatus($('rngStatus'), 'Copied ready-to-post X pre-commit proof! Post it before the block mines.', 'ok');
+      } catch {
+        setStatus($('rngStatus'), 'Clipboard blocked — copy the Lock Code from the proof box below.', 'warn');
+      }
+    });
+
+    $('btnRunDraw').addEventListener('click', async () => {
+      try {
+        setStatus($('rngStatus'), 'Verifying Bitcoin block hash on mempool.space + blockstream.info...', '');
+        const prevCommit = state.commitment;
+        const c = await buildCommitmentManifest();
+        const wasFuture = Boolean(
+          prevCommit &&
+          prevCommit.commitmentSha256 === c.commitmentSha256 &&
+          state.commitmentWasFutureBlock,
+        );
+
+        let blockHash = $('blockHashOverride').value.trim().toLowerCase();
+        let source = 'DUAL_EXPLORER';
+        let confs = null;
+        if (blockHash) {
+          if (!HEX_64_RE.test(blockHash) || !blockHash.startsWith('00000000')) {
+            throw new Error('Manual block hash must be 64 lowercase hex characters starting with 00000000.');
+          }
+          source = 'MANUAL_OVERRIDE';
+        } else {
+          blockHash = await fetchDualExplorerBlockHash(c.targetBlockHeight);
+          const tip = await fetchLiveTip(false);
+          if (tip !== null && tip >= c.targetBlockHeight) confs = tip - c.targetBlockHeight + 1;
+        }
+
+        const res = await executeBtcBlockDraw(c, blockHash);
+        state.commitment = c;
+        state.commitmentWasFutureBlock = wasFuture;
+        state.drawResult = res;
+        state.drawBlockSource = source;
+        state.drawConfirmations = confs;
+        renderRngProof();
+
+        if (source === 'MANUAL_OVERRIDE') {
+          setStatus($('rngStatus'), `OFFLINE TEST ONLY (manual hash, NOT checked on Bitcoin mainnet) · ${res.selectedWinnerCount} winner(s) picked.`, 'warn');
+        } else if (confs !== null && confs < 6) {
+          setStatus($('rngStatus'), `WINNERS PICKED (Block #${res.targetBlockHeight} has ${confs} conf — wait for 6+ confirmations before announcing!).`, 'warn');
+        } else if (!wasFuture) {
+          setStatus($('rngStatus'), `VERIFIED ON BITCOIN BLOCK #${res.targetBlockHeight} (${confs !== null ? confs + ' confs' : 'dual-verified'}). Note: Block was already mined; share your pre-block Lock Code post so everyone knows it was not rerolled!`, 'warn');
+        } else {
+          setStatus($('rngStatus'), `100% VERIFIED ON BITCOIN BLOCK #${res.targetBlockHeight} (${confs !== null ? confs + ' confs' : 'dual-verified'}) · ${res.selectedWinnerCount} winner(s) picked!`, 'ok');
+        }
+      } catch (err) {
+        setStatus($('rngStatus'), err.message || 'Draw failed', 'bad');
+      }
+    });
+
+    $('btnDownloadCommit').addEventListener('click', () => {
+      if (!state.commitment) return;
+      downloadTextFile(`commitment-${slugify(state.commitment.drawId)}.json`, JSON.stringify(state.commitment, null, 2) + '\n', 'application/json;charset=utf-8');
+    });
+
+    $('btnDownloadResult').addEventListener('click', () => {
+      if (!state.drawResult) return;
+      downloadTextFile(`result-${slugify(state.drawResult.drawId)}.json`, JSON.stringify(state.drawResult, null, 2) + '\n', 'application/json;charset=utf-8');
+    });
+
+    // Tab 2 Verifier Wiring
+    $('btnVerifyUseCurrent').addEventListener('click', () => {
+      if (!state.commitment || !state.drawResult) {
+        const b = $('verifyBanner');
+        b.className = 'verdict-banner warn';
+        b.textContent = 'Run a draw in the first tab first, or paste commitment.json + result.json from any giveaway.';
+        return;
+      }
+      $('verifyCommitInput').value = JSON.stringify(state.commitment, null, 2);
+      $('verifyResultInput').value = JSON.stringify(state.drawResult, null, 2);
+      $('verifyExpectedHash').value = state.commitment.commitmentSha256;
+    });
+
+    $('btnVerifyExternal').addEventListener('click', async () => {
+      const b = $('verifyBanner');
+      const box = $('verifyDetailsBox');
+      b.className = 'verdict-banner warn';
+      b.textContent = 'Checking real Bitcoin block hash on mempool.space + blockstream.info and re-running draw math...';
+      box.classList.add('hidden');
+
+      const out = await verifyExternalDrawFiles(
+        $('verifyCommitInput').value,
+        $('verifyResultInput').value,
+        $('verifyExpectedHash').value,
+      );
+
+      if (out.ok) {
+        b.className = 'verdict-banner ok';
+        b.textContent = `100% VERIFIED ON BITCOIN MAINNET! Zero tampering detected. Block #${out.commit.targetBlockHeight} matched on both explorers (${out.confirmations !== null ? out.confirmations + ' confirmations' : 'dual-verified'})${out.lockCodeMatched ? ' and matched the pre-block Lock Code!' : '.'}`;
+        const rows = [
+          ['Giveaway ID', out.commit.drawId],
+          ['Bitcoin Block', `#${out.commit.targetBlockHeight} (${out.chainBlockHash})`],
+          ['Lock Code (commitmentSha256)', out.commit.commitmentSha256],
+          ['Clean Pool Checked', `${out.commit.entryCount} wallets`],
+          ['Verified Winners', out.result.winners.map((w) => `#${w.rank} ${w.entry}`).join(' | ')],
+        ];
+        box.innerHTML = rows.map(([k, v]) => `<div class="proof-row"><span class="proof-k">${escHtml(k)}</span><span class="proof-v">${escHtml(v)}</span></div>`).join('');
+        box.classList.remove('hidden');
+      } else {
+        b.className = 'verdict-banner bad';
+        b.textContent = 'FAILED VERIFICATION — DO NOT TRUST THIS DRAW!';
+        box.innerHTML = out.errors.map((e, i) => `<div class="proof-row"><span class="proof-k">Failure #${i + 1}</span><span class="proof-v" style="color:#fda4af">${escHtml(e)}</span></div>`).join('');
+        box.classList.remove('hidden');
+      }
+    });
+
+    window.__VIBE_FAIR_DRAW__ = {
+      validateTaprootBech32m,
+      validateWalletToken,
+      decodeDiscordSnowflake,
+      parseInputRows,
+      validateStrictDrawId,
+      buildCommitmentManifest,
+      executeBtcBlockDraw,
+      verifyExternalDrawFiles,
+      buildStandaloneReceiptHtml,
+      getState: () => state,
+    };
+
+    fetchLiveTip(false);
+  })();
+  </script>
+</body>
+</html>
