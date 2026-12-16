@@ -859,7 +859,7 @@
           <input id="sheetUrlInput" type="url" placeholder="Paste public Google Sheets link (https://docs.google.com/spreadsheets/d/...)" />
           <button type="button" id="btnLoadSheet" class="tiny">LOAD GOOGLE SHEET ↓</button>
         </div>
-        <div class="hint" style="margin-top:5px">Google Sheets only (Share &gt; Anyone with the link). Reads plain text CSV only, zero scripts or file downloads.</div>
+        <div class="hint" style="margin-top:5px">Google Forms? Copy only the winning handles and wallets into a separate public Google Sheet, then paste its link above. Keep the full response sheet private. You can also drop a CSV.</div>
         <details class="paste" id="pasteDetails">
           <summary>OR PASTE ROWS DIRECTLY (SHEETS COPY-PASTE, DISCORD, ANYWHERE) ▾</summary>
           <textarea id="rawInput" spellcheck="false" placeholder="Paste here and it fills the table. One winner per line:&#10;@winner1, bc1p...&#10;@winner2, 0x..."></textarea>
@@ -1005,7 +1005,13 @@
         .replace(/'/g, '&#39;');
     }
 
+    function isPracticeSpend(url) {
+      const tx = document.querySelector('meta[name="demo-wallets"]')?.dataset.tx;
+      return Boolean(tx && url === 'https://mempool.space/tx/' + tx);
+    }
+
     function safeProofHref(url) {
+      if (isPracticeSpend(url)) return null;
       if (typeof url !== 'string') return null;
       if (/^https:\/\/(?:mempool\.space\/tx\/[0-9a-f]{64}|etherscan\.io\/tx\/0x[0-9a-f]{64})$/i.test(url)) {
         return url;
@@ -1376,6 +1382,10 @@
 
     async function importGoogleSheetUrl(rawUrl) {
       if (!activeInvite || locking || lastReceipt || loadingSheet) return;
+      if (/^https:\/\/(?:docs\.google\.com\/forms\/|forms\.gle\/)/i.test(rawUrl.trim())) {
+        setBox('importStatus', 'That is the form link. Paste a public winners-only Google Sheet link or drop a CSV exported from the responses.', 'warn');
+        return;
+      }
       const url = extractGoogleSheetUrl(rawUrl);
       if (!url) {
         setBox('importStatus', 'Only public Google Sheets links (https://docs.google.com/spreadsheets/d/...) are allowed.', 'bad');
@@ -1394,7 +1404,7 @@
         const data = await res.json().catch(() => ({}));
         if (!res.ok || !data.ok || typeof data.csvText !== 'string') {
           const msgMap = {
-            SHEET_NOT_PUBLIC: 'That Google Sheet is private. In Google Sheets click Share > Anyone with the link (Viewer), then click Load Google Sheet again.',
+            SHEET_NOT_PUBLIC: 'That Sheet is private. Use a separate public winners-only Sheet, or drop a CSV with just the winning handles and wallets.',
             SHEET_NOT_FOUND: 'Google Sheet not found. Double-check the full link.',
             SHEET_TOO_LARGE: 'That sheet is over 256 KB. Keep only your winners tab and try again.',
             SHEET_EMPTY: 'That Google Sheet looks empty.',
@@ -1549,6 +1559,9 @@
       if (v.code === 'NOT_FOLLOWING' || v.code === 'HANDLE_NOT_FOUND') return { cls: 'bad', msg: `✗ ${v.detail}`, actions };
       if (v.detail && ['VOUCH_REJECTED', 'LOW_ACTIVITY_WALLET', 'SINGLE_SENDER_DUST', 'X_ACCOUNT_TOO_NEW', 'EMPTY_WALLET_0TX'].includes(v.code)) {
         return { cls: 'bad', msg: `✗ ${v.detail}`, actions };
+      }
+      if (v.code === 'CO_SPEND_SYBIL' && isPracticeSpend(v.txLink)) {
+        return { cls: 'bad', msg: '✗ Linked wallets · same Bitcoin spend (demo)', actions: [] };
       }
       if (SYBIL_DETAIL_CODES.has(v.code) && v.detail) {
         return { cls: 'bad', msg: `✗ ${v.detail}`, txLink: safeProofHref(v.txLink), actions };
@@ -2362,6 +2375,14 @@
         } else if (followBusy) {
           msg += ' The X follow check was busy for some handles (yellow). Scan again in a minute before you lock.';
         }
+        const linked = (scan.blocked || []).filter(b => b.code === 'CO_SPEND_SYBIL' && isPracticeSpend(b.txLink));
+        if (linked.length === 2) {
+          const rowNums = linked.map(b => b.rowNum).sort((a, b) => a - b).join(' and ');
+          const next = (scan.blocked || []).some(b => b.code === 'HANDLE_NOT_FOUND')
+            ? 'Fix the missing handle below and scan again.'
+            : 'Only green rows will lock.';
+          msg = `Demo · ${lastScan.cleanRows.length} passed. One simulated farmer spent from rows ${rowNums} in the same Bitcoin transaction. Review real transactions before deciding. ${next}`;
+        }
         setBox('scanSummary', msg, cut === 0 ? 'ok' : 'warn');
       } catch (err) {
         setBox('scanSummary', `Network error. Your link was NOT used. ${err instanceof Error ? err.message : ''}`, 'bad');
@@ -2613,11 +2634,28 @@
         renderTable();
         const demo = document.querySelector('meta[name="demo-wallets"]');
         if (demo) {
-          const [alex, sam] = demo.content.split(',');
+          const [alex, sam, third, fourth] = demo.content.split(',');
           $('proofUrlInput').value = 'https://example.org/demo';
-          importText(`@demo_alex,${alex}\n@demo_sma,${sam}`, 'demo winners');
-          setBanner('LOCAL DEMO · SIMULATED WINNERS · TRY A RESCUE BEFORE LOCKING', '');
-          $('heroSub').textContent = 'Your list is ready. Scan for a typo in Sam’s handle. No wallet connection or API keys needed.';
+          importText(`@demo_alex,${alex}\n@demo_sma,${sam}\n@demo_03,${third}\n@demo_04,${fourth}`, 'demo winners');
+          const practice = el('div', 'btn-row');
+          const csv = el('a', 'btn tiny', 'GET PRACTICE CSV');
+          csv.href = '/demo-winners.csv';
+          csv.download = 'winners.csv';
+          const sheet = el('button', 'tiny', 'TRY PRACTICE SHEET');
+          sheet.type = 'button';
+          sheet.id = 'practiceSheet';
+          sheet.addEventListener('click', () => {
+            if (rows.length) {
+              setBox('importStatus', 'Use Clear All below the table before loading a fresh practice list.', 'warn');
+              return;
+            }
+            $('sheetUrlInput').value = `https://docs.google.com/spreadsheets/d/${demo.dataset.sheet}/edit`;
+            importGoogleSheetUrl($('sheetUrlInput').value);
+          });
+          practice.append(csv, sheet);
+          $('dropZone').before(practice);
+          setBanner('LOCAL DEMO · FOUR ENTRIES · TWO REAL WINNERS IN THIS EXAMPLE', '');
+          $('heroSub').textContent = 'Scan four practice rows. Fix Sam’s typo and review the two linked wallets. No wallet connection or API keys needed.';
           const jump = el('button', 'primary tiny', 'SCAN DEMO LIST →');
           jump.type = 'button';
           jump.id = 'demoScan';

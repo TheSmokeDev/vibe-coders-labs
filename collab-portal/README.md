@@ -14,17 +14,27 @@ The agent gets the app, installs its dependencies, runs the checks and opens the
 
 ## Watch the walkthrough
 
-https://github.com/user-attachments/assets/bdad7b1e-e9ad-49a8-92ee-a606322706eb
+https://github.com/user-attachments/assets/4b3ea9fa-355e-4c27-ac35-ccb45ff0f378
 
-[Watch or download SmokeDev’s 46-second MP4](https://raw.githubusercontent.com/TheSmokeDev/vibe-coders-labs/main/walkthroughs/collab-portal.mp4) · [Captions](https://github.com/TheSmokeDev/vibe-coders-labs/blob/main/walkthroughs/collab-portal.srt) · [Report a bug or suggest an improvement](https://github.com/TheSmokeDev/vibe-coders-labs/issues/new)
+[Watch or download SmokeDev’s 64-second MP4](https://raw.githubusercontent.com/TheSmokeDev/vibe-coders-labs/main/walkthroughs/collab-portal.mp4) · [Captions](https://github.com/TheSmokeDev/vibe-coders-labs/blob/main/walkthroughs/collab-portal.srt) · [Report a bug or suggest an improvement](https://github.com/TheSmokeDev/vibe-coders-labs/issues/new)
 
-## Give a real winner a second chance
+## See who gets a spot
 
-The practice list is already filled in. Click **Scan Demo List**. Alex passes, but Sam’s handle has a typo. Try **Copy handle fix message** in the rescue panel. You decide whether to send a message. The demo sends nothing.
+Click **Scan Demo List**. The four practice entries are already loaded.
 
-Click **Use @demo_sam in demo**, then **Scan Free**. When both rows turn green, check the confirmation box and lock the list. Reload to see the receipt. Restart the demo for a fresh run.
+- **Alex passes** on the first scan.
+- **Sam has a typo.** Copy the rescue message, then click **Use @demo_sam in demo** and **Scan Free** again. The portal never sends the message for you.
+- **One simulated farmer entered twice.** Both Bitcoin wallets were inputs to the same transaction. The demo blocks those two entries. On a real list, inspect the transaction before deciding what the connection means.
 
-For a real collab, each partner gets a private link. They can drop a CSV or import a public Google Sheet, check for duplicates and suspicious wallet connections, and fix flagged entries before locking. A flag is a reason to review the row. Standard invites allow repeat scans. One-shot replacement links skip previews.
+When you're ready, confirm and lock the two green winners. Reload to see the receipt. Restart the demo to reset the list. Standard invites allow repeat scans before you lock. One-shot replacements skip previews.
+
+## Import a winner list
+
+**CSV** · Drag and drop the file. The portal reads the handles and wallets and fills the table. For a practice run, choose **Get Practice CSV**, then **Clear All** and drop the file into the box.
+
+**Google Forms** · Open the responses in Google Sheets. Copy only the winning handles and wallets into a separate public Sheet. Paste that Sheet's link into the portal, or export a winners-only CSV instead. Keep the full response spreadsheet private. The form link itself won't import.
+
+To try the same import without sharing data, click **Clear All** and **Try Practice Sheet**. This local example uses simulated Google Sheets data. Check the parsed rows before scanning.
 
 ## Install the skill yourself
 

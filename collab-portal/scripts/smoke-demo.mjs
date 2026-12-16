@@ -19,7 +19,7 @@ try {
   const token = new URL(page.url).searchParams.get('t')
   assert.ok(token)
   const samples = (await page.text()).match(/name="demo-wallets" content="([^"]+)"/)?.[1].split(',')
-  assert.equal(samples?.length, 2)
+  assert.equal(samples?.length, 4)
   const endpoint = origin + '/api/wl/collab-drop'
   const read = () => fetch(endpoint + '?t=' + encodeURIComponent(token)).then(r => r.json())
   const brand = await fetch(origin + '/api/wl/brand').then(r => r.json())
@@ -34,24 +34,32 @@ try {
     assert.ok(res.headers.has('content-security-policy'))
     assert.ok((await res.text()).includes('<title>'))
   }
-  const rawText = `@demo_alex,${samples[0]}\n@demo_sam,${samples[1]}`
+  const csv = await fetch(origin + '/demo-winners.csv').then(r => r.text())
+  const sheet = await fetch(origin + '/api/wl/check-follows', {
+    method: 'POST', headers: { 'content-type': 'application/json', origin },
+    body: JSON.stringify({ action: 'fetch-sheet', url: 'https://docs.google.com/spreadsheets/d/CollabPortalPracticeSheet001/edit' }),
+  }).then(r => r.json())
+  assert.equal(sheet.csvText.trim(), csv.trim())
+  const rawText = csv.split('\n').slice(1).join('\n').replace('@demo_sma', '@demo_sam')
   const submit = extra => fetch(endpoint, {
     method: 'POST', headers: { 'content-type': 'application/json', origin },
     body: JSON.stringify({ token, rawText, ...extra }),
   }).then(r => r.json())
   const firstScan = await submit({ mode: 'scan', rawText: rawText.replace('@demo_sam', '@demo_sma') })
   assert.equal(firstScan.scan.clean.length, 1)
-  assert.equal(firstScan.scan.blocked[0].code, 'HANDLE_NOT_FOUND')
+  assert.deepEqual(firstScan.scan.blocked.map(b => b.code).sort(), ['CO_SPEND_SYBIL', 'CO_SPEND_SYBIL', 'HANDLE_NOT_FOUND'])
   assert.equal((await read()).used, false)
   const { scan } = await submit({ mode: 'scan' })
-  assert.equal(scan.clean.length, 2)
+  assert.deepEqual(scan.clean.map(c => c.rowNum), [1, 2])
+  assert.deepEqual(scan.blocked.map(b => b.code), ['CO_SPEND_SYBIL', 'CO_SPEND_SYBIL'])
   assert.equal((await read()).used, false)
   const { receipt } = await submit({
     proofUrl: 'https://example.org/demo', confirmedOneTime: true, expectCleanRows: [1, 2],
   })
   assert.equal(receipt.cleanCount, 2)
+  assert.equal(receipt.blockedCount, 2)
   assert.equal((await read()).used, true)
-  console.log('Demo passed. Typo flagged, corrected, rescanned and both winners locked. Receipt verified.')
+  console.log('Demo passed. Practice CSV and Sheet agree. Typo fixed. Two linked wallets blocked. Two accepted. Receipt verified.')
 } finally {
   clearTimeout(timer)
   child.kill()

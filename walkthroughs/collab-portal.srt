@@ -43,75 +43,116 @@ No API keys.
 No wallet connection.
 
 12
-00:00:16,560 --> 00:00:17,920
+00:00:16,560 --> 00:00:17,960
 Now here's the good shit.
 
 13
-00:00:17,920 --> 00:00:19,360
-Drop in your winners.
+00:00:17,960 --> 00:00:19,960
+Drag and drop your CSV.
 
 14
-00:00:19,360 --> 00:00:21,320
-One scan flags duplicates,
+00:00:19,960 --> 00:00:21,320
+Using Google Forms?
 
 15
-00:00:21,320 --> 00:00:22,520
-possible Sybil farms,
+00:00:21,320 --> 00:00:22,760
+Paste a public Google Sheet
 
 16
-00:00:22,520 --> 00:00:24,000
-and missing follows.
+00:00:22,760 --> 00:00:24,120
+with just your winners.
 
 17
-00:00:24,000 --> 00:00:26,000
-See that red row? That's Sam.
+00:00:24,120 --> 00:00:26,360
+Boom. It reads the rows for you.
 
 18
-00:00:26,000 --> 00:00:27,920
-Dude's been here since day one.
+00:00:26,360 --> 00:00:28,280
+One scan checks for duplicates,
 
 19
-00:00:27,920 --> 00:00:29,680
+00:00:28,280 --> 00:00:29,200
+missed follows,
+
+20
+00:00:29,200 --> 00:00:30,920
+and possible Sybil farms.
+
+21
+00:00:30,920 --> 00:00:32,360
+Alex is good.
+
+22
+00:00:32,360 --> 00:00:34,600
+These two wallets spent
+Bitcoin together.
+
+23
+00:00:34,600 --> 00:00:36,440
+In our demo, that's one farmer
+
+24
+00:00:36,440 --> 00:00:38,120
+trying to grab two spots.
+
+25
+00:00:38,120 --> 00:00:39,240
+On a real list,
+
+26
+00:00:39,240 --> 00:00:41,160
+review the transaction first.
+
+27
+00:00:41,160 --> 00:00:42,500
+Now look at Sam.
+
+28
+00:00:42,500 --> 00:00:44,420
+Dude's been here since day one.
+
+29
+00:00:44,420 --> 00:00:46,180
 Somebody just spelled
 his handle wrong.
 
-20
-00:00:29,680 --> 00:00:30,560
+30
+00:00:46,180 --> 00:00:47,060
 Hit copy.
 
-21
-00:00:30,560 --> 00:00:31,680
+31
+00:00:47,060 --> 00:00:48,180
 Send him the message.
 
-22
-00:00:31,680 --> 00:00:33,760
+32
+00:00:48,180 --> 00:00:50,260
 Fix the typo. Scan again.
 
-23
-00:00:33,760 --> 00:00:35,840
+33
+00:00:50,260 --> 00:00:52,340
 Boom. Sam keeps his spot.
 
-24
-00:00:35,840 --> 00:00:37,680
+34
+00:00:52,340 --> 00:00:54,180
 You lock the list
 when you're ready.
 
-25
-00:00:37,680 --> 00:00:39,120
+35
+00:00:54,180 --> 00:00:55,620
 I built this for our mint.
 
-26
-00:00:39,120 --> 00:00:40,560
+36
+00:00:55,620 --> 00:00:57,060
 Now go use it for yours.
 
-27
-00:00:40,560 --> 00:00:42,320
+37
+00:00:57,060 --> 00:00:58,820
 Free and open source.
 
-28
-00:00:42,320 --> 00:00:43,200
+38
+00:00:58,820 --> 00:00:59,700
 Find a bug?
 
-29
-00:00:43,200 --> 00:00:45,450
+39
+00:00:59,700 --> 00:01:01,950
 Let's make it better together.

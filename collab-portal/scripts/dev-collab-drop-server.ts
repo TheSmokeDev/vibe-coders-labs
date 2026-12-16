@@ -39,10 +39,22 @@ const ROOT = join(process.cwd(), 'public')
 // ---- twitterapi.io fixture ----
 const FOLLOWERS: Record<string, string[]> = Object.fromEntries(
   process.env.WL_REQUIRED_FOLLOW_ACCOUNT.split(',').map((h) => [
-    h.trim().replace(/^@/, '').toLowerCase(), ['bothfollow', 'demo_alex', 'demo_sam'],
+    h.trim().replace(/^@/, '').toLowerCase(), ['bothfollow', 'demo_alex', 'demo_sam', 'demo_03', 'demo_04'],
   ]),
 )
-const samples = [freshEvm(), freshEvm()]
+// A single simulated farmer controls two Taproot entries. The normal audit sees
+// a joint spend, not a canned verdict. No real person, address or TX is used.
+const farm = [freshTaproot(), freshTaproot()]
+const samples = [freshEvm(), freshEvm(), ...farm]
+const practiceTx = randomBytes(32).toString('hex')
+const practiceSink = freshTaproot()
+const deposits = farm.map(() => ({ id: randomBytes(32).toString('hex'), from: freshTaproot() }))
+const practiceCsv = [
+  'X Handle,Wallet',
+  ...['demo_alex', 'demo_sma', 'demo_03', 'demo_04'].map((name, i) => `@${name},${samples[i]}`),
+].join('\n')
+const practiceSheetId = 'CollabPortalPracticeSheet001'
+
 const JUST_FOLLOWED = new Set(['justfollowed']) // not in snapshot, live check says yes
 const GHOSTS = new Set(['ghostuser404', 'demo_sma']) // live check errors (handle does not exist)
 export const followApiCalls: string[] = []
@@ -51,6 +63,31 @@ globalThis.fetch = (async (input: RequestInfo | URL, init?: RequestInit) => {
   const url = new URL(typeof input === 'string' ? input : input instanceof URL ? input.href : input.url)
   const json = (body: unknown, status = 200) =>
     new Response(JSON.stringify(body), { status, headers: { 'content-type': 'application/json' } })
+  if (url.hostname === 'docs.google.com' && url.pathname === `/spreadsheets/d/${practiceSheetId}/export`) {
+    return new Response(practiceCsv, { headers: { 'content-type': 'text/csv' } })
+  }
+  if (url.hostname === 'blockstream.info' || url.hostname === 'mempool.space') {
+    const match = /^\/api\/address\/([^/]+)(\/txs)?$/.exec(url.pathname)
+    const index = match ? farm.indexOf(match[1]) : -1
+    if (index >= 0) {
+      if (!match?.[2]) return json({ chain_stats: { tx_count: 2, spent_txo_count: 1 } })
+      return json([
+        {
+          txid: practiceTx, status: { confirmed: true },
+          vin: farm.map(address => ({ prevout: { scriptpubkey_address: address, value: 25000 } })),
+          vout: [{ scriptpubkey_address: practiceSink, value: 49000 }],
+        },
+        {
+          txid: deposits[index].id, status: { confirmed: true },
+          vin: [{ prevout: { scriptpubkey_address: deposits[index].from, value: 26000 } }],
+          vout: [{ scriptpubkey_address: farm[index], value: 25000 }],
+        },
+      ])
+    }
+    if (match && (match[1] === practiceSink || deposits.some(d => d.from === match[1]))) {
+      return json({ chain_stats: { tx_count: 1 } })
+    }
+  }
   if (url.hostname.endsWith('.publicnode.com') && typeof init?.body === 'string') {
     const batch = JSON.parse(init.body)
     if (Array.isArray(batch) && samples.includes(batch[0]?.params?.[0]?.toLowerCase())) {
@@ -124,6 +161,11 @@ const server = createServer(async (req, res) => {
       res.end()
       return
     }
+    if (url.pathname === '/demo-winners.csv') {
+      res.writeHead(200, { 'content-type': 'text/csv', 'content-disposition': 'attachment; filename="winners.csv"', 'cache-control': 'no-store' })
+      res.end(practiceCsv)
+      return
+    }
     if (url.pathname === '/api/wl/brand') {
       res.writeHead(200, { 'content-type': 'application/json', 'cache-control': 'no-store' })
       res.end(JSON.stringify(portalBrand()))
@@ -182,7 +224,7 @@ const server = createServer(async (req, res) => {
     const extra = Object.fromEntries((vercelJson.headers.find(h => h.source.includes(route.slice(1)))?.headers ?? [])
       .map(h => [h.key, h.value]))
     if (rel === '/labs/collab-drop.html' && url.searchParams.get('t') === invites.any10) {
-      const demo = `<meta name="demo-wallets" content="${samples.join(',')}">`
+      const demo = `<meta name="demo-wallets" content="${samples.join(',')}" data-tx="${practiceTx}" data-sheet="${practiceSheetId}">`
       res.writeHead(200, { ...extra, 'Content-Type': TYPES['.html'], 'Cache-Control': 'no-store' })
       res.end(data.toString('utf8').replace('</head>', demo + '</head>'))
       return
@@ -204,7 +246,7 @@ server.listen(PORT, '127.0.0.1', () => {
   if (!address || typeof address === 'string') throw new Error('No demo address')
   const origin = `http://127.0.0.1:${address.port}`
   console.log(`OPEN DEMO  ${origin}/`)
-  console.log('Simulated list ready. Scan, correct @demo_sma to @demo_sam, then rescan and lock.')
+  console.log('Four simulated rows. Fix Sam, review the two linked wallets, then lock the two accepted winners.')
   console.log(`CHECK_PAGE ${origin}/check`)
   if (process.argv.includes('--fixtures')) {
     console.log(`INVITE_BTC3 ${origin}/collab?t=${invites.btc3}`)

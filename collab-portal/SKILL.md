@@ -1,6 +1,6 @@
 ---
 name: collab-portal
-description: Set up and run a local Collab Portal with two sample winners, preview a team's branding or guide a requested live setup for a Bitcoin or EVM allowlist. Supports private prompts and a local file fallback.
+description: Set up and run a local Collab Portal with four practice entries, preview a team's branding or guide a requested live setup for a Bitcoin or EVM allowlist. Supports private prompts and a local file fallback.
 ---
 
 # Collab Portal
@@ -12,9 +12,9 @@ Default to the local demo. Do the work in the user's project folder, never in a 
 1. Check for Node.js 22.13+ and npm. If missing, help install Node.js LTS using the user's usual installer, or walk them through [the Node installer](https://nodejs.org/en/download) and verify both commands afterward. On Windows use `npm.cmd` and `npx.cmd`.
 2. Look for `collab-portal/scripts/start.mjs` in the project, `scripts/start.mjs` inside the kit, or `scripts/start.mjs` beside this skill. If none exists, run `npx -y skills add TheSmokeDev/vibe-coders-labs/collab-portal -y` from the project folder and locate the new script under `.agents/skills/collab-portal` or the active assistant's project skills folder. Use the actual installed path, even if the assistant needs a restart for automatic discovery.
 3. From the project folder, run `node "<path to scripts/start.mjs>"` as a managed process. This prepares a separate `collab-portal` app if needed, installs dependencies, runs the checks and starts a loopback server on an available port. Preserve any existing app and settings. If another folder has that name, use an empty project directory instead. Report and fix the actual failing step before claiming the demo works.
-4. Verify the printed `OPEN DEMO` root loads the portal after redirects. Open that root for the user if local browser tools are available, otherwise give them a clickable link. Leave the process running. Share only the root URL without the invite query. Tell them “Click Scan Demo List. Use the rescue panel to correct Sam’s handle, scan again, then confirm and lock. Restart for a fresh list.” Explain how to stop the process.
+4. Verify the printed `OPEN DEMO` root loads the portal after redirects. Open that root for the user if local browser tools are available, otherwise give them a clickable link. Leave the process running. Share only the root URL without the invite query. Tell them “Click Scan Demo List. Correct Sam’s handle in the rescue panel and scan again. Review the two linked wallets before locking Alex and Sam. Restart for a fresh list.” Explain how to stop the process.
 
-After showing the demo, offer to help set their project name and X handle. Never require this to try the portal. Use only the two simulated winners. Other inputs can reach external services. Do not upload a real list, spend credits, deploy or send invites on a demo request.
+After showing the demo, offer to help set their project name and X handle. Never require this to try the portal. Use only the practice entries. The example has two winners and one simulated farmer using two wallets. To demonstrate imports, use Get Practice CSV or Try Practice Sheet after clearing the practice rows. Keep full Google Forms responses private. Only a separate public winners-only Google Sheet link or a CSV works for Forms responses. Other inputs can reach external services. Do not upload a real list, spend credits, deploy or send invites on a demo request.
 
 ## Customize or go live only when requested
 
