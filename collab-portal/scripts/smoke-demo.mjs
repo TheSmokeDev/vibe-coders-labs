@@ -39,6 +39,10 @@ try {
     method: 'POST', headers: { 'content-type': 'application/json', origin },
     body: JSON.stringify({ token, rawText, ...extra }),
   }).then(r => r.json())
+  const firstScan = await submit({ mode: 'scan', rawText: rawText.replace('@demo_sam', '@demo_sma') })
+  assert.equal(firstScan.scan.clean.length, 1)
+  assert.equal(firstScan.scan.blocked[0].code, 'HANDLE_NOT_FOUND')
+  assert.equal((await read()).used, false)
   const { scan } = await submit({ mode: 'scan' })
   assert.equal(scan.clean.length, 2)
   assert.equal((await read()).used, false)
@@ -47,7 +51,7 @@ try {
   })
   assert.equal(receipt.cleanCount, 2)
   assert.equal((await read()).used, true)
-  console.log('Demo passed. Two sample winners scanned, locked and read back.')
+  console.log('Demo passed. Typo flagged, corrected, rescanned and both winners locked. Receipt verified.')
 } finally {
   clearTimeout(timer)
   child.kill()

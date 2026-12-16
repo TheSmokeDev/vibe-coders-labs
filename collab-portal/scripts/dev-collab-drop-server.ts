@@ -44,7 +44,7 @@ const FOLLOWERS: Record<string, string[]> = Object.fromEntries(
 )
 const samples = [freshEvm(), freshEvm()]
 const JUST_FOLLOWED = new Set(['justfollowed']) // not in snapshot, live check says yes
-const GHOSTS = new Set(['ghostuser404']) // live check errors (handle does not exist)
+const GHOSTS = new Set(['ghostuser404', 'demo_sma']) // live check errors (handle does not exist)
 export const followApiCalls: string[] = []
 const realFetch = globalThis.fetch
 globalThis.fetch = (async (input: RequestInfo | URL, init?: RequestInit) => {
@@ -204,7 +204,7 @@ server.listen(PORT, '127.0.0.1', () => {
   if (!address || typeof address === 'string') throw new Error('No demo address')
   const origin = `http://127.0.0.1:${address.port}`
   console.log(`OPEN DEMO  ${origin}/`)
-  console.log('Sample winners are simulated. Scan free, confirm, then lock once. Restart to reset.')
+  console.log('Simulated list ready. Scan, correct @demo_sma to @demo_sam, then rescan and lock.')
   console.log(`CHECK_PAGE ${origin}/check`)
   if (process.argv.includes('--fixtures')) {
     console.log(`INVITE_BTC3 ${origin}/collab?t=${invites.btc3}`)

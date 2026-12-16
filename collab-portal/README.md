@@ -7,18 +7,24 @@ Give partners one private link to check winners and lock the list. No wallet con
 **Paste this into Claude Code, Codex or Gemini CLI. Your agent handles the setup.**
 
 ```text
-Install and run the skill from TheSmokeDev/vibe-coders-labs/collab-portal and open the local demo for me.
+Install and run the skill from TheSmokeDev/vibe-coders-labs/collab-portal and walk me through setup.
 ```
 
-Your agent installs the app, runs the checks and opens the demo or gives you a link. **No API keys, account or real wallets needed.** Click **Scan Free**, confirm the two sample winners and lock the list.
+The agent gets the app, installs its dependencies, runs the checks and opens the demo or gives you a link. **The demo runs on your computer. No API keys or wallet connection needed.** Your agent can also help you add your project name and X handle.
 
 ## Watch the walkthrough
 
-https://github.com/user-attachments/assets/327b0bf6-54a6-48a4-aa63-74798a7cf7f9
+https://github.com/user-attachments/assets/bdad7b1e-e9ad-49a8-92ee-a606322706eb
 
-[Watch or download SmokeDev’s 47-second MP4](https://raw.githubusercontent.com/TheSmokeDev/vibe-coders-labs/main/walkthroughs/collab-portal.mp4) · [Captions](https://github.com/TheSmokeDev/vibe-coders-labs/blob/main/walkthroughs/collab-portal.srt) · [Report a bug or suggest an improvement](https://github.com/TheSmokeDev/vibe-coders-labs/issues/new)
+[Watch or download SmokeDev’s 46-second MP4](https://raw.githubusercontent.com/TheSmokeDev/vibe-coders-labs/main/walkthroughs/collab-portal.mp4) · [Captions](https://github.com/TheSmokeDev/vibe-coders-labs/blob/main/walkthroughs/collab-portal.srt) · [Report a bug or suggest an improvement](https://github.com/TheSmokeDev/vibe-coders-labs/issues/new)
 
-The video shows the ZIP option. Your agent can skip that step.
+## Give a real winner a second chance
+
+The practice list is already filled in. Click **Scan Demo List**. Alex passes, but Sam’s handle has a typo. Try **Copy handle fix message** in the rescue panel. You decide whether to send a message. The demo sends nothing.
+
+Click **Use @demo_sam in demo**, then **Scan Free**. When both rows turn green, check the confirmation box and lock the list. Reload to see the receipt. Restart the demo for a fresh run.
+
+For a real collab, each partner gets a private link. They can drop a CSV or import a public Google Sheet, check for duplicates and suspicious wallet connections, and fix flagged entries before locking. A flag is a reason to review the row. Standard invites allow repeat scans. One-shot replacement links skip previews.
 
 ## Install the skill yourself
 
@@ -28,15 +34,20 @@ Run this once in your project folder with [Node.js](https://nodejs.org/en/downlo
 npx -y skills add TheSmokeDev/vibe-coders-labs/collab-portal -y
 ```
 
-Then say **“Run the collab-portal skill locally.”** If your agent hasn't picked it up yet, reopen the project or ask it to read `.agents/skills/collab-portal/SKILL.md`. On Windows, use `npx.cmd` or `npm.cmd` if PowerShell blocks a command.
+Then ask your agent to **“Run the collab-portal skill and walk me through setup.”** If the skill hasn't appeared yet, reopen the project or ask your agent to read `.agents/skills/collab-portal/SKILL.md`. On Windows, use `npx.cmd` or `npm.cmd` if PowerShell blocks a command.
 
-**No agent?** [Download the ZIP](https://github.com/TheSmokeDev/vibe-coders-labs/archive/refs/heads/main.zip), unzip it and open a terminal in the extracted folder.
+<details>
+<summary>Prefer to run it without an agent?</summary>
+
+After the install command above, run this from the same project folder.
 
 ```sh
-node collab-portal/scripts/start.mjs
+node .agents/skills/collab-portal/scripts/start.mjs
 ```
 
-Open the **OPEN DEMO** link. The first run installs dependencies and checks the app. Press **Ctrl+C** to stop. Restart to reset the sample list.
+If you already have this repository, run `node collab-portal/scripts/start.mjs` from its root. Open the **OPEN DEMO** address printed in your terminal. Press **Ctrl+C** to stop.
+
+</details>
 
 ## Make it yours
 

@@ -4,9 +4,9 @@ Open-source Bitcoin L1, post-quantum provenance, and cross-chain Ordinals vault 
 
 Zero VC tax. Zero IPFS dependencies. Fork it, audit it, inscribe it.
 
-**[Collab Portal](./collab-portal/)** · Have an AI agent? Ask it to **“Install and run the skill from TheSmokeDev/vibe-coders-labs/collab-portal and open the local demo for me.”** It handles setup and testing. No API keys needed for the demo.
+**[Collab Portal](./collab-portal/)** · Have an AI agent? Ask it to **“Install and run the skill from TheSmokeDev/vibe-coders-labs/collab-portal and walk me through setup.”** It handles setup and testing. No API keys needed for the demo.
 
-[Watch SmokeDev’s 47-second walkthrough](./collab-portal/#watch-the-walkthrough) · [Install the skill](./collab-portal/#install-the-skill-yourself) · [Report a bug](https://github.com/TheSmokeDev/vibe-coders-labs/issues/new)
+[Watch SmokeDev’s 46-second walkthrough](./collab-portal/#watch-the-walkthrough) · [Install the skill](./collab-portal/#install-the-skill-yourself) · [Report a bug](https://github.com/TheSmokeDev/vibe-coders-labs/issues/new)
 
 ## Kits Included
 

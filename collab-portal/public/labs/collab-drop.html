@@ -1038,7 +1038,10 @@
       $('panelReceipt').classList.remove('hidden');
 
       $('heroLine1').textContent = receipt.cleanCount > 0 ? 'LOCKED.' : 'ATTEMPT USED.';
-      $('heroLine2').textContent = 'CODE BURNED.';
+      $('heroLine2').textContent = 'LINK USED.';
+      if (document.querySelector('meta[name="demo-wallets"]')) {
+        $('heroSub').textContent = 'This demo receipt lives in memory. Reload to view it again, or restart for a new list.';
+      }
       setBanner(
         `${receipt.community} FINALIZED · ${receipt.cleanCount} / ${receipt.maxSpots} WALLETS LOCKED · INVITE CODE PERMANENTLY USED`,
         receipt.cleanCount > 0 ? 'ok' : 'bad',
@@ -1828,6 +1831,21 @@
         actions.appendChild(makeExternalLink(`OPEN ${REQUIRED_HANDLE.toUpperCase()} FOLLOW LINK ↗`, FOLLOW_INTENT_URL, 'btn tiny'));
         card.appendChild(actions);
         card.appendChild(preview);
+        const demo = document.querySelector('meta[name="demo-wallets"]');
+        const sam = demo && notFound.find(it => it.handle === 'demo_sma' && it.wallet.toLowerCase() === demo.content.split(',')[1]);
+        if (sam) {
+          const guide = el('p', 'rescue-copy', 'Practice reply from Sam: “My handle is @demo_sam.” Correct the typo, then scan again. No message is sent.');
+          const fix = el('button', 'tiny', 'USE @demo_sam IN DEMO');
+          fix.type = 'button';
+          fix.id = 'demoFixHandle';
+          fix.addEventListener('click', () => {
+            sam.row._h.value = '@demo_sam';
+            sam.row._h.dispatchEvent(new Event('input', { bubbles: true }));
+            $('btnScan').focus();
+            setBox('scanSummary', 'Handle updated. Hit Scan Free again to check the corrected list.', 'warn');
+          });
+          card.append(guide, fix);
+        }
         grid.appendChild(card);
       }
 
@@ -2597,9 +2615,18 @@
         if (demo) {
           const [alex, sam] = demo.content.split(',');
           $('proofUrlInput').value = 'https://example.org/demo';
-          importText(`@demo_alex,${alex}\n@demo_sam,${sam}`, 'demo winners');
-          setBanner('LOCAL DEMO · SIMULATED RESULTS · SCAN THE TWO SAMPLE WINNERS, CONFIRM AND LOCK', '');
-          $('heroSub').textContent = 'Sample winners and proof are ready. Scroll to Scan Free. This temporary demo resets on restart.';
+          importText(`@demo_alex,${alex}\n@demo_sma,${sam}`, 'demo winners');
+          setBanner('LOCAL DEMO · SIMULATED WINNERS · TRY A RESCUE BEFORE LOCKING', '');
+          $('heroSub').textContent = 'Your list is ready. Scan for a typo in Sam’s handle. No wallet connection or API keys needed.';
+          const jump = el('button', 'primary tiny', 'SCAN DEMO LIST →');
+          jump.type = 'button';
+          jump.id = 'demoScan';
+          jump.style.marginTop = '12px';
+          jump.addEventListener('click', () => {
+            $('winBody').scrollIntoView({ block: 'start' });
+            if (!$('btnScan').disabled) $('btnScan').click();
+          });
+          $('heroSub').append(document.createElement('br'), jump);
         }
       } catch {
         setBanner('COULD NOT REACH SERVER. REFRESH TO RETRY', 'bad');
