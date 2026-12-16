@@ -1,5 +1,12 @@
 node_modules/
 .env
-.env.local
-server/wl/data/collab-wl.json
-server/wl/data/known-wl-handles.json
+.env.*
+!.env.example
+.vercel/
+server/wl/data/*.json
+!server/wl/data/*.example.json
+*.csv
+*.tsv
+*.xlsx
+exports/
+collabs*.json

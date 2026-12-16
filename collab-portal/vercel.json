@@ -6,20 +6,59 @@
     }
   },
   "rewrites": [
-    { "source": "/collab", "destination": "/labs/collab-drop.html" },
-    { "source": "/collab/", "destination": "/labs/collab-drop.html" },
-    { "source": "/check", "destination": "/labs/fair-draw.html" },
-    { "source": "/check/", "destination": "/labs/fair-draw.html" }
+    {
+      "source": "/",
+      "destination": "/labs/collab-drop.html"
+    },
+    {
+      "source": "/collab",
+      "destination": "/labs/collab-drop.html"
+    },
+    {
+      "source": "/collab/",
+      "destination": "/labs/collab-drop.html"
+    },
+    {
+      "source": "/check",
+      "destination": "/labs/fair-draw.html"
+    },
+    {
+      "source": "/check/",
+      "destination": "/labs/fair-draw.html"
+    },
+    {
+      "source": "/draw",
+      "destination": "/labs/fair-draw.html"
+    },
+    {
+      "source": "/draw/",
+      "destination": "/labs/fair-draw.html"
+    }
   ],
   "headers": [
     {
-      "source": "/collab",
+      "source": "/(collab/?|labs/collab-drop.html)?",
       "headers": [
-        { "key": "Cache-Control", "value": "public, max-age=0, must-revalidate" },
-        { "key": "X-Content-Type-Options", "value": "nosniff" },
-        { "key": "X-Robots-Tag", "value": "noindex, nofollow" },
-        { "key": "Referrer-Policy", "value": "no-referrer" },
-        { "key": "X-Frame-Options", "value": "SAMEORIGIN" },
+        {
+          "key": "Cache-Control",
+          "value": "public, max-age=0, must-revalidate"
+        },
+        {
+          "key": "X-Content-Type-Options",
+          "value": "nosniff"
+        },
+        {
+          "key": "X-Robots-Tag",
+          "value": "noindex, nofollow"
+        },
+        {
+          "key": "Referrer-Policy",
+          "value": "no-referrer"
+        },
+        {
+          "key": "X-Frame-Options",
+          "value": "SAMEORIGIN"
+        },
         {
           "key": "Content-Security-Policy",
           "value": "default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com data:; connect-src 'self'; img-src 'self' data:; media-src 'self'; base-uri 'none'; form-action 'none'; frame-ancestors 'self'"
@@ -27,12 +66,24 @@
       ]
     },
     {
-      "source": "/check",
+      "source": "/(check/?|draw/?|labs/fair-draw.html)",
       "headers": [
-        { "key": "Cache-Control", "value": "public, max-age=0, must-revalidate" },
-        { "key": "X-Content-Type-Options", "value": "nosniff" },
-        { "key": "Referrer-Policy", "value": "no-referrer" },
-        { "key": "X-Frame-Options", "value": "SAMEORIGIN" },
+        {
+          "key": "Cache-Control",
+          "value": "public, max-age=0, must-revalidate"
+        },
+        {
+          "key": "X-Content-Type-Options",
+          "value": "nosniff"
+        },
+        {
+          "key": "Referrer-Policy",
+          "value": "no-referrer"
+        },
+        {
+          "key": "X-Frame-Options",
+          "value": "SAMEORIGIN"
+        },
         {
           "key": "Content-Security-Policy",
           "value": "default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com data:; connect-src 'self' https://mempool.space https://blockstream.info https://ethereum-rpc.publicnode.com https://arbitrum-one-rpc.publicnode.com https://base-rpc.publicnode.com; img-src 'self' data:; base-uri 'none'; form-action 'none'; frame-ancestors 'self'"

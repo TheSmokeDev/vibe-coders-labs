@@ -1,16 +1,9 @@
 import { createHash, randomBytes, timingSafeEqual } from 'node:crypto'
 import { getAddress } from 'viem'
 
-export const WL_PARENT_NUMBER = 126739508
-export const WL_PARENT_INSCRIPTION_ID =
-  'c0de2afc06f0489ea5328e1f24c7af006ffc777dca83267a713d8374824bdfc2i0'
-export const WL_CUSTODY_VAULT_BTC_ADDRESS =
-  'bc1ptm54csr4aj3uhryneav6afe2k7lgvlkhzma7m8g940vrn9ftle5qds2dl6'
-export const WL_ROBINHOOD_DROP_CONTRACT =
-  '0x28ba571d714591345031d8bae44b7de20456606c'
-
-export const WL_NONCE_TTL_SECONDS = 300 // 5 minutes
-export const WL_DEFAULT_CUTOFF_ISO = '2026-12-18T06:00:00Z' // Dec 17 · 10:00 PM PT
+export const WL_CUSTODY_VAULT_BTC_ADDRESS = process.env.WL_CUSTODY_VAULT_BTC_ADDRESS?.trim().toLowerCase()
+const WL_ROBINHOOD_DROP_CONTRACT = process.env.WL_ROBINHOOD_DROP_CONTRACT?.trim().toLowerCase()
+export const WL_NONCE_TTL_SECONDS = 300
 export const WL_COLLAB_ALLOCATION = 2
 
 export type WlRail = 'btc' | 'robinhood'
@@ -28,7 +21,7 @@ const DISALLOWED_EVM_ADDRESSES = new Set<string>([
   '0x0000000000000000000000000000000000000009',
   '0x000000000000000000000000000000000000dead',
   '0xffffffffffffffffffffffffffffffffffffffff',
-  WL_ROBINHOOD_DROP_CONTRACT,
+  ...(WL_ROBINHOOD_DROP_CONTRACT ? [WL_ROBINHOOD_DROP_CONTRACT] : []),
 ])
 
 const ETH_ADDRESS_RE = /^0x[0-9a-fA-F]{40}$/
@@ -39,17 +32,15 @@ export function isWlProductionRuntime(): boolean {
   return process.env.VERCEL_ENV === 'production' || process.env.NODE_ENV === 'production'
 }
 
-export function getWlCutoffIso(): string {
-  const override = process.env.WL_CUTOFF_ISO?.trim()
-  if (override && Number.isFinite(Date.parse(override))) {
-    return override
-  }
-  return WL_DEFAULT_CUTOFF_ISO
+export function getPortalOrigin(): string {
+  const raw = process.env.WL_BASE_URL?.trim().replace(/\/$/, '')
+  if (raw && URL.canParse(raw) && raw.startsWith('https://') && new URL(raw).origin === raw) return raw
+  throw new Error('WL_CONFIG_UNAVAILABLE')
 }
 
-export function formatWlCutoffLabel(cutoffIso = getWlCutoffIso()): string {
+export function formatWlCutoffLabel(cutoffIso: string): string {
   const ms = Date.parse(cutoffIso)
-  if (!Number.isFinite(ms)) return 'DEC 17 · 10:00 PM PT'
+  if (!Number.isFinite(ms)) return cutoffIso
   try {
     const formatted = new Intl.DateTimeFormat('en-US', {
       timeZone: 'America/Los_Angeles',
@@ -61,14 +52,8 @@ export function formatWlCutoffLabel(cutoffIso = getWlCutoffIso()): string {
     }).format(new Date(ms))
     return `${formatted.replace(',', ' ·').toUpperCase()} PT`
   } catch {
-    return 'DEC 17 · 10:00 PM PT'
+    return cutoffIso
   }
-}
-
-export function isWlRegistrationOpen(nowMs = Date.now()): boolean {
-  const cutoffMs = Date.parse(getWlCutoffIso())
-  if (!Number.isFinite(cutoffMs)) return false
-  return nowMs < cutoffMs
 }
 
 export function isNonTaprootBtcAddress(raw: string): boolean {
@@ -114,7 +99,8 @@ export function maskEvmAddress(evmAddress: string | null): string | null {
 }
 
 export function getWlAllowedDomains(): Set<string> {
-  const allowed = new Set<string>(['ordvibehq.com', 'www.ordvibehq.com'])
+  const allowed = new Set<string>()
+  if (process.env.WL_BASE_URL?.trim()) allowed.add(new URL(getPortalOrigin()).host)
   if (!isWlProductionRuntime()) {
     allowed.add('localhost')
     allowed.add('127.0.0.1')
@@ -270,7 +256,6 @@ const SAFE_WL_ERROR_CODES = new Set<string>([
   'TWEET_AFTER_CUTOFF',
   'TWEET_NOT_FOUND_OR_PRIVATE',
   'X_VERIFIER_UNAVAILABLE',
-  'MISSING_ORDVIBEHQ_TAG',
   'MISSING_CARD_IMAGE',
   'OFFICIAL_ACCOUNT_EXCLUDED',
   'TWEET_ALREADY_USED',

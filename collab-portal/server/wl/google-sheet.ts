@@ -180,7 +180,7 @@ export async function fetchPublicGoogleSheetCsv(
         signal: controller.signal,
         headers: {
           Accept: 'text/csv,text/plain;q=0.9',
-          'User-Agent': 'OrdVibeHQ-SheetImporter/1.0',
+          'User-Agent': 'Collab-SheetImporter/1.0',
         },
       })
 

@@ -1,5 +1,7 @@
+import { portalBrand } from '../../server/wl/brand.js'
 import {
   formatWlCutoffLabel,
+  getPortalOrigin,
   sanitizeWlErrorCode,
   verifyWlAdminBearer,
   wlJsonResponse,
@@ -52,24 +54,18 @@ export async function POST(request: Request): Promise<Response> {
 
     const expiresAtIso = new Date(payload.exp).toISOString()
     const deadlineLabel = formatWlCutoffLabel(expiresAtIso)
-    const baseUrl = (process.env.WL_BASE_URL || 'https://ordvibehq.com').replace(/\/$/, '')
+    const baseUrl = getPortalOrigin()
     const url = `${baseUrl}/collab?t=${encodeURIComponent(token)}`
-
-    const dmTemplate = strictOneShot
-      ? [
-          `here is your strict 1-shot submit link for ${payload.maxSpots} replacement GTD spots (${payload.community}), cutoff ${deadlineLabel}:`,
-          url,
-          '',
-          `fair warning: no preview scans and 1 attempt only. clean wallets go live instantly on ordvibehq.com/wl, anything sybil/0-TX gets cut and burns the link on that single try.`,
-        ].join('\n')
-      : [
-          `down to run ${payload.maxSpots} GTD spots (2 free mints/wallet, zero overallocation) for ${payload.community}.`,
-          '',
-          `we're a 1-dev team and we check every wallet on-chain (no 0-TX burners, no sybil rings). once your draw is done, drop your winner wallets + raffle link into your private 1-time submit link before ${deadlineLabel}:`,
-          url,
-          '',
-          `fair warning: the link is 1-time use only. clean wallets go live instantly on ordvibehq.com/wl, bots/sybils/0-TX burners get auto-cut with zero replacements. you can pre-check your list free anytime at https://ordvibehq.com/check before submitting 🧡`,
-        ].join('\n')
+    const brand = portalBrand()
+    const dmTemplate = [
+      `${brand.projectName} · ${payload.maxSpots} spots for ${payload.community}. Submit by ${deadlineLabel}.`,
+      url,
+      strictOneShot
+        ? 'One attempt only. No preview scans. Check every row before submitting.'
+        : `Preview your list before locking. You can also check wallets at ${baseUrl}/check.`,
+      ...(brand.followEnabled ? [`Winners with X handles should follow ${brand.requiredFollow}.`] : []),
+      'Keep this link private. Locking saves the accepted wallets and uses up the link.',
+    ].join('\n')
 
     return wlJsonResponse(
       {

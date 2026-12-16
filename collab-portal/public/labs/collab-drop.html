@@ -1,10 +1,11 @@
 <!doctype html>
 <html lang="en">
 <head>
+  <link rel="icon" href="data:," />
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>VIBE CODERS | Collab Verifier</title>
-  <meta name="description" content="Official Vibe Coders: Genesis Wave 02 one-time collab allowlist submission portal. Live on-chain anti-bot & anti-sybil verification." />
+  <title>Collab Portal</title>
+  <meta name="description" content="Check your winner list and submit it to the project with a private invite." />
   <meta name="robots" content="noindex, nofollow" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -739,16 +740,15 @@
   <div id="pageDrop" class="page-drop" aria-hidden="true">DROP YOUR WINNER LIST ANYWHERE</div>
   <div class="shell">
     <nav class="nav">
-      <a href="/"><img src="/art/vibecoders-wordmark.webp" alt="Vibe Coders" class="nav-logo" /></a>
+      <a href="/collab" id="brandName" style="font-weight:700;overflow-wrap:anywhere">Collab Portal</a>
       <div class="nav-links">
-        <a class="pill" href="/check">PRE-CHECK LIST ↗</a>
-        <a class="pill" href="/wl">WL CHECKER ↗</a>
-        <a class="pill" href="/">HOME ↗</a>
+        <a class="pill" href="/check">CHECK WALLETS ↗</a>
+        <a class="pill" href="/draw">FAIR DRAW ↗</a>
       </div>
     </nav>
 
     <div class="eyebrow-bar">
-      <span><strong>01</strong> / WAVE 02 COLLAB PORTAL</span>
+      <span><strong>01</strong> / COLLAB PORTAL</span>
       <span>LA REGLA DEL BARRIO · ONE-TIME COLLAB VERIFIER</span>
     </div>
 
@@ -759,24 +759,10 @@
       </h1>
       <div class="hero-right">
         <p id="heroSub" class="hero-sub">
-          No wallet connect. Nothing to sign. Paste a public Google Sheets link or drop your CSV once. Our server scans Bitcoin &amp; EVM live, <strong>locks every clean wallet straight onto ordvibehq.com/wl</strong>, and cuts bots on sight.
+          No wallet connection or signature. Import a CSV or paste your list. Review flagged rows before you lock the accepted wallets.
         </p>
-        <div class="photo-print" title="UP ONLY #2993">
-          <img src="/catalog/genesis/2993.webp" alt="UP ONLY #2993" />
-        </div>
       </div>
     </header>
-
-    <!-- 45-second SmokeDev walkthrough video -->
-    <section id="walkthroughWrap" class="video-box hidden">
-      <div class="video-head">
-        <span class="video-title">▶ WATCH: 45-SEC WALKTHROUGH FROM SMOKEDEV</span>
-        <button type="button" id="btnToggleVideo" class="tiny">HIDE VIDEO</button>
-      </div>
-      <div id="walkthroughBody" class="video-body">
-        <video id="walkthroughVideo" controls playsinline preload="metadata" poster="/media/collab-how-to-poster.jpg?v=2"></video>
-      </div>
-    </section>
 
     <div id="topBanner" class="strip-banner">
       <span class="pulse-dot"></span>
@@ -789,17 +775,17 @@
         <div class="how-card">
           <div class="how-num">01 /</div>
           <div class="how-title">Get Your 1-Time Link</div>
-          <div class="how-desc">DM @OrdVibeHQ to lock your community's spot cap (2 free mints/wallet, zero overallocation). You get a private signed 1-time link.</div>
+          <div class="how-desc">Ask the organizer for your private invite. Each link has its own deadline and number of spots.</div>
         </div>
         <div class="how-card">
           <div class="how-num">02 /</div>
           <div class="how-title">Drop Your List &amp; Scan Free</div>
-          <div class="how-desc">Drag in your winner list (CSV, Alphabot export or paste). Scan it free as many times as you want: it flags empty wallets, bot farms and winners not following @OrdVibeHQ.</div>
+          <div class="how-desc">Import a CSV or paste a winner list. On a standard link, scan and correct flagged rows before you lock.</div>
         </div>
         <div class="how-card">
           <div class="how-num">03 /</div>
-          <div class="how-title">Submit Once &amp; Go Live</div>
-          <div class="how-desc">Clean wallets go live on ordvibehq.com/wl immediately. Bots, sybils, and empty 0-TX burners are auto-cut with zero replacements.</div>
+          <div class="how-title">Lock &amp; Save Your Receipt</div>
+          <div class="how-desc">Only accepted wallets are recorded. Save the receipt and keep your link private.</div>
         </div>
       </div>
 
@@ -808,24 +794,13 @@
           <div class="card-title"><span class="step-tag">COLLABS</span> <span id="landingTitle">Got a Collab Link? Paste It Below</span></div>
         </div>
         <p id="landingMsg" class="muted" style="margin:0 0 14px;font-size:14px">
-          Already have your private link from <strong>@OrdVibeHQ</strong> DMs? Drop it below to open your submission portal right away (extended through Thu Dec 17 at 5:00 PM PT).
+          Paste the full invite from your organizer to open the submission form.
         </p>
         <div class="sheet-bar" style="margin:0 0 14px">
-          <input id="invitePasteInput" type="text" placeholder="Paste your private ordvibehq.com/collab?t=... link from DMs" />
+          <input id="invitePasteInput" type="text" placeholder="Paste your private invite link" />
           <button type="button" id="btnOpenInvite" class="primary">OPEN MY DROP →</button>
         </div>
         <div id="invitePasteStatus" class="status-bar" style="margin-bottom:18px"></div>
-        <div style="border-top:1px solid var(--border);padding-top:16px">
-          <div style="font-family:var(--mono);font-size:11.5px;font-weight:700;letter-spacing:0.1em;color:var(--btc);margin-bottom:6px">NOT ON THE COLLAB LIST? NO STRESS FAM.</div>
-          <p class="muted" style="margin:0 0 14px;font-size:13.5px">
-            Reclaimed Wave 02 spots are live before Friday! Beat <strong>HASHFALL</strong> (100 spots, 200 free mints) before Thu Dec 17 at 5:00 PM PT to lock a free GTD spot (zero wallet connect), hit <strong>@OrdVibeHQ</strong> DMs if you rep a real community, or pull up to the <strong>Public Free Mint</strong> Friday Dec 18 at 8:00 AM PT.
-          </p>
-          <div class="btn-row" style="margin-top:0">
-            <a class="btn primary" href="/hash">PLAY HASHFALL &amp; EARN WL (/HASH) →</a>
-            <a class="btn" href="/wl">CHECK WL STATUS (/WL) ↗</a>
-            <a class="btn" href="/check">FREE WALLET SCANNER (/CHECK) ↗</a>
-          </div>
-        </div>
       </section>
     </section>
 
@@ -840,7 +815,7 @@
         <div class="meta-cell">
           <div class="meta-k">Locked Spot Cap</div>
           <div id="metaSpots" class="meta-v btc">-</div>
-          <div id="metaMints" class="meta-sub">2 free mints / wallet</div>
+          <div id="metaMints" class="meta-sub">One spot per wallet</div>
         </div>
         <div class="meta-cell">
           <div class="meta-k">Accepted Rail</div>
@@ -863,8 +838,8 @@
         <div class="step-row"><span class="n">01</span> Your proof link</div>
         <div class="grid-2">
           <label class="field">
-            Link to your post with our graphic (required)
-            <span class="hint">Your X post with the Vibe Coders graphic. A Discord announcement or Alphabot raffle link works too.</span>
+            Giveaway or announcement link (required)
+            <span class="hint">Paste the link to your giveaway post, Discord announcement or raffle.</span>
             <input id="proofUrlInput" type="url" placeholder="https://x.com/yourcommunity/status/..." />
           </label>
           <label class="field">
@@ -891,7 +866,7 @@
           <div class="btn-row" style="margin-top:8px"><button type="button" id="btnImportPaste" class="tiny">ADD THESE ROWS ↓</button></div>
         </details>
         <div id="importStatus" class="status-bar"></div>
-        <p class="hint" style="margin:12px 0 8px">Each winner needs <strong>one</strong> wallet: <strong>bc1p</strong> (BTC) or <strong>0x</strong> (EVM). 0-TX EVM burners linked to an active Cold Vault on <strong>Delegate.xyz</strong> (ETH/Base/Arb) or <strong>Warm.xyz</strong> auto-pass (1 slot per vault). Add their X handle if you have it. Winners with a handle must follow <strong id="brandFollowHint">@OrdVibeHQ</strong> or they get cut.</p>
+        <p class="hint" style="margin:12px 0 8px">Each winner needs <strong>one</strong> wallet: <strong>bc1p</strong> (BTC) or <strong>0x</strong> (EVM). 0-TX EVM burners linked to an active Cold Vault on <strong>Delegate.xyz</strong> (ETH/Base/Arb) or <strong>Warm.xyz</strong> auto-pass (1 slot per vault). Add their X handle if you have it. <span id="brandFollowHint"></span></p>
         <p class="hint" id="activityHint" hidden style="margin:0 0 8px"><strong>Active wallets only:</strong> each BTC wallet needs <strong>2+ transactions with at least 1 sent out, or 3+ transactions</strong> (a single deposit does not count). Each 0x wallet needs <strong>2+ sent transactions</strong>. X accounts must be <strong>90+ days old</strong>. <span id="vouchHint" hidden>Brand new bc1p? Add the winner's <strong>active 0x wallet</strong> (10+ sent transactions, some on Ethereum mainnet) in the backup box (or on the same row of your sheet) plus their X handle. The 0x only proves they're a real person: it never gets a spot or gets published, and it can back one wallet only.</span></p>
         <div class="table-wrap">
           <table class="win-table">
@@ -919,7 +894,7 @@
         <label class="confirm-box">
           <input id="chkConfirmOneTime" type="checkbox" />
           <span id="confirmOneTimeCopy">
-            <strong>One time only.</strong> Locking uses up this link. Green rows go live on <strong>ordvibehq.com/wl</strong> right away. Anything still red gets cut for good, with no replacements.
+            <strong>One time only.</strong> Locking uses up this link. Green rows are saved to <strong>the project allowlist</strong> right away. Anything still red gets cut for good, with no replacements.
           </span>
         </label>
 
@@ -936,7 +911,7 @@
       <div class="kpi-grid">
         <div class="kpi">
           <div id="rcClean" class="kpi-val ok">0</div>
-          <div class="kpi-lbl">Clean Wallets Live</div>
+          <div class="kpi-lbl">Accepted Wallets</div>
         </div>
         <div class="kpi">
           <div id="rcBlocked" class="kpi-val bad">0</div>
@@ -957,13 +932,13 @@
           <div class="card-title"><span class="step-tag">FINAL RECEIPT</span> <span id="rcHeaderTitle">Submission Locked</span></div>
           <div class="btn-row" style="margin-top:0">
             <button type="button" id="btnCopySummary" class="tiny">COPY SUMMARY FOR COMMUNITY</button>
-            <a class="btn primary tiny" href="/wl">CHECK ON ORDVIBEHQ.COM/WL ↗</a>
+            <a class="btn primary tiny" href="/check">CHECK ANOTHER LIST ↗</a>
           </div>
         </div>
 
         <p id="rcMetaLine" class="mono muted" style="margin:0 0 18px"></p>
 
-        <h3 style="margin:0 0 8px;font-family:var(--mono);font-size:12px;letter-spacing:0.12em;color:var(--ok);text-transform:uppercase">Clean Wallets Live Right Now (<span id="rcCleanTitle">0</span>)</h3>
+        <h3 style="margin:0 0 8px;font-family:var(--mono);font-size:12px;letter-spacing:0.12em;color:var(--ok);text-transform:uppercase">Accepted Wallets (<span id="rcCleanTitle">0</span>)</h3>
         <div class="table-wrap">
           <table>
             <thead>
@@ -986,8 +961,8 @@
     </section>
 
     <footer class="foot">
-      <span>Vibe Coders: Genesis · Wave 02 Collab Protocol · Zero Overallocation</span>
-      <span><a href="/check">Free Anti-Sybil Checker</a> · <a href="/draw">Bitcoin-Block Fair Draw</a> · <a href="/wl">Live WL Checker</a></span>
+      <span>Collab Portal · Automated checks can be wrong. Review flagged rows.</span>
+      <span><a href="/check">Free Anti-Sybil Checker</a> · <a href="/draw">Bitcoin-Block Fair Draw</a></span>
     </footer>
   </div>
 
@@ -1000,9 +975,9 @@
     const inviteToken = (params.get('t') || '').trim();
     let activeInvite = null;
     let lastReceipt = null;
-    let PROJECT_NAME = 'Vibe Coders';
-    let REQUIRED_HANDLE = '@OrdVibeHQ';
-    let FOLLOW_INTENT_URL = 'https://x.com/intent/follow?screen_name=OrdVibeHQ';
+    let PROJECT_NAME = 'Collab Portal';
+    let REQUIRED_HANDLE = 'the project';
+    let FOLLOW_INTENT_URL = '';
     const DELEGATE_URL = 'https://delegate.xyz';
     const WARM_URL = 'https://warm.xyz';
 
@@ -1010,12 +985,14 @@
       if (!brand || typeof brand !== 'object') return;
       if (typeof brand.projectName === 'string' && brand.projectName.trim()) {
         PROJECT_NAME = brand.projectName.trim().slice(0, 48);
+        $('brandName').textContent = PROJECT_NAME;
+        document.title = PROJECT_NAME + ' | Collab Portal';
       }
       if (typeof brand.requiredFollow === 'string' && /^@[A-Za-z0-9_]{1,15}$/.test(brand.requiredFollow.trim())) {
         REQUIRED_HANDLE = brand.requiredFollow.trim();
         FOLLOW_INTENT_URL = `https://x.com/intent/follow?screen_name=${encodeURIComponent(REQUIRED_HANDLE.slice(1))}`;
         const hintEl = $('brandFollowHint');
-        if (hintEl) hintEl.textContent = REQUIRED_HANDLE;
+        if (hintEl && brand.followEnabled) hintEl.textContent = `Winners with a handle must follow ${REQUIRED_HANDLE}.`;
       }
     }
 
@@ -1050,8 +1027,8 @@
 
     function formatRail(rail) {
       if (rail === 'btc') return 'BTC L1 ONLY';
-      if (rail === 'robinhood') return 'RH EVM ONLY';
-      return 'BTC OR RH EVM';
+      if (rail === 'robinhood') return 'EVM ONLY';
+      return 'BTC OR EVM';
     }
 
     function renderReceipt(receipt) {
@@ -1060,10 +1037,10 @@
       $('panelForm').classList.add('hidden');
       $('panelReceipt').classList.remove('hidden');
 
-      $('heroLine1').textContent = receipt.cleanCount > 0 ? 'LOCKED LIVE.' : 'ATTEMPT USED.';
+      $('heroLine1').textContent = receipt.cleanCount > 0 ? 'LOCKED.' : 'ATTEMPT USED.';
       $('heroLine2').textContent = 'CODE BURNED.';
       setBanner(
-        `${receipt.community} FINALIZED · ${receipt.cleanCount} / ${receipt.maxSpots} CLEAN WALLETS LIVE ON ORDVIBEHQ.COM/WL · INVITE CODE PERMANENTLY USED`,
+        `${receipt.community} FINALIZED · ${receipt.cleanCount} / ${receipt.maxSpots} WALLETS LOCKED · INVITE CODE PERMANENTLY USED`,
         receipt.cleanCount > 0 ? 'ok' : 'bad',
       );
 
@@ -1071,7 +1048,7 @@
       $('rcBlocked').textContent = String(receipt.blockedCount);
       $('rcDup').textContent = String(receipt.duplicateCount);
       $('rcExisting').textContent = String(receipt.alreadyWhitelistedCount);
-      $('rcHeaderTitle').textContent = `${receipt.community} · ${receipt.cleanCount}/${receipt.maxSpots} Live`;
+      $('rcHeaderTitle').textContent = `${receipt.community} · ${receipt.cleanCount}/${receipt.maxSpots} locked`;
       $('rcMetaLine').textContent = `Receipt ID: ${receipt.inviteId} · Submitted: ${receipt.submittedAtIso} · Proof: ${receipt.proofUrl}`;
       $('rcCleanTitle').textContent = String(receipt.cleanCount);
 
@@ -1087,10 +1064,10 @@
             return `<tr>
             <td class="mono muted">#${escHtml(c.rowNum)}</td>
             <td><strong>${escHtml(c.label)}</strong></td>
-            <td class="mono">${c.rail === 'btc' ? 'BTC L1' : 'ROBINHOOD'}</td>
+            <td class="mono">${c.rail === 'btc' ? 'BTC L1' : 'EVM'}</td>
             <td class="mono">${escHtml(c.walletMasked)}${c.vaultMasked ? `<div class="muted" style="font-size:10px">Vault ${escHtml(c.vaultMasked)}</div>` : ''}</td>
             <td class="mono">${c.txCount !== null ? `${escHtml(c.txCount)} TXs` : 'Verified'}</td>
-            <td><span class="badge ok">LIVE · 2 MINTS</span>${delBadge}${c.followStatus === 'ok' ? ' <span class="badge ok">FOLLOWS ✓</span>' : c.followStatus === 'pending' ? ' <span class="badge warn">FOLLOW CHECK AT CUTOFF</span>' : ''}</td>
+            <td><span class="badge ok">LOCKED</span>${delBadge}${c.followStatus === 'ok' ? ' <span class="badge ok">FOLLOWS ✓</span>' : c.followStatus === 'pending' ? ' <span class="badge warn">FOLLOW UNVERIFIED</span>' : ''}</td>
           </tr>`;
           })
           .join('');
@@ -1164,20 +1141,6 @@
       }
       return true;
     }
-
-    // 45-second SmokeDev walkthrough video live on /collab (Fri Dec 18 + Rescue Panel)
-    const WALKTHROUGH_VIDEO_URL = '/media/collab-how-to.mp4?v=2';
-    if (WALKTHROUGH_VIDEO_URL) {
-      const vid = $('walkthroughVideo');
-      vid.src = WALKTHROUGH_VIDEO_URL;
-      $('walkthroughWrap').classList.remove('hidden');
-    }
-
-    $('btnToggleVideo').addEventListener('click', () => {
-      const body = $('walkthroughBody');
-      const hidden = body.classList.toggle('hidden');
-      $('btnToggleVideo').textContent = hidden ? 'SHOW VIDEO' : 'HIDE VIDEO';
-    });
 
     // ===== Winners table: drag & drop / paste / type, auto-parsed, editable =====
     const MAX_IMPORT_BYTES = 2000000;
@@ -1464,7 +1427,7 @@
         else if (r.handle && !HANDLE_RE.test(r.handle)) issue = { cls: 'bad', msg: 'Handle looks wrong. Letters, numbers, _ only, max 15.', field: 'h' };
         else if (!w) issue = { cls: 'bad', msg: 'Add a wallet.', field: 'w' };
         else if (/^bc1p[0-9a-z]{58}$/i.test(w)) {
-          if (rail === 'robinhood') issue = { cls: 'bad', msg: 'This link only takes 0x (RH) wallets.', field: 'w' };
+          if (rail === 'robinhood') issue = { cls: 'bad', msg: 'This link only takes 0x (EVM) wallets.', field: 'w' };
         } else if (/^0x[0-9a-f]{40}$/i.test(w)) {
           if (rail === 'btc') issue = { cls: 'bad', msg: 'This link only takes bc1p (BTC) wallets.', field: 'w' };
         } else if (/^bc1q/i.test(w) || /^[13]/.test(w)) {
@@ -1514,9 +1477,9 @@
       EMPTY_WALLET_0TX: 'Empty wallet, never used (0 transactions and no active Delegate.xyz / Warm.xyz Cold Vault).',
       DIRECT_TRANSFER: 'A direct transfer with another wallet on this list needs review.',
       CO_SPEND_SYBIL: 'Spent inputs together with another wallet on this list. Please check the transaction.',
-      CROSS_COLLAB_SYBIL: 'A link to an existing Wave 02 wallet needs review.',
+      CROSS_COLLAB_SYBIL: 'A link to an existing project wallet needs review.',
       DELEGATED_VAULT_SYBIL: 'Multiple wallets share the same delegated Cold Vault (max 1 slot per vault).',
-      DELEGATED_VAULT_ALREADY_USED: 'Delegated Cold Vault is already used on the Wave 02 allowlist (max 1 slot per vault).',
+      DELEGATED_VAULT_ALREADY_USED: 'Delegated Cold Vault is already used on the project allowlist (max 1 slot per vault).',
       SHARED_FUNDER: 'Shares a funding source with another wallet. Please check the transaction.',
       SHARED_CONSOLIDATION: 'Sent funds to the same address as another wallet. Please check the transaction.',
       SHARED_PRIVATE_RELAY: 'Moved BTC through the same address as another wallet. Please check the transactions.',
@@ -1529,7 +1492,7 @@
       DUPLICATE_WALLET: 'Duplicate wallet.',
       DUPLICATE_X_HANDLE: 'Duplicate X handle.',
       DUPLICATE_DISCORD_ID: 'Duplicate Discord account.',
-      ALREADY_WHITELISTED: 'Already live on the Vibe Coders Wave 02 allowlist.',
+      ALREADY_WHITELISTED: 'Already live on the project allowlist.',
     };
 
     const SYBIL_DETAIL_CODES = new Set([
@@ -1551,10 +1514,10 @@
       if (!v) return { cls: 'dim', msg: 'Not in scan result. Scan again.' };
       if (v.ok) {
         const delTag = (v.delegationMethod ? ' · Delegated vault ✓' : '') + (v.vouched ? ' · backed by 0x ✓' : '');
-        if (v.followStatus === 'ok') return { cls: 'ok', msg: `✓ Clean${delTag} · follows @OrdVibeHQ` };
+        if (v.followStatus === 'ok') return { cls: 'ok', msg: `✓ Clean${delTag} · follows ${REQUIRED_HANDLE}` };
         if (v.followStatus === 'pending') {
           return followDeferred()
-            ? { cls: 'ok', msg: `✓ Clean${delTag} · follow check runs at cutoff` }
+            ? { cls: 'ok', msg: `✓ Clean${delTag} · follow unverified` }
             : { cls: 'warn', msg: `✓ Wallet clean${delTag} · X follow check was busy, scan again` };
         }
         return { cls: 'ok', msg: v.delegationMethod ? '✓ Clean · Delegated vault ✓ (no X handle)' : '✓ Clean (no X handle)' };
@@ -1925,7 +1888,7 @@
           if (vouchMode()) {
             btcCopy.appendChild(document.createTextNode('Paste the winner\'s active 0x main wallet (10+ sent TXs incl. ETH mainnet) into the backup 0x box under their row to vouch for their bc1p, or swap in their active bc1p wallet.'));
           } else if (activeInvite && activeInvite.rail === 'any') {
-            btcCopy.appendChild(document.createTextNode('Swap in their active bc1p Ordinals wallet, or an active/delegated 0x wallet if they prefer Robinhood Chain.'));
+            btcCopy.appendChild(document.createTextNode('Swap in their active bc1p Ordinals wallet, or an active/delegated 0x wallet if they prefer EVM Chain.'));
           } else {
             btcCopy.appendChild(document.createTextNode('Swap in their active bc1p Ordinals wallet with confirmed mainnet history.'));
           }
@@ -2019,8 +1982,8 @@
         guard.classList.add('hidden');
         copyEl.textContent = '';
         copyEl.appendChild(el('strong', '', 'One time only.'));
-        copyEl.appendChild(document.createTextNode(' Locking uses up this link. Green rows go live on '));
-        copyEl.appendChild(el('strong', '', 'ordvibehq.com/wl'));
+        copyEl.appendChild(document.createTextNode(' Locking uses up this link. Green rows are saved to '));
+        copyEl.appendChild(el('strong', '', 'the project allowlist'));
         copyEl.appendChild(document.createTextNode(' right away. Anything still red gets cut for good, with no replacements.'));
         return;
       }
@@ -2044,7 +2007,7 @@
           copyEl.textContent = '';
           copyEl.appendChild(el('strong', '', 'One time only.'));
           copyEl.appendChild(document.createTextNode(' All rows are already live on '));
-          copyEl.appendChild(el('strong', '', 'ordvibehq.com/wl'));
+          copyEl.appendChild(el('strong', '', 'the project allowlist'));
           copyEl.appendChild(document.createTextNode(', so there are no new winners to lock yet (your link is safe).'));
         }
         return;
@@ -2055,7 +2018,7 @@
         copyEl.textContent = '';
         copyEl.appendChild(el('strong', '', 'One time only.'));
         copyEl.appendChild(document.createTextNode(` Locking uses up this link and puts all ${cleanCount} green winner${cleanCount === 1 ? '' : 's'} live on `));
-        copyEl.appendChild(el('strong', '', 'ordvibehq.com/wl'));
+        copyEl.appendChild(el('strong', '', 'the project allowlist'));
         copyEl.appendChild(document.createTextNode(' right away.'));
         return;
       }
@@ -2074,7 +2037,7 @@
       copyEl.textContent = '';
       copyEl.appendChild(el('strong', '', 'One time only.'));
       copyEl.appendChild(document.createTextNode(` I understand locking cuts the ${redCount} red row${redCount === 1 ? '' : 's'} permanently (no replacements) and locks only the ${cleanCount} green winner${cleanCount === 1 ? '' : 's'} live on `));
-      copyEl.appendChild(el('strong', '', 'ordvibehq.com/wl'));
+      copyEl.appendChild(el('strong', '', 'the project allowlist'));
       copyEl.appendChild(document.createTextNode('.'));
     }
 
@@ -2084,7 +2047,7 @@
 
     function railOf(w) {
       if (/^bc1p/i.test(w)) return { cls: 'btc', label: 'BTC' };
-      if (/^0x/i.test(w)) return { cls: 'rh', label: 'RH' };
+      if (/^0x/i.test(w)) return { cls: 'rh', label: 'EVM' };
       return { cls: '', label: '-' };
     }
 
@@ -2364,9 +2327,9 @@
         const cut = rows.length - lastScan.cleanRows.length;
         let msg;
         if (cut === 0) {
-          msg = `All ${rows.length} winners pass. Add your proof link, tick the box and lock it in.`;
+          msg = `All ${rows.length} winners pass. Check your proof link, tick the box and lock it in.`;
         } else if (alreadyCount > 0 && blockedCount === 0 && lastScan.cleanRows.length === 0) {
-          msg = `All ${alreadyCount} wallets are already live on the Wave 02 allowlist. Nothing new to lock.`;
+          msg = `All ${alreadyCount} wallets are already live on the project allowlist. Nothing new to lock.`;
         } else if (alreadyCount > 0 && blockedCount === 0) {
           msg = `${lastScan.cleanRows.length} new pass · ${alreadyCount} already live on WL. Add your proof link and lock the new clean rows.`;
         } else if (alreadyCount > 0) {
@@ -2377,7 +2340,7 @@
         }
         const followBusy = (scan.clean || []).some((c) => c.followStatus === 'pending');
         if (followBusy && followDeferred()) {
-          msg += ' X follows get checked at the cutoff for this drop.';
+          msg += ' X verification is off. Follows will stay unverified.';
         } else if (followBusy) {
           msg += ' The X follow check was busy for some handles (yellow). Scan again in a minute before you lock.';
         }
@@ -2429,6 +2392,7 @@
           return;
         }
         renderReceipt(data.receipt);
+        if (document.querySelector('meta[name="demo-wallets"]')) setBanner('LOCAL DEMO · SAMPLE LIST LOCKED · RESTART TO RESET', '');
       } catch (err) {
         locking = false;
         refreshState();
@@ -2475,14 +2439,14 @@
     function openPastedInvite() {
       const raw = ($('invitePasteInput') && $('invitePasteInput').value || '').trim();
       if (!raw) {
-        setBox('invitePasteStatus', 'Paste your private ordvibehq.com/collab?t=... link from DMs first.', 'warn');
+        setBox('invitePasteStatus', 'Paste your private invite first.', 'warn');
         return;
       }
       let tok = '';
       const embedded = /(?:[?&]t=|\b)([A-Za-z0-9_-]{20,420}\.[A-Za-z0-9_-]{20,80})/.exec(raw);
       if (embedded) tok = embedded[1];
       if (!tok || !/^[A-Za-z0-9_-]{20,420}\.[A-Za-z0-9_-]{20,80}$/.test(tok)) {
-        setBox('invitePasteStatus', 'That does not look like a valid private collab link. Copy the full link from your @OrdVibeHQ DM.', 'bad');
+        setBox('invitePasteStatus', 'Copy the full link from your organizer.', 'bad');
         return;
       }
       window.location.href = `/collab?t=${encodeURIComponent(tok)}`;
@@ -2554,11 +2518,10 @@
     $('btnCopySummary').addEventListener('click', async () => {
       if (!lastReceipt) return;
       const lines = [
-        `${lastReceipt.community} x Vibe Coders Wave 02 Allowlist Locked Live!`,
-        `Clean Wallets Live: ${lastReceipt.cleanCount} / ${lastReceipt.maxSpots} (2 guaranteed free mints each)`,
+        `${lastReceipt.community} × ${PROJECT_NAME} · Allowlist locked`,
+        `Accepted wallets ${lastReceipt.cleanCount} / ${lastReceipt.maxSpots}`,
         `Blocked (0-TX / Sybil / Invalid): ${lastReceipt.blockedCount} | Duplicates: ${lastReceipt.duplicateCount}`,
         `Receipt ID: ${lastReceipt.inviteId}`,
-        `Verify your wallet live right now: https://ordvibehq.com/wl`,
       ];
       try {
         await navigator.clipboard.writeText(lines.join('\n'));
@@ -2569,7 +2532,8 @@
 
     async function boot() {
       if (!inviteToken) {
-        setBanner('COLLAB PORTAL · HAVE A DM LINK? PASTE IT BELOW · NOT ON THE LIST? EARN FREE WL IN HASHFALL', '');
+        fetch('/api/wl/brand').then(r => r.json()).then(applyBrand).catch(() => {});
+        setBanner('PASTE YOUR PRIVATE INVITE BELOW', '');
         $('panelLanding').classList.remove('hidden');
         return;
       }
@@ -2580,10 +2544,10 @@
         if (!res.ok) {
           const msg =
             data.error === 'INVITE_REVOKED'
-              ? 'This older collab link was closed or replaced by a newer link. Check your latest DM from @OrdVibeHQ, or jump into HASHFALL below to earn a free spot.'
+              ? 'This link was closed. Ask the organizer for a new one.'
               : data.error === 'INVITE_EXPIRED'
-                ? 'This collab link expired past the submission cutoff. You can still earn a free GTD spot in HASHFALL before Thu Dec 17 at 5 PM PT or catch the Public Free Mint Friday Dec 18 at 8 AM PT.'
-                : 'That collab link looks incomplete or invalid. Copy the full link from your @OrdVibeHQ DM and paste it below, or earn a free spot in HASHFALL.';
+                ? 'The deadline has passed. Contact the organizer.'
+                : 'Check the full link or ask the organizer for help.';
           setBanner(`COLLAB LINK · ${data.error || 'CHECK LINK BELOW'}`, 'warn');
           $('landingTitle').textContent =
             data.error === 'INVITE_REVOKED'
@@ -2599,6 +2563,7 @@
         if (data.brand) applyBrand(data.brand);
         if (data.used && data.receipt) {
           renderReceipt(data.receipt);
+          if (document.querySelector('meta[name="demo-wallets"]')) setBanner('LOCAL DEMO · SAMPLE LIST LOCKED · RESTART TO RESET', '');
           return;
         }
 
@@ -2606,7 +2571,7 @@
         { const ah = $('activityHint'); if (ah) ah.hidden = activeInvite.activityRule !== 'v2'; const vh = $('vouchHint'); if (vh) vh.hidden = !vouchMode(); }
         $('metaCommunity').textContent = activeInvite.community;
         $('metaSpots').textContent = `${activeInvite.maxSpots} GTD`;
-        $('metaMints').textContent = `${activeInvite.maxSpots * 2} guaranteed free mints (2/wallet)`;
+        $('metaMints').textContent = 'One spot per wallet';
         $('metaRail').textContent = formatRail(activeInvite.rail);
         $('metaDeadline').textContent = activeInvite.deadlineLabel;
 
@@ -2615,19 +2580,27 @@
           $('lockStepNum').textContent = '03';
           $('lockStepTitle').textContent = 'Verify & lock in (1 attempt only)';
           $('formStepsIntro').textContent = '3 quick steps. Strict 1-shot link: preview scans are off and you get ONE single attempt. Make sure every wallet is a real active wallet before locking.';
-          $('confirmOneTimeCopy').innerHTML = '<strong>Strict 1-shot attempt.</strong> Preview scans are disabled. Clean wallets go live on <strong>ordvibehq.com/wl</strong> right away. Any 0-TX, linked, or bot wallet gets permanently cut, and this link burns after this single attempt even if wallets fail.';
+          $('confirmOneTimeCopy').innerHTML = '<strong>Strict 1-shot attempt.</strong> Preview scans are disabled. Accepted wallets are saved to <strong>the project allowlist</strong> right away. Any 0-TX, linked, or bot wallet gets permanently cut, and this link burns after this single attempt even if wallets fail.';
           setBanner(
             `STRICT 1-SHOT LINK FOR ${activeInvite.community} · ${activeInvite.maxSpots} GTD SPOTS · NO PREVIEW SCANS · 1 ATTEMPT ONLY`,
             'warn',
           );
         } else {
           setBanner(
-            `INVITE VERIFIED FOR ${activeInvite.community} · ${activeInvite.maxSpots} GTD SPOTS · SCAN FREE AS MANY TIMES AS YOU WANT · LOCKING IS ONE-TIME`,
+            `INVITE VERIFIED FOR ${activeInvite.community} · ${activeInvite.maxSpots} GTD SPOTS · PREVIEW BEFORE LOCKING · LOCKING IS ONE-TIME`,
             '',
           );
         }
         $('panelForm').classList.remove('hidden');
         renderTable();
+        const demo = document.querySelector('meta[name="demo-wallets"]');
+        if (demo) {
+          const [alex, sam] = demo.content.split(',');
+          $('proofUrlInput').value = 'https://example.org/demo';
+          importText(`@demo_alex,${alex}\n@demo_sam,${sam}`, 'demo winners');
+          setBanner('LOCAL DEMO · SIMULATED RESULTS · SCAN THE TWO SAMPLE WINNERS, CONFIRM AND LOCK', '');
+          $('heroSub').textContent = 'Sample winners and proof are ready. Scroll to Scan Free. This temporary demo resets on restart.';
+        }
       } catch {
         setBanner('COULD NOT REACH SERVER. REFRESH TO RETRY', 'bad');
         $('panelLanding').classList.remove('hidden');

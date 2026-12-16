@@ -1,5 +1,5 @@
 /**
- * Public X follow check for the /check page (Vibe Coders collab rule v1).
+ * Public X follow check for the /check page.
  *
  * Anyone can call it, so spending is capped twice over:
  *  - its own durable daily pool in x-follow.ts (PUBLIC_DAILY_RELATIONS, about $0.20/day),

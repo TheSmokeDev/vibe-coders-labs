@@ -1,18 +1,75 @@
-# Kit 06: Collab Portal & Anti-Sybil Rescue Engine
+# Kit 06 · Collab Portal
 
-**Zero-wallet-connect allowlist submission portal for Bitcoin Ordinals (`bc1p`) + EVM (`0x`) mints.**
+Give each partner one private link to check a winner list and lock accepted Bitcoin or EVM wallets. No wallet connection or signature. The local demo comes with two sample winners.
 
-Built for solo founders and collab managers who are done chasing Google Sheets, manually backtracing sybil farms, and losing legit winners to avoidable mistakes. Battle-tested live on **[Vibe Coders: Genesis](https://ordvibehq.com/collab)**.
+## Try it in three steps
 
-**Ship first, talk second. MIT licensed — fork it, brand it, deploy it on Vercel in 2 minutes.**
+1. **[Download Vibe Coders Labs](https://github.com/TheSmokeDev/vibe-coders-labs/archive/refs/heads/main.zip)**, unzip it and open the whole folder in Claude Code, Codex or Gemini CLI. Use Node.js 22.13 or newer with npm. Node 24 is a good choice.
+2. **Paste this prompt** into your assistant.
 
----
+   > Run the collab-portal skill locally.
+
+3. **Open the demo link** it returns. Choose **Scan Free**, check the two green rows, tick the one-time confirmation and lock. Reload to see the receipt. Restart the demo to reset it.
+
+The [skill](../.agents/skills/collab-portal/SKILL.md) comes with the project. No global install or account keys needed. If the assistant misses it, open the repository root, review and trust the folder if appropriate, then restart the assistant. You can also say “Read `.agents/skills/collab-portal/SKILL.md` and follow it for the local demo.” Claude Code also has [a project copy](../.claude/skills/collab-portal/SKILL.md).
+
+### Prefer a terminal?
+
+From the extracted repository root run these three commands, one at a time. On Windows use `npm.cmd` if PowerShell blocks `npm`.
+
+```sh
+cd collab-portal
+npm ci --ignore-scripts
+npm run dev
+```
+
+Open the **OPEN DEMO** address, normally `http://127.0.0.1:4319/`. Stop with **Ctrl+C**. If the port is busy, run `npm run dev -- 4320`. To run the same checks as the skill, use `npm run check`. It checks TypeScript, runs the offline tests and scans, locks and reloads a separate disposable demo.
+
+**Try your branding** by creating `collab-portal/.env.local` with just these two public labels and restarting. Replace both examples.
+
+```dotenv
+WL_PROJECT_NAME="Orbit Club"
+WL_REQUIRED_FOLLOW_ACCOUNT=OrbitClub
+```
+
+**Privacy and risk.** The demo simulates the sample wallets and X checks in memory. Other addresses can reach public blockchain services. Sheet imports contact Google. Use synthetic data for testing. Keep private invites, exported lists, keys and real participant data out of Git and assistant chats. Automated checks can flag legitimate people. Review each flag before locking. This is MIT-licensed software provided as is, without warranty. Review the code and use it at your own risk.
+
+## Go live on your own Vercel project
+
+1. **Choose the right folder.** Import your fork into Vercel. Set Root Directory to `collab-portal`, framework to Other and use the included `vercel.json`. Connect your own **private** Blob store. Check that the connection sets `BLOB_READ_WRITE_TOKEN` for production.
+2. **Configure the server.** Add the following values in the hosting project's environment settings before deploying. A local file alone does not configure the host. See [.env.example](.env.example).
+
+   | Setting | Value |
+   | --- | --- |
+   | `WL_PROJECT_NAME` and `WL_REQUIRED_FOLLOW_ACCOUNT` | Your name and one X handle without `@`. |
+   | `WL_BASE_URL` | Your own HTTPS origin, such as `https://portal.example.org`. Use no path. |
+   | `WL_HMAC_SECRET` and `WL_ADMIN_SECRET` | Two **different** random secrets. Run the generator below twice and keep both outputs private. |
+   | `TWITTERAPI_IO_KEY` | Optional. Enables live X checks, which can cost money. Without it, follows stay unverified and standard locks can proceed. |
+   | `WL_COLLAB_CUTOFF_ISO` | Optional future UTC deadline. Leave blank for seven days from each invite's creation. |
+
+   ```sh
+   node -e "console.log(require('node:crypto').randomBytes(32).toString('hex'))"
+   ```
+
+3. **Deploy and test privately.** In your local `collab-portal/.env.local` set `WL_BASE_URL` and `WL_ADMIN_SECRET` to the same values as the server. Keep the file private. Generate a test link from `collab-portal`, check the domain and branding, and try a preview scan before inviting partners.
+
+```sh
+node scripts/mint-collab-link.mjs "Partner DAO" 20
+```
+
+Use `btc` after the spot count for Bitcoin only. Adding `--one-shot` disables previews and consumes the link on one submission even if no rows pass. Send each link privately. Anyone with it can see its receipt. Standard links support repeat previews, then one final lock. Locking records a list for the organizer. It does not mint assets or update a separate website.
+
+To export, set `WL_ADMIN_SECRET` and `WL_BASE_URL` in your **shell** first. Save the response somewhere private. This example uses a POSIX shell.
+
+```sh
+curl --fail --silent --show-error -H "Authorization: Bearer $WL_ADMIN_SECRET" "$WL_BASE_URL/api/wl/export?type=collabs" -o collabs.local.json
+```
 
 ## Why Projects Use This
 
-1. **Zero Wallet Connect, 1-2-3 Flow:** Mint a cryptographically signed 1-time link per partner (`node scripts/mint-collab-link.mjs "Partner DAO" 20`). They drag in a CSV/Alphabot export or paste a public Google Sheets link, run unlimited **Free Scans**, and **Lock Once** when clean.
+1. **Zero Wallet Connect, 1-2-3 Flow:** Mint a cryptographically signed 1-time link per partner (`node scripts/mint-collab-link.mjs "Partner DAO" 20`). They drag in a CSV/Alphabot export or paste a public Google Sheets link, run repeat **preview scans** within rate limits, and **Lock Once** when clean.
 2. **Live On-Chain Anti-Sybil & Anti-Bot Graph (`server/wl/collab-auditor.ts`):**
-   - **Bitcoin L1 (`bc1p` Taproot):** Full BIP-350 checksum validation, activity rules (strict `v2`: `2+` TXs incl. `1` spend, or `3+` TXs from `2+` distinct senders — real inscription collectors pass, single-sender dust farms get cut), co-spend detection, direct transfers, shared private funders, shared consolidators, shared private relays, cross-collab sybil shield, and 50-TX deep lookback.
+   - **Bitcoin L1 (`bc1p` Taproot):** Full BIP-350 checksum validation, activity rules (strict `v2`: `2+` TXs incl. `1` spend, or `3+` TXs from `2+` distinct senders — review flagged wallets before final submission), co-spend detection, direct transfers, shared private funders, shared consolidators, shared private relays, cross-collab sybil shield, and 50-TX deep lookback.
    - **EVM (`0x`):** Strict EIP-55 checksum, contract-address blocking (EIP-7702 EOA safe), multi-chain mainnet activity checks across Ethereum + Arbitrum + Base, and cross-collab wallet + X-handle deduplication.
    - **X Follow & Account-Age Gate (`server/wl/x-follow.ts`):** Budget-capped follow verification with 6h cached snapshots + live relationship checks + `90+` day X account-age gate on `v2` links. Fails open as `pending` on API hiccups so an upstream outage never falsely cuts a real winner.
 3. **Cold Vault Auto-Delegation — Zero Vault Connect (`server/wl/delegation.ts`):**
@@ -21,60 +78,10 @@ Built for solo founders and collab managers who are done chasing Google Sheets, 
    - **BTC Backup `0x` Voucher:** On strict `v2` BTC-only links, a brand-new `bc1p` wallet can be vouched by an active `0x` wallet (`10+` sent TXs incl. Ethereum mainnet), locked 1-to-1 so it can never vouch twice or claim its own EVM spot.
 4. **Built-In Rescue Panel & Anti-Accidental-Burn Guardrail (`public/labs/collab-drop.html`):**
    - When a free scan flags rescuable winners (not following yet, misspelled X handle, or fresh `0x` burner), the portal pops up a **Rescue Panel** with **1-click copy-paste messages** containing your direct Follow link and `Delegate.xyz` / `Warm.xyz` instructions.
-   - Confirmed sybils/bots (`CO_SPEND_SYBIL`, `DIRECT_TRANSFER`, `CONTRACT_ADDRESS_BLOCKED`, `SINGLE_SENDER_DUST`, etc.) are strictly isolated and **never** placed into rescue messages.
+   - Rows with non-rescuable flags (`CO_SPEND_SYBIL`, `DIRECT_TRANSFER`, `CONTRACT_ADDRESS_BLOCKED`, `SINGLE_SENDER_DUST`, etc.) are strictly isolated and **never** placed into rescue messages.
    - **Lock Guardrail:** Automatically unchecks the one-time lock box and displays a prominent warning whenever red rows remain, preventing partners from accidentally burning spots before rescuing real humans.
 5. **Public Pre-Checker + Provably Fair Bitcoin-Block Draw (`public/labs/fair-draw.html`):**
    - Included `/check` page so any community can pre-audit a winner list client-side before locking.
-
----
-
-## 2-Minute Local Quick Start
-
-```bash
-cd collab-portal
-npm install
-
-# Run all 41 automated Drop Box + anti-sybil + follow-budget + voucher gates (fully offline)
-npm test
-
-# Start an isolated local portal (in-memory store, throwaway HMAC secret, zero prod credentials)
-npm run dev
-```
-
-`npm run dev` prints live localhost URLs for `/collab?t=...`, `/check`, and fresh test wallets so you can click through the full scan -> rescue -> re-scan -> lock flow locally in seconds.
-
----
-
-## Deploy to Your Own Project (Vercel)
-
-1. Copy `.env.example` to `.env.local` and set your project config (zero code edits needed):
-   - `WL_PROJECT_NAME` — your collection / project name (updates Rescue Panel & winner nudge copy automatically)
-   - `WL_REQUIRED_FOLLOW_ACCOUNT` — your project's X handle without `@` (updates BOTH backend follow verification AND frontend 1-click Follow buttons automatically!)
-   - `WL_HMAC_SECRET` — 32 random bytes hex (`node -e "console.log(require('crypto').randomBytes(32).toString('hex'))"`)
-   - `WL_ADMIN_SECRET` — strong bearer secret for minting links & exporting locked lists
-   - `WL_ALLOWED_DOMAINS` — your domain(s), e.g. `myproject.xyz,www.myproject.xyz`
-   - `WL_BASE_URL` — `https://myproject.xyz`
-   - `BLOB_READ_WRITE_TOKEN` — Vercel Blob store token (private store)
-   - `TWITTERAPI_IO_KEY` *(optional)* — enables live X follow & 90-day account-age checks
-2. Deploy with `vercel --prod` (swap the logo/art in `public/labs/collab-drop.html` whenever you want custom branding).
-3. Mint a 1-time link for any collab partner in 2 seconds:
-
-```bash
-# Any rail (BTC or EVM), 20 spots, strict WL-v2 activity by default
-node scripts/mint-collab-link.mjs "Partner Community" 20
-
-# Bitcoin-only 10 spots (enables backup 0x vouch box for fresh bc1p wallets)
-node scripts/mint-collab-link.mjs "Ordinals Partner" 10 btc
-
-# Strict 1-shot replacement link (disables preview scans)
-node scripts/mint-collab-link.mjs "Partner Replacements" 5 any --one-shot
-```
-
-5. Export all clean locked BTC & EVM wallets anytime:
-
-```bash
-curl -H "Authorization: Bearer $WL_ADMIN_SECRET" https://yourproject.com/api/wl/export?type=collabs
-```
 
 ---
 
@@ -83,6 +90,7 @@ curl -H "Authorization: Bearer $WL_ADMIN_SECRET" https://yourproject.com/api/wl/
 ```text
 collab-portal/
 ├── api/wl/
+│   ├── brand.ts             # Public labels and follow status only
 │   ├── collab-drop.ts       # GET verify invite/receipt · POST free scan & atomic 1-time lock
 │   ├── collab-mint.ts       # Admin HMAC invite link minter
 │   ├── check-follows.ts     # Public /check follow checks & allowlisted Google Sheets CSV proxy
@@ -103,9 +111,9 @@ collab-portal/
 │   ├── collab-drop.html     # Self-serve /collab UI + Rescue Panel + Lock Guardrail
 │   └── fair-draw.html       # Public /check pre-checker + Bitcoin-block fair draw UI
 └── scripts/
-    ├── mint-collab-link.mjs         # 2-second CLI invite minter
+    ├── mint-collab-link.mjs         # CLI invite minter
     ├── dev-collab-drop-server.ts    # Isolated local sandbox server
-    └── test-collab-dropbox.ts       # 41 automated security, budget, anti-sybil & voucher gates
+    └── test-collab-dropbox.ts       # Offline scan, lock, branding and deadline tests
 ```
 
 ## License

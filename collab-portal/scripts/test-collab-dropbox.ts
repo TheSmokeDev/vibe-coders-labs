@@ -10,6 +10,10 @@ import { randomBytes } from 'node:crypto'
 import * as btc from '@scure/btc-signer'
 
 process.env.WL_USE_MEMORY_STORE = 'true'
+process.env.WL_REQUIRED_FOLLOW_ACCOUNT = 'DemoProject'
+process.env.WL_PROJECT_NAME = 'Demo Project'
+delete process.env.WL_COLLAB_CUTOFF_ISO
+delete process.env.WL_BASE_URL
 process.env.WL_DISABLE_RATE_LIMIT = 'true'
 process.env.WL_HMAC_SECRET = 'c'.repeat(64)
 delete process.env.BLOB_READ_WRITE_TOKEN
@@ -32,8 +36,8 @@ let followCalls = 0
 let followersCalls = 0
 let relationCalls = 0
 const FOLLOWERS: Record<string, string[]> = {
-  ordvibehq: ['bothfollow', 'vibeonly'],
-  itssmokedev: ['bothfollow', 'smokeonly'],
+  demoproject: ['bothfollow', 'vibeonly'],
+  otherproject: ['bothfollow', 'smokeonly'],
 }
 
 globalThis.fetch = (async (input: RequestInfo | URL, init?: RequestInit) => {
@@ -147,7 +151,18 @@ async function test(name: string, fn: () => Promise<void>) {
   relationCalls = 0
   delete process.env.WL_FOLLOW_LOCK_ALLOW_PENDING
   process.env.TWITTERAPI_IO_KEY = 'test-key'
-  await fn()
+  // Hide only the deliberately simulated provider outage, never an unexpected failure.
+  const logError = console.error
+  console.error = (...args) => {
+    if (args[0] === '[x-follow] followers page failed:' && args[1] === 'DemoProject' &&
+        args[2] === 'FOLLOW_API_HTTP_500' && followApiMode !== 'ok') return
+    logError(...args)
+  }
+  try {
+    await fn()
+  } finally {
+    console.error = logError
+  }
   passed += 1
   console.log(`  ok  ${name}`)
 }
@@ -363,7 +378,7 @@ await test('server reads tricky handles (x:@, full-width, zero-width, #1, mobile
     `@\u200Bstrangerc ${active(evm())}`,
     `#1 @strangerd ${active(evm())}`,
     `https://mobile.twitter.com/strangere ${active(evm())}`,
-    `contact bob@gmail.com ${active(evm())}`,
+    `contact sample@example.org ${active(evm())}`,
   ].join('\n'))
   const v = verdicts(sc)
   for (const n of [1, 2, 3, 4, 5]) assert.equal(v[n], 'NOT_FOLLOWING', `row ${n} handle was read and checked`)
@@ -430,7 +445,7 @@ await test('public check: real verdicts; snapshot followers cost nothing', async
   assert.equal(out.available, true)
   assert.equal(out.verdicts.bothfollow.status, 'ok')
   assert.equal(out.verdicts.vibeonly.status, 'ok')
-  assert.deepEqual(out.verdicts.smokeonly, { status: 'not_following', missing: ['OrdVibeHQ'] })
+  assert.deepEqual(out.verdicts.smokeonly, { status: 'not_following', missing: ['DemoProject'] })
   assert.equal(out.verdicts.justfollowed.status, 'ok')
   assert.equal(out.verdicts.ghost404.status, 'not_found')
   assert.equal(Object.keys(out.verdicts).length, 5, 'junk dropped, duplicates merged')
@@ -442,7 +457,7 @@ await test('public check never pays for a follower snapshot pull; live checks st
   const out = (await (await publicPost({ handles: ['bothfollow', 'vibeonly', 'smokeonly'] })).json()) as PublicOut
   assert.equal(out.verdicts.bothfollow.status, 'ok')
   assert.equal(out.verdicts.vibeonly.status, 'ok')
-  assert.deepEqual(out.verdicts.smokeonly, { status: 'not_following', missing: ['OrdVibeHQ'] })
+  assert.deepEqual(out.verdicts.smokeonly, { status: 'not_following', missing: ['DemoProject'] })
   assert.equal(followersCalls, 0, 'no snapshot refresh from public traffic')
   assert.equal(relationCalls, 3)
 })
@@ -853,6 +868,38 @@ await test('blocked rows expose all distinct reason codes (codes[]) for combined
   const b = sc.blocked[0]
   assert.equal(b.code, 'EMPTY_WALLET_0TX')
   assert.deepEqual(b.codes, ['EMPTY_WALLET_0TX', 'NOT_FOLLOWING'])
+})
+
+await test('project branding and invite text use the deploying team’s settings', async () => {
+  const { POST: mint } = await import('../api/wl/collab-mint.ts')
+  const secret = randomBytes(32).toString('hex')
+  process.env.WL_ADMIN_SECRET = secret
+  const request = () => new Request('https://demo.example/api/wl/collab-mint', {
+    method: 'POST', headers: { authorization: 'Bearer ' + secret },
+    body: JSON.stringify({ community: 'Sample DAO', maxSpots: 4 }),
+  })
+  try {
+    assert.equal((await mint(request())).status, 400)
+    process.env.WL_BASE_URL = 'https://demo.example/'
+    const result = await mint(request())
+    assert.equal(result.status, 200)
+    const { url, dmTemplate } = await result.json()
+    assert.equal(new URL(url).origin, 'https://demo.example')
+    assert.ok(dmTemplate.includes('https://demo.example/check'))
+    assert.ok(dmTemplate.includes('Demo Project') && dmTemplate.includes('@DemoProject'))
+    assert.ok(!dmTemplate.includes(secret))
+  } finally {
+    delete process.env.WL_ADMIN_SECRET
+    delete process.env.WL_BASE_URL
+  }
+})
+
+await test('new installs get seven days even after 2027 and explicit deadlines win', async () => {
+  const nowMs = Date.UTC(2031, 0, 1)
+  const args = { nowMs, community: 'Sample DAO', maxSpots: 2 }
+  assert.equal(mintCollabInviteToken(args).payload.exp, nowMs + 7 * 86400000)
+  const expiresAtIso = '2031-01-02T00:00:00Z'
+  assert.equal(mintCollabInviteToken({ ...args, expiresAtIso }).payload.exp, Date.parse(expiresAtIso))
 })
 
 console.log(`\n${passed} Drop Box gates passed`)

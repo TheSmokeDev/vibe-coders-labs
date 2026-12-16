@@ -8,9 +8,24 @@
 import { createServer } from 'node:http'
 import { readFile } from 'node:fs/promises'
 import { extname, join, normalize } from 'node:path'
+import { existsSync } from 'node:fs'
+import { parseEnv } from 'node:util'
 import { randomBytes } from 'node:crypto'
 import * as btc from '@scure/btc-signer'
 
+// Read just the two public labels. This sandbox never loads live credentials or deadlines.
+for (const file of ['.env.local', '.env']) {
+  if (!existsSync(file)) continue
+  const labels = parseEnv(await readFile(file, 'utf8'))
+  for (const key of ['WL_PROJECT_NAME', 'WL_REQUIRED_FOLLOW_ACCOUNT']) {
+    if (!process.env[key] && labels[key]) process.env[key] = labels[key]
+  }
+}
+process.env.WL_PROJECT_NAME ||= 'Demo Project'
+process.env.WL_REQUIRED_FOLLOW_ACCOUNT ||= 'DemoProject'
+delete process.env.WL_BASE_URL
+delete process.env.WL_COLLAB_CUTOFF_ISO
+delete process.env.WL_ADMIN_SECRET
 process.env.WL_USE_MEMORY_STORE = 'true'
 process.env.WL_HMAC_SECRET = randomBytes(32).toString('hex')
 process.env.TWITTERAPI_IO_KEY = 'fixture-key'
@@ -22,20 +37,33 @@ const PORT = Number(process.argv[2] || 4319)
 const ROOT = join(process.cwd(), 'public')
 
 // ---- twitterapi.io fixture ----
-const FOLLOWERS: Record<string, string[]> = {
-  ordvibehq: ['bothfollow', 'vibeonly', 'Smoke_Test'],
-  itssmokedev: ['bothfollow', 'smokeonly', 'smoke_test'],
-}
+const FOLLOWERS: Record<string, string[]> = Object.fromEntries(
+  process.env.WL_REQUIRED_FOLLOW_ACCOUNT.split(',').map((h) => [
+    h.trim().replace(/^@/, '').toLowerCase(), ['bothfollow', 'demo_alex', 'demo_sam'],
+  ]),
+)
+const samples = [freshEvm(), freshEvm()]
 const JUST_FOLLOWED = new Set(['justfollowed']) // not in snapshot, live check says yes
 const GHOSTS = new Set(['ghostuser404']) // live check errors (handle does not exist)
 export const followApiCalls: string[] = []
 const realFetch = globalThis.fetch
 globalThis.fetch = (async (input: RequestInfo | URL, init?: RequestInit) => {
   const url = new URL(typeof input === 'string' ? input : input instanceof URL ? input.href : input.url)
-  if (url.hostname !== 'api.twitterapi.io') return realFetch(input, init)
-  followApiCalls.push(url.pathname + url.search)
   const json = (body: unknown, status = 200) =>
     new Response(JSON.stringify(body), { status, headers: { 'content-type': 'application/json' } })
+  if (url.hostname.endsWith('.publicnode.com') && typeof init?.body === 'string') {
+    const batch = JSON.parse(init.body)
+    if (Array.isArray(batch) && samples.includes(batch[0]?.params?.[0]?.toLowerCase())) {
+      return json(batch.map(({ id, method }) => ({
+        jsonrpc: '2.0', id, result: method === 'eth_getTransactionCount' ? '0x5' : '0x',
+      })))
+    }
+  }
+  if (url.hostname !== 'api.twitterapi.io') return realFetch(input, init)
+  followApiCalls.push(url.pathname + url.search)
+  if (url.pathname === '/twitter/user/info') {
+    return json({ status: 'success', data: { createdAt: '2020-01-01T00:00:00Z' } })
+  }
   if (url.pathname === '/twitter/user/followers') {
     const acct = (url.searchParams.get('userName') || '').toLowerCase()
     const list = FOLLOWERS[acct] ?? []
@@ -57,6 +85,7 @@ globalThis.fetch = (async (input: RequestInfo | URL, init?: RequestInit) => {
 }) as typeof fetch
 
 const { GET, POST } = await import('../api/wl/collab-drop.ts')
+const { portalBrand } = await import('../server/wl/brand.ts')
 const checkFollows = await import('../api/wl/check-follows.ts')
 const { mintCollabInviteToken } = await import('../server/wl/collab-invite.ts')
 
@@ -69,7 +98,7 @@ function freshEvm(): string {
 }
 
 const invites = {
-  any10: mintCollabInviteToken({ community: 'Local Test DAO', maxSpots: 10, rail: 'any' }).token,
+  any10: mintCollabInviteToken({ community: 'Local Test DAO', maxSpots: 10, rail: 'any', strictActivity: true }).token,
   btc3: mintCollabInviteToken({ community: 'BTC Only Test', maxSpots: 3, rail: 'btc' }).token,
 }
 
@@ -77,11 +106,6 @@ const invites = {
 const vercelJson = JSON.parse(await readFile(join(process.cwd(), 'vercel.json'), 'utf8')) as {
   headers: { source: string; headers: { key: string; value: string }[] }[]
 }
-const CHECK_CSP =
-  vercelJson.headers
-    .find((h) => h.source === '/check')
-    ?.headers.find((h) => h.key === 'Content-Security-Policy')?.value ?? ''
-
 const TYPES: Record<string, string> = {
   '.html': 'text/html; charset=utf-8',
   '.js': 'text/javascript',
@@ -95,6 +119,16 @@ const TYPES: Record<string, string> = {
 const server = createServer(async (req, res) => {
   try {
     const url = new URL(req.url || '/', `http://127.0.0.1:${PORT}`)
+    if (url.pathname === '/') {
+      res.writeHead(302, { location: `/collab?t=${invites.any10}`, 'cache-control': 'no-store' })
+      res.end()
+      return
+    }
+    if (url.pathname === '/api/wl/brand') {
+      res.writeHead(200, { 'content-type': 'application/json', 'cache-control': 'no-store' })
+      res.end(JSON.stringify(portalBrand()))
+      return
+    }
     if (url.pathname === '/api/wl/collab-drop' || url.pathname === '/api/wl/check-follows') {
       const chunks: Buffer[] = []
       for await (const c of req) chunks.push(c as Buffer)
@@ -134,7 +168,7 @@ const server = createServer(async (req, res) => {
       res.end(JSON.stringify({ followApiCalls: followApiCalls.length, calls: followApiCalls.slice(-40) }))
       return
     }
-    const isCheck = url.pathname === '/check' || url.pathname === '/check/'
+    const isCheck = url.pathname === '/draw' || url.pathname === '/draw/' || url.pathname === '/check' || url.pathname === '/check/'
     const rel =
       url.pathname === '/collab' || url.pathname === '/collab/'
         ? '/labs/collab-drop.html'
@@ -144,7 +178,15 @@ const server = createServer(async (req, res) => {
     const file = normalize(join(ROOT, rel))
     if (!file.startsWith(ROOT)) throw new Error('bad path')
     const data = await readFile(file)
-    const extra: Record<string, string> = isCheck ? { 'content-security-policy': CHECK_CSP } : {}
+    const route = isCheck ? '/check' : '/collab'
+    const extra = Object.fromEntries((vercelJson.headers.find(h => h.source.includes(route.slice(1)))?.headers ?? [])
+      .map(h => [h.key, h.value]))
+    if (rel === '/labs/collab-drop.html' && url.searchParams.get('t') === invites.any10) {
+      const demo = `<meta name="demo-wallets" content="${samples.join(',')}">`
+      res.writeHead(200, { ...extra, 'Content-Type': TYPES['.html'], 'Cache-Control': 'no-store' })
+      res.end(data.toString('utf8').replace('</head>', demo + '</head>'))
+      return
+    }
     res.writeHead(200, { 'content-type': TYPES[extname(file)] || 'application/octet-stream', ...extra })
     res.end(data)
   } catch {
@@ -153,12 +195,20 @@ const server = createServer(async (req, res) => {
   }
 })
 
+server.on('error', (err: NodeJS.ErrnoException) => {
+  console.error(err.code === 'EADDRINUSE' ? 'Port busy. Try npm run dev -- ' + (PORT + 1) : err.message)
+  process.exitCode = 1
+})
 server.listen(PORT, '127.0.0.1', () => {
-  console.log(`DROPBOX_DEV http://localhost:${PORT}`)
-  console.log(`CHECK_PAGE http://localhost:${PORT}/check`)
-  console.log(`INVITE_ANY10 http://localhost:${PORT}/collab?t=${invites.any10}`)
-  console.log(`INVITE_BTC3 http://localhost:${PORT}/collab?t=${invites.btc3}`)
-  console.log(`FRESH_TAPROOT_0TX ${freshTaproot()}`)
-  console.log(`FRESH_TAPROOT_0TX_2 ${freshTaproot()}`)
-  console.log(`FRESH_EVM_0TX ${freshEvm()}`)
+  const address = server.address()
+  if (!address || typeof address === 'string') throw new Error('No demo address')
+  const origin = `http://127.0.0.1:${address.port}`
+  console.log(`OPEN DEMO  ${origin}/`)
+  console.log('Sample winners are simulated. Scan free, confirm, then lock once. Restart to reset.')
+  console.log(`CHECK_PAGE ${origin}/check`)
+  if (process.argv.includes('--fixtures')) {
+    console.log(`INVITE_BTC3 ${origin}/collab?t=${invites.btc3}`)
+    console.log(`FRESH_TAPROOT_0TX ${freshTaproot()}`)
+    console.log(`FRESH_EVM_0TX ${freshEvm()}`)
+  }
 })

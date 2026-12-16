@@ -1,9 +1,10 @@
 <!doctype html>
 <html lang="en">
 <head>
+  <link rel="icon" href="data:," />
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>VIBE CODERS | Anti-Bot &amp; Anti-Sybil Wallet Checker</title>
+  <title>Anti-Bot &amp; Anti-Sybil Wallet Checker</title>
   <meta name="description" content="Free, open-source Bitcoin Ordinals &amp; EVM anti-sybil wallet checker and Bitcoin block-hash giveaway draw. Zero AI, impossible to rig." />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -48,7 +49,7 @@
       overflow-x: hidden;
     }
 
-    /* Exact aerosol film grain from ordvibehq.com */
+    /* Exact aerosol film grain */
     body::after {
       content: "";
       pointer-events: none;
@@ -173,7 +174,7 @@
     }
     .hero-sub strong { color: var(--ink); }
 
-    /* Exact street photo-print from ordvibehq.com */
+    /* Exact street photo-print */
     .photo-print {
       flex-shrink: 0;
       width: 112px;
@@ -493,7 +494,7 @@
     button:hover:not(:disabled), .file-label:hover { border-color: var(--ink); background: rgba(244, 241, 234, 0.06); }
     button:active:not(:disabled) { transform: translateY(1px); }
     button:disabled { opacity: 0.4; cursor: not-allowed; }
-    /* Exact stark white button from ordvibehq.com hero */
+    /* Exact stark white button hero */
     button.primary {
       background: var(--ink);
       border-color: var(--ink);
@@ -609,7 +610,7 @@
       letter-spacing: 0.1em;
     }
     .badge.ok { color: var(--ok); background: var(--ok-bg); border: 1px solid var(--ok-border); }
-    /* Exact REKT crimson block stamp from ordvibehq.com */
+    /* Exact REKT crimson block stamp */
     .badge.bad { color: #ffffff; background: #dc2626; border: 1px solid #dc2626; }
     .badge.warn { color: var(--btc); background: var(--btc-glow); border: 1px solid var(--btc-border); }
     .badge.btc { color: var(--btc); background: var(--btc-glow); border: 1px solid var(--btc-border); }
@@ -674,12 +675,12 @@
   <div class="shell">
     <nav class="nav">
       <a class="nav-brand" href="/">
-        <img src="/art/vibecoders-wordmark.webp" alt="Vibe Coders" class="nav-logo" />
+        <strong id="brandName">Collab Portal</strong>
       </a>
       <div class="nav-links">
-        <span class="pill ok">OPEN SOURCE · 0% AI</span>
-        <a class="pill" href="/wl">WL CHECKER ↗</a>
-        <a class="pill" href="/">HOME ↗</a>
+        <span class="pill ok">OPEN SOURCE</span>
+        <a class="pill" href="/collab">COLLAB PORTAL ↗</a>
+
       </div>
     </nav>
 
@@ -695,17 +696,17 @@
       </h1>
       <div class="hero-right">
         <p id="heroSub" class="hero-sub">
-          We read the chain like graffiti on a wall. Paste any collab list to catch <strong>0-TX burners</strong>, <strong>linked sybil rings</strong>, and duplicates straight off Bitcoin &amp; EVM — 100% in your browser.
+          We read the chain like graffiti on a wall. Paste any collab list to catch <strong>0-TX burners</strong>, <strong>linked sybil rings</strong>, and duplicates straight off Bitcoin &amp; EVM — using public chain services.
         </p>
-        <div class="photo-print" title="UP ONLY #2993">
-          <img src="/catalog/genesis/2993.webp" alt="UP ONLY #2993" />
-        </div>
+
+
+
       </div>
     </header>
 
     <div class="collab-note">
       <span class="pulse-dot"></span>
-      <span>FREE OPEN-SOURCE COMMUNITY TOOL · SCANNING DOES <strong>NOT</strong> AUTO-GRANT WL — OFFICIAL WAVE 02 COLLABS REQUIRE DM APPROVAL FROM <strong>@ORDVIBEHQ</strong></span>
+      <span>Preview only. Use your private invite to submit a list. Review flagged wallets before making decisions.</span>
     </div>
 
     <div class="tabs" role="tablist">
@@ -750,7 +751,7 @@
         <div id="metaGrid" class="grid-2" style="margin-bottom:14px">
           <label class="field">
             <span id="collabNameLbl">Community / List Name</span>
-            <input id="collabName" type="text" value="Community Wallet Check" maxlength="80" placeholder="e.g. Wizards of Ord x Vibe Coders" />
+            <input id="collabName" type="text" value="Community Wallet Check" maxlength="80" placeholder="e.g. Partner DAO" />
           </label>
           <label id="winnerCountWrap" class="field">
             How Many Winners?
@@ -778,7 +779,7 @@
           <span class="shield-chip">&#10003; Linked Sybil Wallets Blocked</span>
           <span class="shield-chip">&#10003; Duplicates Merged (1 Slot Max)</span>
           <span class="shield-chip">&#10003; Strict Anti-Tamper (No Overrides)</span>
-          <span class="shield-chip">&#10003; X Follows Checked (@OrdVibeHQ)</span>
+          <span class="shield-chip" id="followStatusLabel">Optional X check</span>
         </div>
 
         <details class="adv">
@@ -793,9 +794,9 @@
               <div style="display:flex;align-items:flex-end">
                 <div class="checks-row" style="margin-top:0">
                   <label><input type="checkbox" id="chkOnchain" checked /> Live Bitcoin &amp; EVM blockchain scan</label>
-                  <label><input type="checkbox" id="chkFollow" checked /> X follow check: anyone with an @handle must follow @OrdVibeHQ (Vibe Coders collab rule)</label>
+                  <label><input type="checkbox" id="chkFollow" disabled /> <span id="followLabel">X verification off</span></label>
                   <label><input type="checkbox" id="chkDiscordBurst" checked /> Catch Discord accounts made within 10 mins</label>
-                  <label><input type="checkbox" id="chkWlLookup" /> Cross-check live ordvibehq.com/wl (&lt;= 40 wallets)</label>
+
                   <label><input type="checkbox" id="chkAllowEmpty" /> Allow 0-TX wallets (not recommended)</label>
                 </div>
               </div>
@@ -1004,8 +1005,8 @@
     </main>
 
     <footer class="foot">
-      <span>Vibe Coders: Genesis · MIT Open-Source Protocol (VIBE-CODERS-BTC-BLOCK-RNG-V1)</span>
-      <span>Wallet Checks Run In Your Browser · Zero AI · Zero Sybils · <a href="https://github.com/TheSmokeDev/vibe-coders-labs/tree/main/btc-block-rng" target="_blank" rel="noopener noreferrer">Audit Code on GitHub</a></span>
+      <span>MIT · VIBE-CODERS-BTC-BLOCK-RNG-V1</span>
+      <span><a href="https://github.com/TheSmokeDev/vibe-coders-labs/tree/main/btc-block-rng" target="_blank" rel="noopener noreferrer">Draw code on GitHub</a></span>
     </footer>
   </div>
 
@@ -1035,9 +1036,9 @@
     const FORBIDDEN_CHARS_RE = /[\x00-\x1F\x7F-\x9F\u2028\u2029\p{Cf}]/u;
     const LONE_SURROGATE_RE = /(?:^|[^\uD800-\uDBFF])[\uDC00-\uDFFF]|[\uD800-\uDBFF](?![\uDC00-\uDFFF])/;
 
-    const DISALLOWED_BTC = new Set([
-      'bc1ptm54csr4aj3uhryneav6afe2k7lgvlkhzma7m8g940vrn9ftle5qds2dl6', // Wave 02 Custody Vault
-    ]);
+
+
+
 
     const DISALLOWED_EVM = new Set([
       '0x0000000000000000000000000000000000000000',
@@ -1052,7 +1053,7 @@
       '0x0000000000000000000000000000000000000009',
       '0x000000000000000000000000000000000000dead',
       '0xffffffffffffffffffffffffffffffffffffffff',
-      '0x28ba571d714591345031d8bae44b7de20456606c',
+
     ]);
 
     const EVM_RPCS = [
@@ -1086,7 +1087,7 @@
       SHARED_PRIVATE_RELAY: 'Shared Private Relay Wallet',
       SHARED_PRIVATE_RELAY_UNVERIFIED: 'Unverified Shared Relay Wallet',
       UNVERIFIED_ONCHAIN: 'Could Not Verify On-Chain',
-      NOT_FOLLOWING: 'Not Following @OrdVibeHQ',
+      NOT_FOLLOWING: 'Missing required follow',
       X_HANDLE_NOT_FOUND: 'X Handle Not Found',
     };
 
@@ -1096,7 +1097,6 @@
       auditedAtIso: null,
       rows: [],
       ignoredPublicServices: [],
-      wlRateLimited: false,
       commitment: null,
       commitmentWasFutureBlock: false,
       drawResult: null,
@@ -1138,18 +1138,18 @@
         $('openDrawCta').classList.toggle('hidden', !isCheck);
 
         if (isCheck) {
-          document.title = 'VIBE CODERS | Anti-Bot & Anti-Sybil Wallet Checker';
+          document.title = 'Anti-Bot & Anti-Sybil Wallet Checker';
           $('eyebrowLeft').innerHTML = '<strong>01</strong> / ANTI-SYBIL SCANNER';
           $('heroLine1').textContent = 'NO BOTS.';
           $('heroLine2').textContent = 'NO SYBILS.';
-          $('heroSub').innerHTML = 'We read the chain like graffiti on a wall. Paste any collab list to catch <strong>0-TX burners</strong>, <strong>linked sybil rings</strong>, and duplicates straight off Bitcoin &amp; EVM — 100% in your browser.';
+          $('heroSub').innerHTML = 'We read the chain like graffiti on a wall. Paste any collab list to catch <strong>0-TX burners</strong>, <strong>linked sybil rings</strong>, and duplicates straight off Bitcoin &amp; EVM — using public chain services.';
           $('how3Title').textContent = 'Export Clean Proof Receipt';
           $('how3Desc').textContent = 'Copy clean wallets or export a standalone verifiable HTML receipt — or switch to 02 / Run Fair Draw to pick winners off a future Bitcoin block.';
           $('step1Heading').textContent = 'Paste Your Wallet List';
           $('collabNameLbl').textContent = 'Community / List Name';
           if ($('collabName').value === 'Community Fair Draw') $('collabName').value = 'Community Wallet Check';
         } else {
-          document.title = 'VIBE CODERS | Fair Bitcoin-Block Giveaway Draw';
+          document.title = 'Fair Bitcoin-Block Giveaway Draw';
           $('eyebrowLeft').innerHTML = '<strong>02</strong> / BITCOIN-BLOCK FAIR DRAW';
           $('heroLine1').textContent = 'IMPOSSIBLE';
           $('heroLine2').textContent = 'TO RIG.';
@@ -1240,11 +1240,11 @@
     }
 
     function slugify(str) {
-      return String(str || 'vibecoders-draw')
+      return String(str || 'community-draw')
         .toLowerCase()
         .replace(/[^a-z0-9]+/g, '-')
         .replace(/^-+|-+$/g, '')
-        .slice(0, 48) || 'vibecoders-draw';
+        .slice(0, 48) || 'community-draw';
     }
 
     function friendlyFlagLabel(code) {
@@ -1342,7 +1342,7 @@
       const prog = convertBits(data.slice(1, data.length - 6), 5, 8, false);
       if (!prog || prog.length !== 32) return { ok: false, reason: 'INVALID_TAPROOT_PROGRAM' };
       if (!isValidSecp256k1XOnly(prog)) return { ok: false, reason: 'INVALID_TAPROOT_ADDRESS_OFF_CURVE' };
-      if (DISALLOWED_BTC.has(lower)) return { ok: false, reason: 'CUSTODY_VAULT_BLOCKLISTED' };
+
       return { ok: true, normalized: lower };
     }
 
@@ -1473,7 +1473,18 @@
       'missing', 'private', 'hidden', 'anon', 'anonymous', 'later', 'soon', 'discord', 'telegram', 'email', 'wallet', 'see',
       'ask', 'check', 'notprovided', 'not_provided', 'noaccount', 'no_account', 'noxhandle', 'no_x', 'nox', 'redacted'];
     // Our own accounts show up in thank-you notes; they are never the winner
-    const OUR_ACCOUNTS = ['ordvibehq', 'itssmokedev'];
+    const OUR_ACCOUNTS = [];
+    let followHandle = '';
+    fetch('/api/wl/brand').then(r => r.json()).then(brand => {
+      if (brand.projectName) $('brandName').textContent = brand.projectName;
+      if (!brand.followEnabled || !/^@[A-Za-z0-9_]{1,15}$/.test(brand.requiredFollow)) return;
+      followHandle = brand.requiredFollow;
+      OUR_ACCOUNTS.push(followHandle.slice(1).toLowerCase());
+      $('followLabel').textContent = 'Check whether submitted X handles follow ' + followHandle;
+      $('followStatusLabel').textContent = 'X follows · ' + followHandle;
+      $('chkFollow').disabled = false;
+      $('chkFollow').checked = true;
+    }).catch(() => {});
     function usableHandle(h) {
       const l = String(h || '').toLowerCase();
       return /^[a-z0-9_]{1,15}$/.test(l) && !RESERVED_X_PATHS.includes(l) && !PLACEHOLDER_HANDLES.includes(l) && !OUR_ACCOUNTS.includes(l);
@@ -1627,7 +1638,7 @@
           walletError: v.ok ? null : v.reason,
           duplicateOfRow: null,
           onchain: null,
-          wlLookup: null,
+
           flags,
           autoVerdict: 'PENDING',
         });
@@ -1825,21 +1836,6 @@
       };
     }
 
-    async function fetchWlLookup(addr, signal) {
-      if (state.wlRateLimited) return null;
-      const host = window.location.hostname.toLowerCase();
-      if (host !== 'ordvibehq.com' && host !== 'www.ordvibehq.com' && host !== 'localhost' && host !== '127.0.0.1') {
-        return null;
-      }
-      try {
-        const res = await fetchJsonRetry(`/api/wl/lookup?address=${encodeURIComponent(addr)}`, {}, 0, signal);
-        return res.json;
-      } catch (err) {
-        if (err && err.status === 429) state.wlRateLimited = true;
-        return null;
-      }
-    }
-
     // =========================================================================
     // Core Strict Anti-Sybil Audit Runner (Zero Silent Overrides!)
     // =========================================================================
@@ -1849,7 +1845,7 @@
     }
 
     // =========================================================================
-    // X follow check (Vibe Coders collab rule): server-side, budget-capped, never cuts on a hiccup
+    // X follow check (project rule): server-side, budget-capped, never cuts on a hiccup
     // =========================================================================
     const FOLLOW_MAX_HANDLES = 300;
 
@@ -1864,7 +1860,7 @@
         state.followNote = `X follow check skipped: ${handles.length} handles is over the ${FOLLOW_MAX_HANDLES} max. Check your winners only.`;
         return;
       }
-      setStatus($('auditStatus'), `Checking that ${handles.length} X handle${handles.length === 1 ? '' : 's'} follow @OrdVibeHQ...`);
+      setStatus($('auditStatus'), `Checking ${handles.length} X handles against ${followHandle}...`);
       let data = null;
       let status = 0;
       try {
@@ -1897,7 +1893,7 @@
         if (v.status === 'ok') r.follow = 'ok';
         else if (v.status === 'not_following') {
           r.follow = 'no';
-          const missing = (v.missing || []).map((a) => '@' + a).join(' + ') || '@OrdVibeHQ';
+          const missing = (v.missing || []).map((a) => '@' + a).join(' + ') || followHandle;
           r.flags.push({ code: 'NOT_FOLLOWING', text: `${r.xHandle} does not follow ${missing} yet. They follow, you scan again.` });
         } else if (v.status === 'not_found') {
           r.follow = 'no';
@@ -1994,7 +1990,7 @@
 
       const doOnchain = $('chkOnchain').checked;
       const doDiscordBurst = $('chkDiscordBurst').checked;
-      const doWlLookup = $('chkWlLookup').checked;
+
       const doFollow = $('chkFollow').checked;
       state.followNote = '';
 
@@ -2002,7 +1998,6 @@
       state.abortCtrl = new AbortController();
       state.rows = rows;
       state.ignoredPublicServices = [];
-      state.wlRateLimited = false;
       state.commitment = null;
       state.commitmentWasFutureBlock = false;
       state.drawResult = null;
@@ -2121,7 +2116,7 @@
               });
             }
 
-            if (doWlLookup) row.wlLookup = await fetchWlLookup(row.wallet, signal);
+
 
             done++;
             setStatus($('auditStatus'), `Checking ${uniqueValidRows.length} unique wallets on Bitcoin & EVM (${done} / ${uniqueValidRows.length})...`);
@@ -2390,7 +2385,7 @@
         const cutCount = state.rows.filter((r) => r.autoVerdict === 'CUT').length;
         const dupCount = state.rows.filter((r) => r.autoVerdict === 'DEDUPED').length;
         const followCut = state.rows.filter((r) => r.autoVerdict === 'CUT' && r.follow === 'no').length;
-        const followMsg = followCut > 0 ? ` ${followCut} blocked by the X follow rule (they follow @OrdVibeHQ, you scan again).` : '';
+        const followMsg = followCut > 0 ? ` ${followCut} blocked by the X follow rule (ask them to follow ${followHandle} and scan again).` : '';
         setStatus(
           $('auditStatus'),
           `Done! Found ${cleanCount} real clean wallet${cleanCount === 1 ? '' : 's'}, blocked ${cutCount} wallet${cutCount === 1 ? '' : 's'}, merged ${dupCount} duplicate${dupCount === 1 ? '' : 's'}.${followMsg}${state.followNote ? ' ' + state.followNote : ''}`,
@@ -2413,14 +2408,14 @@
     function formatOnchainCell(row) {
       if (!row.onchain) return '<span class="dim">Format checked</span>';
       if (row.onchain.error) return `<span class="badge bad">${escHtml(row.onchain.error)}</span>`;
-      const wlTag = row.wlLookup && row.wlLookup.collab && row.wlLookup.collab.eligible
-        ? ' <span class="badge btc">Already on WL</span>'
-        : '';
+
+
+
       if (row.rail === 'btc') {
         const btc = (row.onchain.fundedSats / 1e8).toFixed(4);
         const bal = escHtml(row.onchain.balanceSats.toLocaleString());
         const txs = escHtml(row.onchain.txCount.toLocaleString());
-        return `<span class="mono">${txs} TXs</span><div class="dim">${bal} sats bal · ${escHtml(btc)} BTC total${wlTag}</div>`;
+        return `<span class="mono">${txs} TXs</span><div class="dim">${bal} sats bal · ${escHtml(btc)} BTC total</div>`;
       }
       if (row.rail === 'evm') {
         const active = (row.onchain.breakdown || [])
@@ -2428,7 +2423,7 @@
           .map((b) => `${b.id}: ${b.tx} TXs`)
           .join(' · ') || '0 mainnet TXs';
         const txs = escHtml(row.onchain.txCount.toLocaleString());
-        return `<span class="mono">${txs} Mainnet TXs</span><div class="dim">${escHtml(active)}${wlTag}</div>`;
+        return `<span class="mono">${txs} Mainnet TXs</span><div class="dim">${escHtml(active)}</div>`;
       }
       return '<span class="dim">—</span>';
     }
@@ -2452,7 +2447,7 @@
         const addrUrl = f.addr ? safeMempoolAddrUrl(f.addr) : null;
         if (addrUrl) extra += ` <a class="mono" href="${escHtml(addrUrl)}" target="_blank" rel="noopener noreferrer">View Shared Wallet &rarr;</a>`;
         if (f.code === 'NOT_FOLLOWING') {
-          extra += ' <a class="mono" href="https://x.com/intent/follow?screen_name=OrdVibeHQ" target="_blank" rel="noopener noreferrer">Follow @OrdVibeHQ &nearr;</a>';
+          if (followHandle) extra += ` <a class="mono" href="https://x.com/intent/follow?screen_name=${encodeURIComponent(followHandle.slice(1))}" target="_blank" rel="noopener noreferrer">Follow ${escHtml(followHandle)} &nearr;</a>`;
         } else if (f.code === 'ZERO_ACTIVITY_EVM') {
           extra += ' <span class="dim">(Using a fresh burner? Link via <a class="mono" href="https://delegate.xyz" target="_blank" rel="noopener noreferrer">Delegate.xyz &nearr;</a> or <a class="mono" href="https://warm.xyz" target="_blank" rel="noopener noreferrer">Warm.xyz &nearr;</a> so /collab auto-approves it.)</span>';
         }
@@ -2470,7 +2465,7 @@
       try { cap = parseStrictUint($('winnerCount').value, 'How Many Winners', { min: 1, max: 5000 }); } catch {}
 
       $('kpiClean').textContent = String(cleanRows.length);
-      $('kpiCleanSub').textContent = `${cleanRows.length * 2} free mints @ 2/wallet`;
+      $('kpiCleanSub').textContent = `${cleanRows.length} wallets passed`;
       $('kpiCut').textContent = String(cutRows.length);
       $('kpiDedup').textContent = String(dedupRows.length);
       if (cleanRows.length <= cap) {
@@ -2505,7 +2500,7 @@
             <td>${formatOnchainCell(r)}</td>
             <td>
               <span class="badge ok">Real Wallet</span>
-              ${r.follow === 'ok' ? '<div class="dim">Follows @OrdVibeHQ</div>' : r.follow === 'pending' ? '<div class="dim">Follow not checked yet</div>' : ''}
+              ${r.follow === 'ok' ? '<div class="dim">Follow verified</div>' : r.follow === 'pending' ? '<div class="dim">Follow unverified</div>' : ''}
             </td>
           </tr>`).join('');
 
@@ -2845,7 +2840,7 @@
     // Standalone Dark-Mode Proof Page (.html — Strict CSP, Anti-Gaming Banner)
     // =========================================================================
     function buildStandaloneReceiptHtml() {
-      const title = $('collabName').value.trim() || 'Wave 02 Collab Giveaway';
+      const title = $('collabName').value.trim() || 'Community Giveaway';
       const cleanRows = state.rows.filter((r) => r.autoVerdict === 'CLEAN');
       const cutRows = state.rows.filter((r) => r.autoVerdict === 'CUT');
       const dedupRows = state.rows.filter((r) => r.autoVerdict === 'DEDUPED');
@@ -2959,10 +2954,11 @@
       return `<!doctype html>
 <html lang="en">
 <head>
+  <link rel="icon" href="data:," />
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width,initial-scale=1" />
   <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none';" />
-  <title>${escHtml(title)} — Vibe Coders Fair-Draw Receipt</title>
+  <title>${escHtml(title)} · Fair Draw Receipt</title>
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; }
     body { background: #08090d; color: #f5f3ee; font-family: system-ui, -apple-system, sans-serif; padding: 28px 18px; line-height: 1.45; }
@@ -3002,9 +2998,9 @@
 </head>
 <body>
   <div class="wrap">
-    <div class="eyebrow">Vibe Coders: Genesis · Strict Mode · $0 Paid Boosts</div>
+    <div class="eyebrow">Community draw · Public proof</div>
     <h1>${escHtml(title)}</h1>
-    <div class="meta">Checked ${escHtml(state.auditedAtIso || new Date().toISOString())} · 100% On-Chain Public Data · Zero AI · Zero Overrides · Verify at <a href="https://ordvibehq.com/draw">ordvibehq.com/draw</a></div>
+    <div class="meta">Checked ${escHtml(state.auditedAtIso || new Date().toISOString())} · Public chain data</div>
 
     <div class="kpis">
       <div class="kpi"><div class="kv ok">${finalCleanRows.length}</div><div class="kl">${draw ? 'Selected Winners' : 'Real Wallets'}</div></div>
@@ -3039,8 +3035,8 @@
     ${fullPoolHtml}
 
     <div class="foot">
-      <span>Verify this draw yourself at <a href="https://ordvibehq.com/draw">ordvibehq.com/draw</a></span>
-      <span>Vibe Coders Labs · Open-Source &amp; Unriggable</span>
+      <span>Verify the draw at <a href="${escHtml(location.origin)}/draw">${escHtml(location.host)}/draw</a></span>
+      <span>Open-source draw verifier</span>
     </div>
   </div>
 </body>
@@ -3261,8 +3257,8 @@
     function triggerDownloadReceipt() {
       const slug = slugify($('collabName').value);
       const html = buildStandaloneReceiptHtml();
-      downloadTextFile(`vibecoders-proof-${slug}.html`, html, 'text/html;charset=utf-8');
-      setStatus($('auditStatus'), `Downloaded proof page: vibecoders-proof-${slug}.html`, 'ok');
+      downloadTextFile(`draw-proof-${slug}.html`, html, 'text/html;charset=utf-8');
+      setStatus($('auditStatus'), `Downloaded proof page: draw-proof-${slug}.html`, 'ok');
     }
     $('btnDownloadHtml').addEventListener('click', triggerDownloadReceipt);
     $('btnDownloadHtmlBottom').addEventListener('click', triggerDownloadReceipt);
@@ -3311,7 +3307,7 @@
         `Clean wallets: ${c.entryCount} | Winners: ${c.winnerCount}`,
         `Lock Code: ${c.commitmentSha256}`,
         '',
-        `Anyone can verify the exact winners at https://ordvibehq.com/draw`,
+        `Verify the winners at ${location.origin}/draw`,
       ].join('\n');
       try {
         await navigator.clipboard.writeText(text);

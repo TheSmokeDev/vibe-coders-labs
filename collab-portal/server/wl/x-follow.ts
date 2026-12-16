@@ -2,8 +2,8 @@ import { BlobNotFoundError, BlobPreconditionFailedError, get, list, put } from '
 import { isWlProductionRuntime } from './config.js'
 
 /**
- * Required-follow check for collab winners (Wave 02 rule, Dec 11 2026):
- * a winner row that carries an X handle must follow BOTH accounts below.
+ * Required-follow check for collab winners:
+ * a winner row that carries an X handle is checked against the configured accounts.
  *
  * Source: twitterapi.io (owner budget: max $5 over the 4-day window).
  *  1. A full follower snapshot per account (pages of 200, $0.002/page), refreshed at most
@@ -19,13 +19,10 @@ import { isWlProductionRuntime } from './config.js'
  * (for every pair checked) -> not_found; anything else in doubt -> pending (never a cut).
  */
 
-const ENV_FOLLOW_ACCOUNTS = (process.env.WL_REQUIRED_FOLLOW_ACCOUNT || '')
+export const REQUIRED_FOLLOW_ACCOUNTS: readonly string[] = (process.env.WL_REQUIRED_FOLLOW_ACCOUNT || '')
   .split(',')
   .map((s) => s.trim().replace(/^@+/, ''))
   .filter((s) => /^[A-Za-z0-9_]{1,15}$/.test(s))
-
-export const REQUIRED_FOLLOW_ACCOUNTS: readonly string[] =
-  ENV_FOLLOW_ACCOUNTS.length > 0 ? ENV_FOLLOW_ACCOUNTS : ['OrdVibeHQ']
 
 const API_BASE = 'https://api.twitterapi.io'
 const CACHE_PREFIX = 'wl/x-followers/'
@@ -576,7 +573,7 @@ async function apiAnswersForRealUsers(
   const startedAtMs = Date.now()
   if (canary && canary.startedAtMs > lastMissingAtMs && startedAtMs - canary.atMs < CANARY_TTL_MS) return canary.healthy
   if ((await reserveUnits(1, CREDITS_PER_RELATION, purpose, nowMs, ctx)) < 1) return false
-  const canarySource = (REQUIRED_FOLLOW_ACCOUNTS as readonly string[])[1] ?? 'ItsSmokeDev'
+  const canarySource = (REQUIRED_FOLLOW_ACCOUNTS as readonly string[])[1] ?? 'github'
   const o = await checkRelation(fetchImpl, apiKey, canarySource, REQUIRED_FOLLOW_ACCOUNTS[0])
   canary = { startedAtMs, atMs: Date.now(), healthy: o === 'following' || o === 'not_following' }
   return canary.healthy
@@ -633,7 +630,7 @@ export async function checkRequiredFollows(
   if (wanted.length === 0) return { available: true, checkedAtIso: null, reason: null, verdicts }
 
   const apiKey = process.env.TWITTERAPI_IO_KEY?.trim()
-  if (!apiKey) return pendingAll('FOLLOW_CHECK_NOT_CONFIGURED')
+  if (!apiKey || !REQUIRED_FOLLOW_ACCOUNTS.length) return pendingAll('FOLLOW_CHECK_NOT_CONFIGURED')
 
   const fetchImpl = opts.fetchImpl ?? fetch
   const nowMs = opts.nowMs ?? Date.now()

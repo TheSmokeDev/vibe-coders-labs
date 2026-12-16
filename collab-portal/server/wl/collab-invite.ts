@@ -2,11 +2,7 @@ import { createHmac, randomBytes, timingSafeEqual } from 'node:crypto'
 import { getWlHmacSecret } from './config.js'
 
 const COLLAB_INVITE_DOMAIN = 'VIBE_CODERS_COLLAB_INVITE_V1'
-export const DEFAULT_COLLAB_CUTOFF_ISO =
-  process.env.WL_COLLAB_CUTOFF_ISO?.trim() || '2027-01-01T00:00:00Z'
-const WAVE02_ORIGINAL_CUTOFF_MS = Date.parse('2026-12-14T06:00:00Z')
-const WAVE02_DEC14_MAX_CUTOFF_MS = Date.parse('2026-12-15T06:00:00Z')
-const WAVE02_EXTENDED_CUTOFF_MS = Date.parse('2026-12-18T01:00:00Z')
+const DEFAULT_INVITE_TTL_MS = 7 * 24 * 60 * 60 * 1000
 export const MAX_COLLAB_SPOTS_PER_INVITE = 100
 const SAFE_INVITE_ID_RE = /^[0-9a-f]{12}$/
 const CONTROL_OR_BIDI_RE = /[\u0000-\u001F\u007F-\u009F\u200B-\u200F\u202A-\u202E\u2066-\u2069\uFEFF]/
@@ -76,8 +72,8 @@ export function mintCollabInviteToken(input: {
   }
   const rail = parseStrictCollabRail(input.rail)
   const nowMs = input.nowMs ?? Date.now()
-  const expIso = input.expiresAtIso?.trim() || DEFAULT_COLLAB_CUTOFF_ISO
-  const expMs = Date.parse(expIso)
+  const expIso = input.expiresAtIso?.trim() || process.env.WL_COLLAB_CUTOFF_ISO?.trim()
+  const expMs = expIso ? Date.parse(expIso) : nowMs + DEFAULT_INVITE_TTL_MS
   if (!Number.isFinite(expMs) || expMs <= nowMs) {
     throw new Error('INVALID_REQUEST')
   }
@@ -161,15 +157,6 @@ export function verifyCollabInviteToken(
     throw new Error('INVITE_REVOKED')
   }
 
-  // Seamlessly extend all valid unused Dec 13 & Dec 14 Wave 02 links (incl. 5 PM & 9 PM PT links) to Thu Dec 17 5:00 PM PT
-  const effectiveExp =
-    obj.exp >= WAVE02_ORIGINAL_CUTOFF_MS && obj.exp <= WAVE02_DEC14_MAX_CUTOFF_MS
-      ? WAVE02_EXTENDED_CUTOFF_MS
-      : obj.exp
-
-  if (!options?.allowExpired && nowMs >= effectiveExp) {
-    throw new Error('INVITE_EXPIRED')
-  }
-
-  return { ...(obj as CollabInvitePayload), exp: effectiveExp }
+  if (!options?.allowExpired && nowMs >= obj.exp) throw new Error('INVITE_EXPIRED')
+  return obj as CollabInvitePayload
 }

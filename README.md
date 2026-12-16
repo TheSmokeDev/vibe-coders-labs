@@ -13,7 +13,7 @@ Zero VC tax. Zero IPFS dependencies. Fork it, audit it, inscribe it.
 | **03. VibeVault Cross-Chain (v2)** | [`vibevault/`](./vibevault/) | Pre-audit zero-IPFS Solidity ERC-721 v2 (`VibeVaultERC721.sol`, exact `solc 0.8.39`, `Ownable2Step`, immutable `maxSupply`, strict owner-only `burnAndClaim`, `O(1)` BIP-350 Bech32m + on-chain BIP-341 `secp256k1` `lift_x`) for Base (`8453`), Robinhood Chain (`4663`), and Ethereum (`1`), paired with a zero-hot-key `@scure/btc-signer` BIP-174 Taproot PSBT cold-vault relayer (`330`-sat live UTXO/FIFO & EVM finality gating). | 18/18 EVM & PSBT tests passing |
 | **04. PQSB Ordinal Bunker** | [`pqsb-ordinal-bunker/`](./pqsb-ordinal-bunker/) | Opt-in MIT Quantum Bunker Mode wrapper, FIFO satpoint preflight, and public-data-only verifier built for Espresso Systems' Practical Quantum Safe Bitcoin (`PQSB-segwit`). Verified live on Bitcoin mainnet (Blocks `978,843` -> `978,845`, 7/7 green on Espresso PQSB Explorer). | Verified on mainnet |
 | **05. Bitcoin Block-Hash RNG** | [`btc-block-rng/`](./btc-block-rng/) | Zero-dependency MIT provably fair deterministic raffle & allowlist selector seeded by a future Bitcoin mainnet block hash. Pre-commit SHA-256 entrant list + exact 256-bit rejection-sampled Fisher-Yates (0% modulo bias) + dual-explorer (`mempool.space` + `blockstream.info`) and Bitcoin Core offline verification. | 11/11 tests + Python cross-verified |
-| **06. Collab Portal & Anti-Sybil Rescue Engine** | [`collab-portal/`](./collab-portal/) | Zero-wallet-connect Bitcoin (`bc1p`) + EVM (`0x`) self-serve allowlist portal with signed 1-time partner links, Google Sheets/CSV import, live on-chain anti-sybil graph, read-only Delegate.xyz v1/v2 + Warm.xyz Cold Vault rescue, 1-click winner Rescue Panel (Follow + Burner nudges), and Lock Guardrail. | 41/41 Drop Box gates passing |
+| **06. Collab Portal & Anti-Sybil Rescue Engine** | [`collab-portal/`](./collab-portal/) | Zero-wallet-connect Bitcoin (`bc1p`) + EVM (`0x`) self-serve allowlist portal with signed 1-time partner links, Google Sheets/CSV import, live on-chain anti-sybil graph, read-only Delegate.xyz v1/v2 + Warm.xyz Cold Vault rescue, 1-click winner Rescue Panel (Follow + Burner nudges), and Lock Guardrail. | [Quick start + AI skill](./collab-portal/#try-it-in-three-steps) |
 
 ## Security & Provenance Receipts
 
@@ -25,6 +25,9 @@ Zero VC tax. Zero IPFS dependencies. Fork it, audit it, inscribe it.
 - **Private Signing Keys:** Never stored in this repository. `keys/` and `*.local.json` are strictly `.gitignore`'d. Only public keys, Merkle roots, and signed manifests are committed.
 
 ## Quick Start
+
+**Collab Portal** · [Download the ZIP](https://github.com/TheSmokeDev/vibe-coders-labs/archive/refs/heads/main.zip), unzip it and open the whole folder in Claude Code, Codex or Gemini CLI. Ask **“Run the collab-portal skill locally.”** The [project skill](./.agents/skills/collab-portal/SKILL.md) sets up the demo. [Manual steps and hosting](./collab-portal/) are available too. Review the code and use it at your own risk.
+
 
 ```bash
 # Kit 01: Local ord 0.29.1 mock preview server (zero npm dependencies)
@@ -42,8 +45,10 @@ cd pqsb-ordinal-bunker && npm test
 # Kit 05: Run Bitcoin Block-Hash RNG test suite & verify any draw (zero npm dependencies)
 cd btc-block-rng && npm test
 
-# Kit 06: Run Collab Portal 41-gate test suite & launch isolated local sandbox
-cd collab-portal && npm install && npm test && npm run dev
+# Kit 06 · Node.js 22.13+ · no keys for the local demo
+cd collab-portal
+npm ci --ignore-scripts
+npm run dev
 ```
 
 ## Links

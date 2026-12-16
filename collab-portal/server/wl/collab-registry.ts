@@ -80,7 +80,7 @@ function loadCollabRegistry(): CollabRegistryData {
           handleMap.set(norm, {
             rail: v.rail,
             wallet: typeof v.wallet === 'string' ? v.wallet : '',
-            source: typeof v.source === 'string' ? v.source : 'Wave 02 WL',
+            source: typeof v.source === 'string' ? v.source : 'Allowlist',
           })
         }
       }

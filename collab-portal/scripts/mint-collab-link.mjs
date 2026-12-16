@@ -2,9 +2,7 @@
 /**
  * 2-Second 1-Time Collab Invite Link Minter
  * Usage:
- *   node scripts/mint-collab-link.mjs "Kimi Boy / Wizards" 10
- *   node scripts/mint-collab-link.mjs "EMON / Bitcoin Frogs" 10 btc
- *   node scripts/mint-collab-link.mjs "Abious / Yuzo" 5 robinhood
+ *   node scripts/mint-collab-link.mjs "Partner DAO" 10 btc
  */
 import { existsSync, readFileSync } from 'node:fs'
 import { resolve } from 'node:path'
@@ -60,15 +58,21 @@ if (!['any', 'btc', 'robinhood'].includes(railNorm)) {
   process.exit(1)
 }
 
+const baseUrl = (process.env.WL_BASE_URL || '').trim().replace(/\/$/, '')
+if (!URL.canParse(baseUrl) || !baseUrl.startsWith('https://') || new URL(baseUrl).origin !== baseUrl) {
+  console.error('Set WL_BASE_URL in .env.local to your own HTTPS origin, without a path.')
+  process.exit(1)
+}
 const adminSecret = process.env.WL_ADMIN_SECRET?.trim()
-if (!adminSecret) {
-  console.error('Error: WL_ADMIN_SECRET not found in environment or .env.local')
+if (!adminSecret || adminSecret.length < 32) {
+  console.error('Set WL_ADMIN_SECRET in .env.local to the same secret as your server (at least 32 characters).')
   process.exit(1)
 }
 
-const baseUrl = (process.env.WL_BASE_URL || 'https://ordvibehq.com').replace(/\/$/, '')
 const res = await fetch(`${baseUrl}/api/wl/collab-mint`, {
   method: 'POST',
+  redirect: 'error',
+  signal: AbortSignal.timeout(30000),
   headers: {
     'Content-Type': 'application/json',
     Authorization: `Bearer ${adminSecret}`,
@@ -81,17 +85,20 @@ const res = await fetch(`${baseUrl}/api/wl/collab-mint`, {
     ...(strictOneShot ? { strictOneShot: true } : {}),
     ...(strictActivity ? { strictActivity: true } : {}),
   }),
+}).catch(() => {
+  console.error('Could not reach the mint endpoint. Check WL_BASE_URL and your deployment.')
+  process.exit(1)
 })
 
 const data = await res.json().catch(() => ({}))
-if (!res.ok) {
-  console.error(`Failed (${res.status}):`, data)
+if (!res.ok || !data.invite || !data.url?.startsWith(baseUrl + '/collab?t=')) {
+  console.error(`Failed (${res.status}):`, data.error || 'Check your deployment root and WL_BASE_URL.')
   process.exit(1)
 }
 
 console.log('\n=== 1-TIME COLLAB INVITE MINTED ===')
 console.log(`Community : ${data.invite.community}`)
-console.log(`Spots     : ${data.invite.maxSpots} GTD (${data.invite.maxSpots * 2} free mints)`)
+console.log(`Spots     : ${data.invite.maxSpots}`)
 console.log(`Rail      : ${data.invite.rail}`)
 console.log(`Activity  : ${data.invite.activityRule ?? 'v1'}`)
 console.log(`Deadline  : ${data.invite.deadlineLabel}`)

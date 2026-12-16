@@ -335,7 +335,7 @@ export async function fetchJsonWithTimeout<T>(
       ...init,
       signal: ctrl.signal,
       headers: {
-        'User-Agent': 'VibeCoders-Collab-Scanner/1.0',
+        'User-Agent': 'Collab-Scanner/1.0',
         ...(init?.headers ?? {}),
       },
     })
@@ -714,7 +714,7 @@ export async function auditCollabSubmission(input: {
       for (const c of rec.clean) {
         const norm = (c.xHandle || '').trim().replace(/^@+/, '').toLowerCase()
         if (norm && !liveHandleIndex.has(norm)) {
-          liveHandleIndex.set(norm, rec.community || 'Wave 02 WL')
+          liveHandleIndex.set(norm, rec.community || 'Allowlist')
         }
       }
     }
@@ -726,7 +726,7 @@ export async function auditCollabSubmission(input: {
       if (knownHandleHit.eligible) {
         existingFlags.set(
           row.rowNum,
-          `@${bare} already has a Wave 02 allowlist spot locked (${knownHandleHit.entry?.source ?? 'prior WL'}). Max 1 spot per person.`,
+          `@${bare} already has an allowlist spot locked (${knownHandleHit.entry?.source ?? 'prior WL'}). Max 1 spot per person.`,
         )
         return
       }
@@ -734,7 +734,7 @@ export async function auditCollabSubmission(input: {
       if (liveHandleSource) {
         existingFlags.set(
           row.rowNum,
-          `@${bare} already has a Wave 02 allowlist spot locked (${liveHandleSource}). Max 1 spot per person.`,
+          `@${bare} already has an allowlist spot locked (${liveHandleSource}). Max 1 spot per person.`,
         )
         return
       }
@@ -744,7 +744,7 @@ export async function auditCollabSubmission(input: {
     if (staticHit.eligible) {
       existingFlags.set(
         row.rowNum,
-        'Already live on the Vibe Coders Wave 02 allowlist (max 1 slot per wallet across collabs).',
+        'Already live on the project allowlist (max 1 slot per wallet across collabs).',
       )
       return
     }
@@ -755,7 +755,7 @@ export async function auditCollabSubmission(input: {
     if (dynamicHit?.eligible) {
       existingFlags.set(
         row.rowNum,
-        'Already live on the Vibe Coders Wave 02 allowlist (max 1 slot per wallet across collabs).',
+        'Already live on the project allowlist (max 1 slot per wallet across collabs).',
       )
     }
   })
@@ -1014,7 +1014,7 @@ export async function auditCollabSubmission(input: {
         }
       }
 
-      // Cross-collab Wave 02 allowlist sybil shield (candidate wallets only):
+      // Cross-collab allowlist sybil shield (candidate wallets only):
       // 1) Pure 1-unique-sender direct BTC transfer >2,000 sats (excludes 546-sat prize/inscriptions & PSBTs)
       // 2) Pure 1-TX co-spend sweep (neither signer in outputs -> impossible for marketplace PSBT)
       // 3) Repeat non-PSBT link across 2+ distinct TXs with the same already-allowlisted wallet
@@ -1030,7 +1030,7 @@ export async function auditCollabSubmission(input: {
               ) {
                 ownerCandidate.blockedReasons.push({
                   code: 'CROSS_COLLAB_SYBIL',
-                  detail: `Sent BTC directly to an existing Wave 02 allowlisted wallet (${dest.slice(0, 12)}...) in TX ${txid.slice(0, 10)}.`,
+                  detail: `Sent BTC directly to an existing allowlisted wallet (${dest.slice(0, 12)}...) in TX ${txid.slice(0, 10)}.`,
                   txLink,
                 })
               }
@@ -1040,7 +1040,7 @@ export async function auditCollabSubmission(input: {
               if (src !== ownerWallet && !sheetBtcMeta.has(src) && existingWlBtcSet.has(src)) {
                 ownerCandidate.blockedReasons.push({
                   code: 'CROSS_COLLAB_SYBIL',
-                  detail: `Received BTC directly from an existing Wave 02 allowlisted wallet (${src.slice(0, 12)}...) in TX ${txid.slice(0, 10)}.`,
+                  detail: `Received BTC directly from an existing allowlisted wallet (${src.slice(0, 12)}...) in TX ${txid.slice(0, 10)}.`,
                   txLink,
                 })
               }
@@ -1055,7 +1055,7 @@ export async function auditCollabSubmission(input: {
             if (!ownerInOutputs && !outputs.has(a) && voutLen <= 4) {
               ownerCandidate.blockedReasons.push({
                 code: 'CROSS_COLLAB_SYBIL',
-                detail: `Co-spent sweep with an existing Wave 02 allowlisted wallet (${a.slice(0, 12)}...) in TX ${txid.slice(0, 10)}.`,
+                detail: `Co-spent sweep with an existing allowlisted wallet (${a.slice(0, 12)}...) in TX ${txid.slice(0, 10)}.`,
                 txLink,
               })
             } else if (!(ownerInOutputs && outputs.has(a))) {
@@ -1234,7 +1234,7 @@ export async function auditCollabSubmission(input: {
           const sampleTx = [...txSet][0]
           cand.blockedReasons.push({
             code: 'CROSS_COLLAB_SYBIL',
-            detail: `Linked across ${txSet.size} Bitcoin TXs with an existing Wave 02 allowlisted wallet (${wlPeer.slice(0, 12)}...).`,
+            detail: `Linked across ${txSet.size} Bitcoin TXs with an existing allowlisted wallet (${wlPeer.slice(0, 12)}...).`,
             txLink: `https://mempool.space/tx/${sampleTx}`,
           })
         }
@@ -1401,11 +1401,11 @@ export async function auditCollabSubmission(input: {
         return reject('The backup 0x wallet is also submitted as a winner wallet on this list.')
       }
       if (lookupCollabWhitelist('evm', vouch).eligible) {
-        return reject('The backup 0x wallet already has a Wave 02 spot or already backed another wallet.')
+        return reject('The backup 0x wallet already has a spot or already backed another wallet.')
       }
       const dyn = await lookupDynamicCollabWallet('evm', vouch, { failClosed: true, includeConsumedVault: true })
       if (dyn?.eligible) {
-        return reject('The backup 0x wallet already has a Wave 02 spot or already backed another wallet.')
+        return reject('The backup 0x wallet already has a spot or already backed another wallet.')
       }
       const act = await checkEvmMainnetActivity(fetchImpl, vouch, deadlineMs)
       if (act.isContract) return reject('The backup 0x wallet is a contract, not a personal wallet.')
@@ -1530,7 +1530,7 @@ export async function auditCollabSubmission(input: {
         } else if (sawAlreadyUsedVault) {
           item.blockedReasons.push({
             code: 'DELEGATED_VAULT_ALREADY_USED',
-            detail: `Delegated Cold Vault ${sawAlreadyUsedVault.slice(0, 10)}... is already used on the Wave 02 allowlist (max 1 slot per vault).`,
+            detail: `Delegated Cold Vault ${sawAlreadyUsedVault.slice(0, 10)}... is already used on the allowlist (max 1 slot per vault).`,
             txLink: null,
           })
         } else if (totalTxs >= 1) {
@@ -1575,7 +1575,7 @@ export async function auditCollabSubmission(input: {
     }
   }
 
-  // Phase 4b: Required follows (@OrdVibeHQ + @ItsSmokeDev) for every row that carries an X handle.
+  // Phase 4b: Required follows for every row that carries an X handle.
   // Doubt (no key, API down, partial pull) leaves the row 'pending' for the cutoff sweep; never a cut.
   const followCheck: CollabFollowCheckSummary = {
     rule: 'v1',
