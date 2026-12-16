@@ -1,0 +1,90 @@
+1
+00:00:00,160 --> 00:00:01,975
+Yo, SmokeDev here.
+
+2
+00:00:02,000 --> 00:00:04,775
+Teams and collab managers,
+this one's for you.
+
+3
+00:00:04,800 --> 00:00:06,575
+We built this for our mint.
+
+4
+00:00:06,600 --> 00:00:08,455
+Now you can use it for yours.
+
+5
+00:00:08,480 --> 00:00:11,535
+One. Grab Vibe Coders Labs on GitHub.
+
+6
+00:00:11,560 --> 00:00:13,628
+Unzip it and open the whole folder.
+
+7
+00:00:13,653 --> 00:00:15,215
+The skill's already in there.
+
+8
+00:00:15,240 --> 00:00:19,055
+Two. Tell Claude Code, Codex,
+or Gemini CLI,
+
+9
+00:00:19,080 --> 00:00:21,655
+“Run the collab-portal skill locally.”
+
+10
+00:00:21,680 --> 00:00:24,095
+Three. Scan the two sample winners.
+
+11
+00:00:24,120 --> 00:00:26,535
+Both green? Boom. Lock 'em in.
+
+12
+00:00:26,560 --> 00:00:29,135
+No wallet connect. No keys for the demo.
+
+13
+00:00:29,160 --> 00:00:31,055
+Going live? Your project,
+
+14
+00:00:31,080 --> 00:00:33,295
+your X handle, your own hosting.
+
+15
+00:00:33,320 --> 00:00:35,015
+Keep your keys private.
+
+16
+00:00:35,040 --> 00:00:36,295
+We open source our tools
+
+17
+00:00:36,320 --> 00:00:37,695
+because that's our ethos.
+
+18
+00:00:37,720 --> 00:00:40,535
+We're here to experiment,
+build, and have fun.
+
+19
+00:00:40,560 --> 00:00:41,895
+Use it at your own risk.
+
+20
+00:00:41,920 --> 00:00:42,895
+Find a bug?
+
+21
+00:00:42,920 --> 00:00:44,295
+Open an issue on GitHub.
+
+22
+00:00:44,320 --> 00:00:46,830
+Let's make it better for everybody.

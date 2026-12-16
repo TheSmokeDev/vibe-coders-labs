@@ -1,38 +1,64 @@
-# Kit 06 · Collab Portal
+# Collab Portal
 
-Give each partner one private link to check a winner list and lock accepted Bitcoin or EVM wallets. No wallet connection or signature. The local demo comes with two sample winners.
+Give partners one private link to check winners and lock the list. No wallet connection. Free and open source.
 
-## Try it in three steps
+## Have an AI agent?
 
-1. **[Download Vibe Coders Labs](https://github.com/TheSmokeDev/vibe-coders-labs/archive/refs/heads/main.zip)**, unzip it and open the whole folder in Claude Code, Codex or Gemini CLI. Use Node.js 22.13 or newer with npm. Node 24 is a good choice.
-2. **Paste this prompt** into your assistant.
+**Paste this into Claude Code, Codex or Gemini CLI. Your agent handles the setup.**
 
-   > Run the collab-portal skill locally.
-
-3. **Open the demo link** it returns. Choose **Scan Free**, check the two green rows, tick the one-time confirmation and lock. Reload to see the receipt. Restart the demo to reset it.
-
-The [skill](../.agents/skills/collab-portal/SKILL.md) comes with the project. No global install or account keys needed. If the assistant misses it, open the repository root, review and trust the folder if appropriate, then restart the assistant. You can also say “Read `.agents/skills/collab-portal/SKILL.md` and follow it for the local demo.” Claude Code also has [a project copy](../.claude/skills/collab-portal/SKILL.md).
-
-### Prefer a terminal?
-
-From the extracted repository root run these three commands, one at a time. On Windows use `npm.cmd` if PowerShell blocks `npm`.
-
-```sh
-cd collab-portal
-npm ci --ignore-scripts
-npm run dev
+```text
+Install and run the skill from TheSmokeDev/vibe-coders-labs/collab-portal and open the local demo for me.
 ```
 
-Open the **OPEN DEMO** address, normally `http://127.0.0.1:4319/`. Stop with **Ctrl+C**. If the port is busy, run `npm run dev -- 4320`. To run the same checks as the skill, use `npm run check`. It checks TypeScript, runs the offline tests and scans, locks and reloads a separate disposable demo.
+Your agent installs the app, runs the checks and opens the demo or gives you a link. **No API keys, account or real wallets needed.** Click **Scan Free**, confirm the two sample winners and lock the list.
 
-**Try your branding** by creating `collab-portal/.env.local` with just these two public labels and restarting. Replace both examples.
+## Watch the walkthrough
+
+https://github.com/user-attachments/assets/327b0bf6-54a6-48a4-aa63-74798a7cf7f9
+
+[Watch or download SmokeDev’s 47-second MP4](https://raw.githubusercontent.com/TheSmokeDev/vibe-coders-labs/main/walkthroughs/collab-portal.mp4) · [Captions](https://github.com/TheSmokeDev/vibe-coders-labs/blob/main/walkthroughs/collab-portal.srt) · [Report a bug or suggest an improvement](https://github.com/TheSmokeDev/vibe-coders-labs/issues/new)
+
+The video shows the ZIP option. Your agent can skip that step.
+
+## Install the skill yourself
+
+Run this once in your project folder with [Node.js](https://nodejs.org/en/download) 22.13+ and npm installed.
+
+```sh
+npx -y skills add TheSmokeDev/vibe-coders-labs/collab-portal -y
+```
+
+Then say **“Run the collab-portal skill locally.”** If your agent hasn't picked it up yet, reopen the project or ask it to read `.agents/skills/collab-portal/SKILL.md`. On Windows, use `npx.cmd` or `npm.cmd` if PowerShell blocks a command.
+
+**No agent?** [Download the ZIP](https://github.com/TheSmokeDev/vibe-coders-labs/archive/refs/heads/main.zip), unzip it and open a terminal in the extracted folder.
+
+```sh
+node collab-portal/scripts/start.mjs
+```
+
+Open the **OPEN DEMO** link. The first run installs dependencies and checks the app. Press **Ctrl+C** to stop. Restart to reset the sample list.
+
+## Make it yours
+
+Tell your agent **“Use my project name and X handle. Walk me through going live, one step at a time.”** You can preview your branding without keys.
+
+**Keep keys out of chat.** If you want your agent to help save a key, it can use a supported private prompt. Otherwise, ask it to open `collab-portal/.env.local` in your editor. It will tell you which line to fill in and where to get that value. Paste after `=`, save and say **“saved.”** The agent can check which fields are filled without showing their contents.
+
+<details>
+<summary>Setting up without an agent</summary>
+
+In the `collab-portal` folder, run `npm run setup -- init`. Open the new `.env.local` file in your editor. If the file already exists, the setup keeps it.
 
 ```dotenv
 WL_PROJECT_NAME="Orbit Club"
 WL_REQUIRED_FOLLOW_ACCOUNT=OrbitClub
 ```
 
-**Privacy and risk.** The demo simulates the sample wallets and X checks in memory. Other addresses can reach public blockchain services. Sheet imports contact Google. Use synthetic data for testing. Keep private invites, exported lists, keys and real participant data out of Git and assistant chats. Automated checks can flag legitimate people. Review each flag before locking. This is MIT-licensed software provided as is, without warranty. Review the code and use it at your own risk.
+Replace both examples, save and restart. Run `npm run setup -- status` to check the fields. Only the labels above affect the local demo. When you go live, add the hosting settings below.
+
+</details>
+
+**Use at your own risk.** We open source our tools so everyone can experiment, build and have fun. Review the code and test with sample data first. The demo simulates its sample winners and X checks. Other addresses can reach public blockchain services. Sheet imports contact Google. Keep invites, lists and keys private. Review flagged entries before locking. The software comes without warranty.
 
 ## Go live on your own Vercel project
 
@@ -43,15 +69,13 @@ WL_REQUIRED_FOLLOW_ACCOUNT=OrbitClub
    | --- | --- |
    | `WL_PROJECT_NAME` and `WL_REQUIRED_FOLLOW_ACCOUNT` | Your name and one X handle without `@`. |
    | `WL_BASE_URL` | Your own HTTPS origin, such as `https://portal.example.org`. Use no path. |
-   | `WL_HMAC_SECRET` and `WL_ADMIN_SECRET` | Two **different** random secrets. Run the generator below twice and keep both outputs private. |
+   | `WL_HMAC_SECRET` and `WL_ADMIN_SECRET` | For a new deployment, generate both locally as described below. Keep existing secrets when reconnecting. |
    | `TWITTERAPI_IO_KEY` | Optional. Enables live X checks, which can cost money. Without it, follows stay unverified and standard locks can proceed. |
    | `WL_COLLAB_CUTOFF_ISO` | Optional future UTC deadline. Leave blank for seven days from each invite's creation. |
 
-   ```sh
-   node -e "console.log(require('node:crypto').randomBytes(32).toString('hex'))"
-   ```
+   For a **new** project, run `npm run setup -- generate` in `collab-portal`. This fills the two empty secret fields in `.env.local` without printing them. Copy them into the matching Vercel fields privately. For an **existing** project, use its current values. Your local settings stay on your computer.
 
-3. **Deploy and test privately.** In your local `collab-portal/.env.local` set `WL_BASE_URL` and `WL_ADMIN_SECRET` to the same values as the server. Keep the file private. Generate a test link from `collab-portal`, check the domain and branding, and try a preview scan before inviting partners.
+3. **Deploy and test privately.** In `collab-portal/.env.local` make sure `WL_BASE_URL` and `WL_ADMIN_SECRET` match the server. Keep the file private. Generate a test link from `collab-portal`, check the domain and branding, and try a preview scan before inviting partners.
 
 ```sh
 node scripts/mint-collab-link.mjs "Partner DAO" 20

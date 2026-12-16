@@ -10,7 +10,9 @@
     "test": "tsx scripts/test-collab-dropbox.ts",
     "typecheck": "tsc --noEmit",
     "smoke": "node scripts/smoke-demo.mjs",
-    "check": "npm run typecheck && npm test && npm run smoke"
+    "check": "npm run typecheck && npm test && npm run smoke",
+    "setup": "node scripts/setup.mjs",
+    "start": "node scripts/start.mjs"
   },
   "dependencies": {
     "@noble/curves": "^2.4.0",

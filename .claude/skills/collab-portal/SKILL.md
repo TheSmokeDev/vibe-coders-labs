@@ -1,12 +1,27 @@
 ---
 name: collab-portal
-description: Install, test and start the local Kit 06 Collab Portal demo in Vibe Coders Labs when a user wants to try the partner allowlist flow or preview their own project name and X handle.
+description: Set up and run a local Collab Portal with two sample winners, preview a team's branding or guide a requested live setup for a Bitcoin or EVM allowlist. Supports private prompts and a local file fallback.
 ---
 
-# Run Collab Portal locally
+# Collab Portal
 
-1. Find `collab-portal/package.json` in this repository and work inside `collab-portal`. Confirm Node.js 22.13+ and npm. Use `npm.cmd` on Windows. Run `npm ci --ignore-scripts` on a fresh download. Reuse an existing working install. If the folder has custom dependency changes, preserve them.
-2. Run `npm run check` and verify the type check, tests and disposable demo all pass. The demo test starts and stops its own server. Report the failing step if any check fails. No wallet, API key, private list or .env file is needed. For custom labels set only `WL_PROJECT_NAME` and `WL_REQUIRED_FOLLOW_ACCOUNT` on the demo process when provided.
-3. Start `npm run dev` as a managed local process. If the port is busy, try `npm run dev -- 4320` or another available port. Verify the printed `OPEN DEMO` loopback root returns the portal after redirects. Leave that process running for the user. Give them the root URL without the invite query, how to stop the process, and instructions to scan the two sample winners, tick the confirmation and lock once. Restarting clears the demo.
+Default to the local demo. Do the work in the user's project folder, never in a global skill directory. A demo needs no keys, wallet, hosting account or real entries.
 
-The demo uses simulated results for its sample winners. Other inputs can reach external services. Keep secrets, real entries and private URLs out of chat and Git. This skill only starts the local demo. For requested hosting, follow the kit README and use the team's own accounts. A demo request does not authorize publishing, billing, sending invitations or operating a live list. Remind the user to review the code and use it at their own risk.
+## Start it for them
+
+1. Check for Node.js 22.13+ and npm. If missing, help install Node.js LTS using the user's usual installer, or walk them through [the Node installer](https://nodejs.org/en/download) and verify both commands afterward. On Windows use `npm.cmd` and `npx.cmd`.
+2. Look for `collab-portal/scripts/start.mjs` in the project, `scripts/start.mjs` inside the kit, or `scripts/start.mjs` beside this skill. If none exists, run `npx -y skills add TheSmokeDev/vibe-coders-labs/collab-portal -y` from the project folder and locate the new script under `.agents/skills/collab-portal` or the active assistant's project skills folder. Use the actual installed path, even if the assistant needs a restart for automatic discovery.
+3. From the project folder, run `node "<path to scripts/start.mjs>"` as a managed process. This prepares a separate `collab-portal` app if needed, installs dependencies, runs the checks and starts a loopback server on an available port. Preserve any existing app and settings. If another folder has that name, use an empty project directory instead. Report and fix the actual failing step before claiming the demo works.
+4. Verify the printed `OPEN DEMO` root loads the portal after redirects. Open that root for the user if local browser tools are available, otherwise give them a clickable link. Leave the process running. Share only the root URL without the invite query. Tell them “Click Scan Free, confirm the two green rows, then lock. Restart for a fresh list.” Explain how to stop the process.
+
+Use only the two simulated winners. Other inputs can reach external services. Do not upload a real list, spend credits, deploy or send invites on a demo request.
+
+## Customize or go live only when requested
+
+Work inside the prepared app folder, outside the installed skill. Run `npm run setup -- status` first. It reports which fields are set without showing values. Use authorized existing connections. Ask for only the missing public details and explain each in plain English. For a branding preview, just set the project name and X handle, then restart. No private keys needed.
+
+- To fill an empty public field, run `node scripts/setup.mjs set WL_PROJECT_NAME "Orbit Club"`, `node scripts/setup.mjs set WL_REQUIRED_FOLLOW_ACCOUNT OrbitClub` or `node scripts/setup.mjs set WL_BASE_URL https://portal.example.org` with the user's values. Use safe argument handling. The URL is the HTTPS address of their portal, without a path.
+- For a new live project, offer to generate the two random secrets locally with `npm run setup -- generate`. It fills only missing entries. For an existing deployment, keep the current secrets. Do not generate replacements. Use the hosting project's own private Blob connection. X verification is optional and can cost money.
+- Ask whether they want a private prompt or to fill the file themselves. Never ask for secrets in chat. If they choose a secure prompt and the agent supports one, request one missing value at a time, saying what it is for and where it will be stored. In T3 Code use `request_secret` with `delivery: "file"` and use the resulting one-use path directly in `node scripts/setup.mjs private WL_ADMIN_SECRET "<one-use path>"`, substituting the intended field. Never display or log the file. Use an equivalent protected input on another host only if available. A normal chat question is not a private prompt.
+- If they prefer to paste locally, the prompt is unavailable or they decline it, run `npm run setup -- init`. Open `.env.local` in their own editor without reading it into chat, or link to the file. Point out the exact empty line. Explain where to find its value, paste after `=`, save, then say “saved.” Run `npm run setup -- status` again. Do not print settings, terminal history, private links or full exports. Never commit settings.
+- Hosting has separate settings. Walk them through the kit README, one field at a time. Use a supported private hosting integration when authorized, otherwise guide them through copying values themselves. Confirm the project, domain and deployment scope before publishing. Distinguish the running local demo from a live deployment. Review flagged rows before any real lock and remind them to use the open-source code at their own risk.
