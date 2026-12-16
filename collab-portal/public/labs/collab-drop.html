@@ -891,7 +891,7 @@
           <div class="btn-row" style="margin-top:8px"><button type="button" id="btnImportPaste" class="tiny">ADD THESE ROWS ↓</button></div>
         </details>
         <div id="importStatus" class="status-bar"></div>
-        <p class="hint" style="margin:12px 0 8px">Each winner needs <strong>one</strong> wallet: <strong>bc1p</strong> (BTC) or <strong>0x</strong> (Robinhood). 0-TX EVM burners linked to an active Cold Vault on <strong>Delegate.xyz</strong> (ETH/Base/Arb) or <strong>Warm.xyz</strong> auto-pass (1 slot per vault). Add their X handle if you have it. Winners with a handle must follow <strong>@OrdVibeHQ</strong> or they get cut.</p>
+        <p class="hint" style="margin:12px 0 8px">Each winner needs <strong>one</strong> wallet: <strong>bc1p</strong> (BTC) or <strong>0x</strong> (EVM). 0-TX EVM burners linked to an active Cold Vault on <strong>Delegate.xyz</strong> (ETH/Base/Arb) or <strong>Warm.xyz</strong> auto-pass (1 slot per vault). Add their X handle if you have it. Winners with a handle must follow <strong id="brandFollowHint">@OrdVibeHQ</strong> or they get cut.</p>
         <p class="hint" id="activityHint" hidden style="margin:0 0 8px"><strong>Active wallets only:</strong> each BTC wallet needs <strong>2+ transactions with at least 1 sent out, or 3+ transactions</strong> (a single deposit does not count). Each 0x wallet needs <strong>2+ sent transactions</strong>. X accounts must be <strong>90+ days old</strong>. <span id="vouchHint" hidden>Brand new bc1p? Add the winner's <strong>active 0x wallet</strong> (10+ sent transactions, some on Ethereum mainnet) in the backup box (or on the same row of your sheet) plus their X handle. The 0x only proves they're a real person: it never gets a spot or gets published, and it can back one wallet only.</span></p>
         <div class="table-wrap">
           <table class="win-table">
@@ -1000,9 +1000,24 @@
     const inviteToken = (params.get('t') || '').trim();
     let activeInvite = null;
     let lastReceipt = null;
-    const FOLLOW_INTENT_URL = 'https://x.com/intent/follow?screen_name=OrdVibeHQ';
+    let PROJECT_NAME = 'Vibe Coders';
+    let REQUIRED_HANDLE = '@OrdVibeHQ';
+    let FOLLOW_INTENT_URL = 'https://x.com/intent/follow?screen_name=OrdVibeHQ';
     const DELEGATE_URL = 'https://delegate.xyz';
     const WARM_URL = 'https://warm.xyz';
+
+    function applyBrand(brand) {
+      if (!brand || typeof brand !== 'object') return;
+      if (typeof brand.projectName === 'string' && brand.projectName.trim()) {
+        PROJECT_NAME = brand.projectName.trim().slice(0, 48);
+      }
+      if (typeof brand.requiredFollow === 'string' && /^@[A-Za-z0-9_]{1,15}$/.test(brand.requiredFollow.trim())) {
+        REQUIRED_HANDLE = brand.requiredFollow.trim();
+        FOLLOW_INTENT_URL = `https://x.com/intent/follow?screen_name=${encodeURIComponent(REQUIRED_HANDLE.slice(1))}`;
+        const hintEl = $('brandFollowHint');
+        if (hintEl) hintEl.textContent = REQUIRED_HANDLE;
+      }
+    }
 
     function escHtml(v) {
       return String(v ?? '')
@@ -1100,7 +1115,7 @@
             const extraLinks = [];
             if (isRescuableRow(cset)) {
               if (cset.has('NOT_FOLLOWING')) {
-                extraLinks.push(`<a href="${FOLLOW_INTENT_URL}" target="_blank" rel="noopener noreferrer" style="color:var(--btc);text-decoration:underline">[Follow @OrdVibeHQ ↗]</a>`);
+                extraLinks.push(`<a href="${escHtml(FOLLOW_INTENT_URL)}" target="_blank" rel="noopener noreferrer" style="color:var(--btc);text-decoration:underline">[Follow ${escHtml(REQUIRED_HANDLE)} ↗]</a>`);
               }
               if ((cset.has('EMPTY_WALLET_0TX') || cset.has('LOW_ACTIVITY_WALLET')) && /^0x/i.test(String(b.walletMasked || ''))) {
                 extraLinks.push(`<a href="${DELEGATE_URL}" target="_blank" rel="noopener noreferrer" style="color:var(--btc);text-decoration:underline">[Delegate.xyz ↗]</a>`);
@@ -1554,7 +1569,7 @@
       const actions = [];
       if (isRescuableRow(cset)) {
         if (cset.has('NOT_FOLLOWING')) {
-          actions.push({ label: 'Follow @OrdVibeHQ ↗', href: FOLLOW_INTENT_URL });
+          actions.push({ label: `Follow ${REQUIRED_HANDLE} ↗`, href: FOLLOW_INTENT_URL });
         }
         if (cset.has('EMPTY_WALLET_0TX') || cset.has('LOW_ACTIVITY_WALLET') || cset.has('VOUCH_REJECTED')) {
           if (isEvm) {
@@ -1647,16 +1662,16 @@
       const ghostTags = formatTagList(notFound);
       const parts = [];
       if (nfTags.length > 0) {
-        parts.push(`yo ${nfTags.join(' ')}, you won a Vibe Coders Wave 02 WL spot (2 guaranteed free mints) from ${comm}!`);
-        parts.push(`our checker shows you are not following @OrdVibeHQ yet. click here to follow right now: ${FOLLOW_INTENT_URL}`);
+        parts.push(`yo ${nfTags.join(' ')}, you won a ${PROJECT_NAME} WL spot from ${comm}!`);
+        parts.push(`our checker shows you are not following ${REQUIRED_HANDLE} yet. click here to follow right now: ${FOLLOW_INTENT_URL}`);
         parts.push(`reply once you followed so I can wait ~1 min, re-scan, and lock your spot before ${deadline}`);
       }
       if (ghostTags.length > 0) {
         if (parts.length > 0) {
           parts.push(`also double-check your X handle spelling if you are on this list (could not find on X): ${ghostTags.join(' ')}`);
         } else {
-          parts.push(`yo ${ghostTags.join(' ')}, we could not find your X handle on X for the Vibe Coders Wave 02 WL (2 guaranteed free mints) from ${comm}.`);
-          parts.push(`reply with your current @handle and make sure you follow @OrdVibeHQ here: ${FOLLOW_INTENT_URL}`);
+          parts.push(`yo ${ghostTags.join(' ')}, we could not find your X handle on X for the ${PROJECT_NAME} WL from ${comm}.`);
+          parts.push(`reply with your current @handle and make sure you follow ${REQUIRED_HANDLE} here: ${FOLLOW_INTENT_URL}`);
           parts.push(`once updated I will re-scan and lock your spot before ${deadline}`);
         }
       }
@@ -1667,20 +1682,20 @@
       const comm = activeInvite ? activeInvite.community : 'our community';
       const deadline = activeInvite ? activeInvite.deadlineLabel : 'the cutoff';
       const allItems = [...evmItems, ...btcItems];
-      const opener = `${formatOpener(allItems)}, you won a Vibe Coders Wave 02 WL spot (2 guaranteed free mints) from ${comm},`;
+      const opener = `${formatOpener(allItems)}, you won a ${PROJECT_NAME} WL spot from ${comm},`;
 
       const lines = [];
       if (evmItems.length > 0 && btcItems.length === 0) {
         const minRule = activeInvite && activeInvite.activityRule === 'v2' ? 'under 2 sent mainnet TXs' : '0 mainnet TXs';
         lines.push(`${opener} but your 0x wallet came back with ${minRule} on ETH/Base/Arb!`);
-        lines.push(`if you are using a fresh burner wallet, link it from your active main/vault wallet on ${DELEGATE_URL} (Ethereum, Base, or Arbitrum) or ${WARM_URL}, OR send me your active main wallet instead. Base/Arb delegation takes ~10 sec and costs pennies, and you never connect your vault to Vibe Coders.`);
+        lines.push(`if you are using a fresh burner wallet, link it from your active main/vault wallet on ${DELEGATE_URL} (Ethereum, Base, or Arbitrum) or ${WARM_URL}, OR send me your active main wallet instead. Base/Arb delegation takes ~10 sec and costs pennies, and you never connect your vault to ${PROJECT_NAME}.`);
         lines.push(`reply once delegated or with your active wallet so I can re-scan and lock your spot before ${deadline}`);
       } else if (btcItems.length > 0 && evmItems.length === 0) {
         lines.push(`${opener} but your bc1p Taproot wallet came back with low/zero Bitcoin mainnet history!`);
         if (vouchMode()) {
           lines.push(`send me either your active bc1p Ordinals wallet, OR send your active 0x main wallet (10+ sent TXs incl. ETH mainnet) as a read-only backup vouch so we can verify you are a real collector and lock your bc1p spot.`);
         } else if (activeInvite && activeInvite.rail === 'any') {
-          lines.push(`send me your active bc1p Ordinals wallet instead, OR a 0x Robinhood Chain wallet (active or delegated on ${DELEGATE_URL} / ${WARM_URL}).`);
+          lines.push(`send me your active bc1p Ordinals wallet instead, OR a 0x EVM wallet (active or delegated on ${DELEGATE_URL} / ${WARM_URL}).`);
         } else {
           lines.push(`send me your active bc1p Ordinals wallet with confirmed Bitcoin history instead.`);
         }
@@ -1689,8 +1704,8 @@
         const evmWho = formatRecipientList(evmItems).join(', ');
         const btcWho = formatRecipientList(btcItems).join(', ');
         lines.push(`${opener} but your submitted wallet came back with zero/low mainnet history!`);
-        lines.push(`for 0x burners (${evmWho}): delegate from your active main/vault wallet on ${DELEGATE_URL} (ETH/Base/Arb) or ${WARM_URL} (zero vault connect on Vibe Coders), or drop your active main wallet.`);
-        lines.push(`for bc1p wallets (${btcWho}): drop your active bc1p Ordinals wallet (or an active/delegated 0x wallet if you want Robinhood Chain instead).`);
+        lines.push(`for 0x burners (${evmWho}): delegate from your active main/vault wallet on ${DELEGATE_URL} (ETH/Base/Arb) or ${WARM_URL} (zero vault connect on ${PROJECT_NAME}), or drop your active main wallet.`);
+        lines.push(`for bc1p wallets (${btcWho}): drop your active bc1p Ordinals wallet (or an active/delegated 0x wallet instead).`);
         lines.push(`reply once done so I can re-scan and lock your spot before ${deadline}`);
       }
       return lines.join('\n\n');
@@ -1702,20 +1717,20 @@
       const nfTags = formatTagList(notFollowing);
       const ghostTags = formatTagList(notFound);
       const parts = [
-        `quick heads up for our ${comm} x Vibe Coders Wave 02 WL winners (2 guaranteed free mints), our live scanner flagged a couple quick fixes before I lock the list:`,
+        `quick heads up for our ${comm} x ${PROJECT_NAME} WL winners, our live scanner flagged a couple quick fixes before I lock the list:`,
       ];
       let step = 1;
       if (nfTags.length > 0) {
-        parts.push(`${step}) Not following @OrdVibeHQ yet (${nfTags.join(' ')}): click here to follow right now -> ${FOLLOW_INTENT_URL}`);
+        parts.push(`${step}) Not following ${REQUIRED_HANDLE} yet (${nfTags.join(' ')}): click here to follow right now -> ${FOLLOW_INTENT_URL}`);
         step += 1;
       }
       if (ghostTags.length > 0) {
-        parts.push(`${step}) X handle not found (${ghostTags.join(' ')}): reply with your current X @handle and make sure you follow @OrdVibeHQ -> ${FOLLOW_INTENT_URL}`);
+        parts.push(`${step}) X handle not found (${ghostTags.join(' ')}): reply with your current X @handle and make sure you follow ${REQUIRED_HANDLE} -> ${FOLLOW_INTENT_URL}`);
         step += 1;
       }
       if (evmBurners.length > 0) {
         const who = formatRecipientList(evmBurners).join(', ');
-        parts.push(`${step}) Fresh / 0-TX 0x burner wallet (${who}): link your burner from your active main wallet on ${DELEGATE_URL} (ETH/Base/Arb) or ${WARM_URL} (zero vault connect on Vibe Coders), or send me your active main wallet.`);
+        parts.push(`${step}) Fresh / 0-TX 0x burner wallet (${who}): link your burner from your active main wallet on ${DELEGATE_URL} (ETH/Base/Arb) or ${WARM_URL} (zero vault connect on ${PROJECT_NAME}), or send me your active main wallet.`);
         step += 1;
       }
       if (btcBurners.length > 0) {
@@ -1723,7 +1738,7 @@
         const btcOpt = vouchMode()
           ? ' (or your active 0x main wallet with 10+ TXs incl. ETH mainnet to vouch for your bc1p)'
           : activeInvite && activeInvite.rail === 'any'
-            ? ` (or an active/delegated 0x wallet via ${DELEGATE_URL} if you prefer Robinhood Chain)`
+            ? ` (or an active/delegated 0x wallet via ${DELEGATE_URL})`
             : '';
         parts.push(`${step}) Fresh / 0-TX bc1p Bitcoin wallet (${who}): send me your active bc1p Ordinals wallet${btcOpt}.`);
         step += 1;
@@ -1808,7 +1823,7 @@
           head.appendChild(el('div', 'rescue-card-title', `X HANDLE FIX · ${count} HANDLE${count === 1 ? '' : 'S'} NOT FOUND ON X`));
           head.appendChild(el('span', 'badge warn', 'EDIT HANDLE & RE-SCAN'));
         } else {
-          head.appendChild(el('div', 'rescue-card-title', `FOLLOW FIX · ${count} WINNER${count === 1 ? ' NEEDS' : 'S NEED'} TO FOLLOW @ORDVIBEHQ`));
+          head.appendChild(el('div', 'rescue-card-title', `FOLLOW FIX · ${count} WINNER${count === 1 ? ' NEEDS' : 'S NEED'} TO FOLLOW ${REQUIRED_HANDLE.toUpperCase()}`));
           head.appendChild(el('span', 'badge warn', 'AUTO-FIX ON RE-SCAN'));
         }
         card.appendChild(head);
@@ -1818,13 +1833,13 @@
           copy.appendChild(document.createTextNode(`Could not find ${count === 1 ? 'this handle' : 'these handles'} on X (typo or renamed account). Ask for their current `));
           copy.appendChild(el('strong', '', '@handle'));
           copy.appendChild(document.createTextNode(', update the table above, make sure they follow '));
-          copy.appendChild(el('strong', '', '@OrdVibeHQ'));
+          copy.appendChild(el('strong', '', REQUIRED_HANDLE));
           copy.appendChild(document.createTextNode(', and hit '));
           copy.appendChild(el('strong', '', 'SCAN FREE'));
           copy.appendChild(document.createTextNode(' again.'));
         } else {
           copy.appendChild(document.createTextNode('Send these winners the 1-click follow link below. Once they follow '));
-          copy.appendChild(el('strong', '', '@OrdVibeHQ'));
+          copy.appendChild(el('strong', '', REQUIRED_HANDLE));
           copy.appendChild(document.createTextNode(' (give X ~1 min to update), hit '));
           copy.appendChild(el('strong', '', 'SCAN FREE'));
           copy.appendChild(document.createTextNode(' again and they flip green automatically.'));
@@ -1847,7 +1862,7 @@
         copyBtn.type = 'button';
         copyBtn.addEventListener('click', () => copyWithFallback(nudgeText, copyBtn, copyLbl, preview));
         actions.appendChild(copyBtn);
-        actions.appendChild(makeExternalLink('OPEN @ORDVIBEHQ FOLLOW LINK ↗', FOLLOW_INTENT_URL, 'btn tiny'));
+        actions.appendChild(makeExternalLink(`OPEN ${REQUIRED_HANDLE.toUpperCase()} FOLLOW LINK ↗`, FOLLOW_INTENT_URL, 'btn tiny'));
         card.appendChild(actions);
         card.appendChild(preview);
         grid.appendChild(card);
@@ -2050,7 +2065,7 @@
       guard.textContent = '';
       if (severe) {
         guard.appendChild(el('strong', '', `HOLD UP: ${redCount} OF YOUR ${rows.length} WINNER${rows.length === 1 ? '' : 'S'} ${redCount === 1 ? 'IS' : 'ARE'} STILL RED. `));
-        guard.appendChild(document.createTextNode(`Locking right now permanently burns ${redCount === 1 ? 'that 1 spot' : `those ${redCount} spots`} (zero replacements) and only locks ${cleanCount} clean winner${cleanCount === 1 ? '' : 's'}. Use the rescue messages in Step 03 first if any are real humans who forgot to follow @OrdVibeHQ or used a burner, then hit SCAN FREE again.`));
+        guard.appendChild(document.createTextNode(`Locking right now permanently burns ${redCount === 1 ? 'that 1 spot' : `those ${redCount} spots`} (zero replacements) and only locks ${cleanCount} clean winner${cleanCount === 1 ? '' : 's'}. Use the rescue messages in Step 03 first if any are real humans who forgot to follow ${REQUIRED_HANDLE} or used a burner, then hit SCAN FREE again.`));
       } else {
         guard.appendChild(el('strong', '', `${redCount} row${redCount === 1 ? '' : 's'} still red: `));
         guard.appendChild(document.createTextNode(`Locking now permanently cuts ${redCount === 1 ? 'that row' : 'those rows'} and locks only the ${cleanCount} green winner${cleanCount === 1 ? '' : 's'}. Fix them above and hit SCAN FREE again if you want to rescue them.`));
@@ -2581,6 +2596,7 @@
           return;
         }
 
+        if (data.brand) applyBrand(data.brand);
         if (data.used && data.receipt) {
           renderReceipt(data.receipt);
           return;

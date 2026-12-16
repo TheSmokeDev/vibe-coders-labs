@@ -19,7 +19,13 @@ import { isWlProductionRuntime } from './config.js'
  * (for every pair checked) -> not_found; anything else in doubt -> pending (never a cut).
  */
 
-export const REQUIRED_FOLLOW_ACCOUNTS = ['OrdVibeHQ'] as const
+const ENV_FOLLOW_ACCOUNTS = (process.env.WL_REQUIRED_FOLLOW_ACCOUNT || '')
+  .split(',')
+  .map((s) => s.trim().replace(/^@+/, ''))
+  .filter((s) => /^[A-Za-z0-9_]{1,15}$/.test(s))
+
+export const REQUIRED_FOLLOW_ACCOUNTS: readonly string[] =
+  ENV_FOLLOW_ACCOUNTS.length > 0 ? ENV_FOLLOW_ACCOUNTS : ['OrdVibeHQ']
 
 const API_BASE = 'https://api.twitterapi.io'
 const CACHE_PREFIX = 'wl/x-followers/'

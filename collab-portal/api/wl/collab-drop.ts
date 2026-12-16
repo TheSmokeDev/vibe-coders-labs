@@ -19,6 +19,7 @@ import {
   type CollabDropRecord,
 } from '../../server/wl/collab-store.js'
 import { checkWlRateLimit, extractClientIp } from '../../server/wl/rate-limit.js'
+import { REQUIRED_FOLLOW_ACCOUNTS } from '../../server/wl/x-follow.js'
 
 const MAX_SUBMIT_BODY_BYTES = 65_536
 const SAFE_HANDLE_RE = /^@?[A-Za-z0-9_]{1,15}$/
@@ -164,10 +165,17 @@ export async function GET(request: Request): Promise<Response> {
   }
 
   const expiresAtIso = new Date(invite.exp).toISOString()
+  const primaryFollow = REQUIRED_FOLLOW_ACCOUNTS[0] || 'OrdVibeHQ'
+  const projectName = (process.env.WL_PROJECT_NAME || 'Vibe Coders').trim().slice(0, 48)
   return wlJsonResponse(
     {
       ok: true,
       used: Boolean(existing),
+      brand: {
+        projectName,
+        requiredFollow: `@${primaryFollow}`,
+        followIntentUrl: `https://x.com/intent/follow?screen_name=${encodeURIComponent(primaryFollow)}`,
+      },
       invite: {
         id: invite.id,
         community: invite.community,

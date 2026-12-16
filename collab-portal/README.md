@@ -47,18 +47,17 @@ npm run dev
 
 ## Deploy to Your Own Project (Vercel)
 
-1. Copy `.env.example` to `.env.local` and set:
+1. Copy `.env.example` to `.env.local` and set your project config (zero code edits needed):
+   - `WL_PROJECT_NAME` — your collection / project name (updates Rescue Panel & winner nudge copy automatically)
+   - `WL_REQUIRED_FOLLOW_ACCOUNT` — your project's X handle without `@` (updates BOTH backend follow verification AND frontend 1-click Follow buttons automatically!)
    - `WL_HMAC_SECRET` — 32 random bytes hex (`node -e "console.log(require('crypto').randomBytes(32).toString('hex'))"`)
    - `WL_ADMIN_SECRET` — strong bearer secret for minting links & exporting locked lists
    - `WL_ALLOWED_DOMAINS` — your domain(s), e.g. `myproject.xyz,www.myproject.xyz`
    - `WL_BASE_URL` — `https://myproject.xyz`
    - `BLOB_READ_WRITE_TOKEN` — Vercel Blob store token (private store)
    - `TWITTERAPI_IO_KEY` *(optional)* — enables live X follow & 90-day account-age checks
-2. Update your project's X handle & branding:
-   - `server/wl/x-follow.ts` -> `REQUIRED_FOLLOW_ACCOUNTS`
-   - `public/labs/collab-drop.html` -> `FOLLOW_INTENT_URL`, logo, and header copy
-3. Deploy with `vercel --prod`.
-4. Mint a 1-time link for any collab partner in 2 seconds:
+2. Deploy with `vercel --prod` (swap the logo/art in `public/labs/collab-drop.html` whenever you want custom branding).
+3. Mint a 1-time link for any collab partner in 2 seconds:
 
 ```bash
 # Any rail (BTC or EVM), 20 spots, strict WL-v2 activity by default
