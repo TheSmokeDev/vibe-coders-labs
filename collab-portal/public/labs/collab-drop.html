@@ -734,6 +734,21 @@
       color: #fca5a5;
     }
     .lock-guard strong { color: var(--ink); }
+    .funding-review { border:1px solid var(--btc); padding:16px; margin:16px 0; background:#21190f; border-radius:8px; overflow-wrap:anywhere; }
+    .funding-review h3 { margin:0 0 8px; font:700 13px var(--mono); color:var(--btc); letter-spacing:.06em; }
+    .funding-review p { font-size:14px; line-height:1.5; margin:6px 0; }
+    .funding-review label { display:flex; gap:10px; align-items:center; justify-content:space-between; flex-wrap:wrap; padding:10px 0; border-top:1px solid var(--border); font-size:14px; }
+    .funding-review select { font:inherit; max-width:100%; padding:10px; background:#141414; color:var(--ink); border:1px solid var(--border); border-radius:5px; }
+    .funding-review.approved { background:#102018; border-color:var(--ok); }
+    .funding-review.approved h3 { color:var(--ok); }
+    .win-table tr.row-review td { background:rgba(255,160,18,.08); }
+    #partnerDesk {margin:12px 0 18px;overflow-wrap:anywhere}
+    #partnerDesk .card-head {gap:12px;flex-wrap:wrap}
+    .partner-counts {display:flex;flex-wrap:wrap;gap:8px;margin:14px 0}
+    .partner-counts span {font:600 13px var(--mono);border:1px solid var(--border);padding:10px 13px;border-radius:6px}
+    #partnerQuestions textarea {width:100%;min-height:92px;resize:vertical;padding:12px;font-size:16px}
+    #partnerQuestions button {margin-top:12px}
+    #partnerQuestions button:disabled {opacity:.55}
   </style>
 </head>
 <body>
@@ -886,6 +901,7 @@
           </div>
           <p id="scanHint" class="hint" style="margin:8px 0 0"></p>
           <div id="scanSummary" class="status-bar"></div>
+          <section id="fundingReview" class="funding-review hidden" aria-live="polite"></section>
           <div id="rescuePanel" class="rescue-panel hidden" aria-live="polite"></div>
         </div>
 
@@ -908,6 +924,16 @@
 
     <!-- STATE C: FINAL LOCKED RECEIPT (POST-SUBMIT OR RELOADED BURNED LINK) -->
     <section id="panelReceipt" class="hidden">
+      <section id="partnerDesk" aria-label="Partner status" class="card">
+        <div class="card-head"><div class="card-title">Your collab</div>
+          <button type="button" class="tiny" id="refreshReceipt">REFRESH STATUS</button></div>
+        <p class="hint" id="statusIntro"></p>
+        <div class="partner-counts" id="partnerCounts"></div>
+        <div id="partnerQuestions"></div>
+        <p id="partnerNotice" role="status" class="hint"></p>
+      </section>
+      <section id="reviewApproved" class="funding-review approved hidden" aria-live="polite"></section>
+      <section id="reviewPending" class="funding-review hidden" aria-live="polite"></section>
       <div class="kpi-grid">
         <div class="kpi">
           <div id="rcClean" class="kpi-val ok">0</div>
@@ -1037,13 +1063,102 @@
       return 'BTC OR EVM';
     }
 
+    const questions = {
+      draw: 'Which raffle or draw selected this winner?',
+      funding: 'Who covered the mint cost, and was it repaid?',
+      separate: 'How did you confirm these entries belong to different winners?',
+    };
+
+    function partnerStatus(receipt) {
+      const pending = receipt.pendingFunding || [];
+      const waiting = pending.filter(r => r.state === 'waiting');
+      const rejected = receipt.blocked.filter(b => b.declined);
+      $('statusIntro').textContent = `${receipt.community} · ${receipt.submittedRows} submitted out of ${receipt.maxSpots}. ${waiting.length
+        ? 'The organizer needs a reply below.'
+        : pending.length ? 'The organizer is reviewing your entries.' : 'No action needed.'} Keep this link private.`;
+      const counts = $('partnerCounts');
+      counts.replaceChildren();
+      for (const [title, value, color] of [
+        ['Accepted', receipt.cleanCount, 'var(--ok)'], ['Need your input', waiting.length, 'var(--btc)'],
+        ['With organizer', pending.length - waiting.length, 'var(--ink)'], ['Excluded', receipt.blockedCount, 'var(--bad)'],
+      ]) {
+        const badge = el('span', '', `${value} ${title}`);
+        badge.style.color = color;
+        counts.appendChild(badge);
+      }
+      const list = $('partnerQuestions');
+      list.replaceChildren();
+      for (const r of waiting) {
+        const card = el('div', 'funding-review');
+        const label = el('label', '', `Row ${r.rowNum} · ${r.label} · ${questions[r.question]}`);
+        const input = document.createElement('textarea');
+        input.maxLength = 280;
+        input.placeholder = 'Explain in 8–280 characters. No names, links, wallet addresses or secrets.';
+        label.appendChild(input);
+        const submit = el('button', 'tiny primary', 'SEND PRIVATE ANSWER');
+        const status = el('p', 'hint', 'One reply. Your answer goes to the organizer only. It cannot approve the wallet.');
+        status.setAttribute('role','status');
+        submit.type = 'button';
+        submit.onclick = async () => {
+          const note = input.value.trim();
+          if (note.length < 8) { status.textContent = 'Please add a little context first.'; return; }
+          submit.disabled = true;
+          try {
+            const res = await fetch('/api/wl/collab-drop', { method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({ mode: 'review-evidence', token: inviteToken, rowNum: r.rowNum, note }) });
+            if (!res.ok) {
+              status.textContent = res.status === 400 ? 'Use plain text only. Remove personal details, links and addresses.' : 'Refresh status before trying again.';
+              submit.disabled = res.status !== 400;
+              return;
+            }
+            input.value = '';
+            status.textContent = 'Answer received. Refresh status to see the latest decision.';
+            await refreshReceipt();
+          } catch { status.textContent = 'Could not confirm delivery. Refresh status before trying again.'; }
+        };
+        card.append(label, status, submit);
+        list.appendChild(card);
+      }
+      for (const b of rejected) list.appendChild(el('p','hint',`Row ${b.rowNum} · ${b.outcome}`));
+      $('partnerNotice').textContent = pending.some(r => r.state === 'answered') ? 'Answer received. Waiting for the organizer.' : '';
+    }
+
+    async function refreshReceipt() {
+      const btn = $('refreshReceipt');
+      btn.disabled = true;
+      try {
+        const res = await fetch('/api/wl/collab-drop?t=' + encodeURIComponent(inviteToken), { cache: 'no-store' });
+        const data = await res.json();
+        if (!res.ok || !data.receipt) throw Error();
+        renderReceipt(data.receipt);
+      } catch { $('partnerNotice').textContent = 'Could not refresh. Showing the last available receipt.'; }
+      finally { btn.disabled = false; }
+    }
+    $('refreshReceipt').onclick = refreshReceipt;
+
     function renderReceipt(receipt) {
+      partnerStatus(receipt);
       lastReceipt = receipt;
       $('panelLanding').classList.add('hidden');
       $('panelForm').classList.add('hidden');
       $('panelReceipt').classList.remove('hidden');
 
-      $('heroLine1').textContent = receipt.cleanCount > 0 ? 'LOCKED.' : 'ATTEMPT USED.';
+      const approvals = receipt.clean.filter(c => c.approvedAtIso);
+      const pending = receipt.pendingFunding || [];
+      const reviewBox = (id, entries, title, message) => {
+        const box = $(id);
+        box.replaceChildren();
+        box.classList.toggle('hidden', !entries.length);
+        if (!entries.length) return;
+        box.append(el('h3', '', title), el('p', '', message));
+        for (const row of entries) {
+          box.append(el('p', 'mono', `Row ${row.rowNum} · ${row.label} · ${row.walletMasked}`));
+        }
+      };
+      reviewBox('reviewApproved', approvals, 'APPROVED AFTER REVIEW', 'The organizer reviewed the funding connection. These wallets are included in the live count below. No need to resubmit.');
+      reviewBox('reviewPending', pending, 'FUNDING REVIEW REQUESTED', 'These entries are saved for a private review. They are not on the allowlist yet. Reopen this link to check for an update.');
+      $('heroLine1').textContent = receipt.cleanCount > 0 ? 'LOCKED.' : pending.length ? 'IN REVIEW.' : 'ATTEMPT USED.';
       $('heroLine2').textContent = 'LINK USED.';
       if (document.querySelector('meta[name="demo-wallets"]')) {
         $('heroSub').textContent = 'This demo receipt lives in memory. Reload to view it again, or restart for a new list.';
@@ -1063,7 +1178,7 @@
 
       const cleanBody = $('rcCleanBody');
       if (receipt.clean.length === 0) {
-        cleanBody.innerHTML = '<tr><td colspan="6" class="muted">Zero wallets passed on-chain anti-bot &amp; anti-sybil verification.</td></tr>';
+        cleanBody.innerHTML = '<tr><td colspan="6" class="muted">No wallets are live on this receipt yet.</td></tr>';
       } else {
         cleanBody.innerHTML = receipt.clean
           .map((c) => {
@@ -1076,14 +1191,14 @@
             <td class="mono">${c.rail === 'btc' ? 'BTC L1' : 'EVM'}</td>
             <td class="mono">${escHtml(c.walletMasked)}${c.vaultMasked ? `<div class="muted" style="font-size:10px">Vault ${escHtml(c.vaultMasked)}</div>` : ''}</td>
             <td class="mono">${c.txCount !== null ? `${escHtml(c.txCount)} TXs` : 'Verified'}</td>
-            <td><span class="badge ok">LOCKED</span>${delBadge}${c.followStatus === 'ok' ? ' <span class="badge ok">FOLLOWS ✓</span>' : c.followStatus === 'pending' ? ' <span class="badge warn">FOLLOW UNVERIFIED</span>' : ''}</td>
+            <td><span class="badge ok">LOCKED</span>${c.approvedAtIso ? '<span class="badge ok">REVIEWED</span>' : ''}${delBadge}${c.followStatus === 'ok' ? ' <span class="badge ok">FOLLOWS ✓</span>' : c.followStatus === 'pending' ? ' <span class="badge warn">FOLLOW UNVERIFIED</span>' : ''}</td>
           </tr>`;
           })
           .join('');
       }
 
       const allRejected = [
-        ...(receipt.blocked || []).map((x) => ({ ...x, badgeCls: 'bad', badgeLbl: 'BLOCKED' })),
+        ...(receipt.blocked || []).map((x) => ({ ...x, badgeCls: 'bad', badgeLbl: x.declined ? 'REVIEWED · DECLINED' : 'BLOCKED' })),
         ...(receipt.duplicates || []).map((x) => ({ ...x, badgeCls: 'warn', badgeLbl: 'DUPLICATE' })),
         ...(receipt.alreadyWhitelisted || []).map((x) => ({ ...x, badgeCls: 'warn', badgeLbl: 'ALREADY LIVE' })),
       ];
@@ -1091,7 +1206,7 @@
 
       const blockedBody = $('rcBlockedBody');
       if (allRejected.length === 0) {
-        blockedBody.innerHTML = '<tr><td colspan="5" class="muted">Zero blocked wallets. 100% clean batch.</td></tr>';
+        blockedBody.innerHTML = '<tr><td colspan="5" class="muted">No rejected wallets.</td></tr>';
       } else {
         blockedBody.innerHTML = allRejected
           .map((b) => {
@@ -1763,7 +1878,7 @@
       rows.forEach((r, i) => {
         const v = lastScan.byRow.get(i + 1);
         if (!v || v.ok) return;
-        if (v.code !== 'ALREADY_WHITELISTED') redRowIds.add(r.id);
+        if (v.code !== 'ALREADY_WHITELISTED' && !v.reviewable) redRowIds.add(r.id);
         const cset = rowCodes(v);
         if (!isRescuableRow(cset)) return;
         const entry = { rowNum: i + 1, handle: r.handle, wallet: (r.wallet || '').trim(), row: r };
@@ -1787,7 +1902,7 @@
       const top = el('div', 'rescue-top');
       const topLeft = el('div');
       topLeft.appendChild(el('div', 'rescue-heading', hasFollowFix || hasBurnerFix ? 'RESCUE RED WINNERS BEFORE LOCKING' : 'RED ROWS CAUGHT BY SCANNER'));
-      topLeft.appendChild(el('div', 'rescue-sub', 'Your 1-time link is NOT burned yet. Fix any real winners below and hit SCAN FREE again, or remove bot rows before locking.'));
+      topLeft.appendChild(el('div', 'rescue-sub', 'This preview keeps your link open. Fix mistakes and scan again before selecting any funding reviews.'));
       top.appendChild(topLeft);
       panel.appendChild(top);
 
@@ -2002,6 +2117,42 @@
       panel.classList.remove('hidden');
     }
 
+    // A request is submitted with this exact scan. It never changes an audit verdict.
+    let fundingScan = null;
+    function showFundingOptions(fresh, isOneShot) {
+      const box = $('fundingReview');
+      const scan = fresh && !isOneShot ? lastScan : null;
+      if (fundingScan === scan) return;
+      if (fundingScan) {
+        if (fundingScan.requests.size) $('chkConfirmOneTime').checked = false;
+        fundingScan.requests.clear();
+      }
+      fundingScan = scan;
+      box.replaceChildren();
+      const eligible = scan ? [...scan.byRow].filter(([, v]) => v.reviewable) : [];
+      box.classList.toggle('hidden', !eligible.length);
+      if (!eligible.length) return;
+      box.append(el('h3', '', 'REQUEST A FUNDING REVIEW'),
+        el('p', '', 'Did members help each other with mint costs? A payment alone cannot tell us who owns a wallet. Select a reason for each row you want reviewed.'),
+        el('p', '', 'Locking sends your request with the list. Green rows go live. Requested rows stay off the list until approved. Editing or rescanning resets your choices.'));
+      for (const [num] of eligible) {
+        const label = el('label', '', `Row ${num} · ${mask(rows[num - 1].wallet)}`);
+        const choice = document.createElement('select');
+        choice.setAttribute('aria-label', `Funding review for row ${num}`);
+        for (const [value, text] of [['', 'No request'], ['mint_help', 'Help with mint costs'], ['repayment', 'Repayment'], ['other', 'Other shared funding']]) {
+          choice.add(new Option(text, value));
+        }
+        choice.onchange = () => {
+          if (choice.value) scan.requests.set(num, { rowNum: num, reason: choice.value, wallet: rows[num - 1].wallet.trim().toLowerCase() });
+          else scan.requests.delete(num);
+          $('chkConfirmOneTime').checked = false;
+          refreshState();
+        };
+        label.appendChild(choice);
+        box.appendChild(label);
+      }
+    }
+
     function updateLockGuard(fresh, isOneShot) {
       const guard = $('lockWarnBanner');
       const copyEl = $('confirmOneTimeCopy');
@@ -2024,6 +2175,20 @@
         if (v && !v.ok && v.code !== 'ALREADY_WHITELISTED') redCount += 1;
       });
       const cleanCount = lastScan.cleanRows.length;
+      const canRequest = [...lastScan.byRow.values()].some(v => v.reviewable);
+      const reviews = lastScan.requests.size;
+      if (reviews) {
+        guard.className = 'lock-guard';
+        guard.textContent = `${cleanCount} go live · ${reviews} for review · ${redCount - reviews} excluded. The original submission time stays on the receipt.`;
+        copyEl.textContent = 'I understand this uses my link once. Requested rows are pending a decision and have no mint allocation yet.';
+        return;
+      }
+      if (canRequest) {
+        guard.className = 'lock-guard';
+        guard.textContent = 'Check funding connections above. Select a reason before locking to request review. Unselected red rows will be excluded.';
+        copyEl.textContent = 'I understand this link can be used once. Only green rows will go live. I have not requested any reviews.';
+        return;
+      }
       if (cleanCount === 0) {
         if (redCount > 0) {
           guard.className = 'lock-guard severe';
@@ -2192,6 +2357,7 @@
       const issues = rowIssues();
       const fresh = scanFresh();
       const isOneShot = Boolean(activeInvite.strictOneShot);
+      showFundingOptions(fresh, isOneShot);
       rows.forEach((r, i) => {
         const issue = issues.get(r.id);
         if (r._h) r._h.classList.toggle('bad', Boolean(issue && issue.field === 'h'));
@@ -2208,6 +2374,8 @@
         else if (fresh) view = verdictView(lastScan.byRow.get(i + 1), r);
         else if (lastScan) view = { cls: 'dim', msg: 'Edited. Scan again.' };
         else view = { cls: 'dim', msg: 'Ready to scan.' };
+        const requested = fresh && lastScan.requests.has(i + 1);
+        if (requested) view = { ...view, cls: 'warn', msg: 'Review on lock · ' + view.msg };
         if (r._st) {
           r._st.className = `st ${view.cls}`;
           r._st.textContent = view.msg;
@@ -2242,6 +2410,7 @@
           }
         }
         if (r._tr) {
+          r._tr.classList.toggle('row-review', Boolean(requested));
           r._tr.classList.toggle('row-bad', view.cls === 'bad');
           r._tr.classList.toggle('row-ok', view.cls === 'ok');
         }
@@ -2261,7 +2430,7 @@
       if (n === 0) scanBlock = 'Add your winners first.';
       else if (n > cap) scanBlock = `You have ${n} rows but ${cap} spots. Delete ${n - cap}.`;
       else if (issues.size > 0) scanBlock = `Fix the ${issues.size} highlighted row${issues.size === 1 ? '' : 's'} first.`;
-      scanBtn.disabled = Boolean(scanBlock) || scanning || isOneShot;
+      scanBtn.disabled = Boolean(scanBlock) || scanning || locking || isOneShot;
       $('scanHint').textContent = isOneShot ? '' : scanBlock;
 
       const lockBtn = $('btnSubmitDrop');
@@ -2282,16 +2451,20 @@
       }
 
       const cleanCount = fresh ? lastScan.cleanRows.length : 0;
+      const reviews = fresh ? lastScan.requests.size : 0;
       lockBtn.disabled =
-        locking || !fresh || cleanCount === 0 || !proofLooksValid() || !$('chkConfirmOneTime').checked;
+        locking || scanning || !fresh || (!cleanCount && !reviews) || !proofLooksValid() || !$('chkConfirmOneTime').checked;
       let lockHint = '';
       if (!fresh) lockHint = 'Scan first (step 3).';
-      else if (cleanCount === 0) lockHint = 'No clean winners to lock yet.';
+      else if (!cleanCount && !reviews) lockHint = 'No clean winners to lock yet.';
       else if (!proofLooksValid()) lockHint = 'Add your https:// proof link (step 1).';
       else if (!$('chkConfirmOneTime').checked) lockHint = 'Tick the one-time box.';
       lockBtn.textContent = fresh && cleanCount > 0
         ? `LOCK IN ${cleanCount} CLEAN WINNER${cleanCount === 1 ? '' : 'S'} (ONE-TIME) →`
         : 'LOCK IT IN (ONE-TIME) →';
+      if (reviews) lockBtn.textContent = cleanCount
+        ? `LOCK ${cleanCount} & REQUEST REVIEW FOR ${reviews} (ONE-TIME) →`
+        : `REQUEST REVIEW FOR ${reviews} (USES THIS LINK) →`;
       if (!locking && !scanning) {
         const cur = $('scanSummary').textContent;
         if (cur && lastScan && !fresh) {
@@ -2324,10 +2497,11 @@
     }
 
     async function runScan() {
-      if (!activeInvite || scanning) return;
+      if (!activeInvite || scanning || locking) return;
       const key = serializedKey();
       scanning = true;
       const btn = $('btnScan');
+      $('btnSubmitDrop').disabled = true;
       btn.disabled = true;
       btn.textContent = 'SCANNING ON-CHAIN...';
       setBox('scanSummary', 'Checking every wallet on Bitcoin + EVM and every X handle for the follows...', 'warn');
@@ -2346,10 +2520,10 @@
         const scan = data.scan;
         const byRow = new Map();
         (scan.clean || []).forEach((c) => byRow.set(c.rowNum, { ok: true, followStatus: c.followStatus, delegationMethod: c.delegationMethod || null, vaultMasked: c.vaultMasked || null, vouched: Boolean(c.vouched) }));
-        (scan.blocked || []).forEach((b) => byRow.set(b.rowNum, { ok: false, code: b.code, codes: Array.isArray(b.codes) && b.codes.length ? b.codes : [b.code], detail: b.detail, txLink: b.txLink }));
+        (scan.blocked || []).forEach((b) => byRow.set(b.rowNum, { ok: false, code: b.code, reviewable: b.reviewable, codes: Array.isArray(b.codes) && b.codes.length ? b.codes : [b.code], detail: b.detail, txLink: b.txLink }));
         (scan.duplicates || []).forEach((b) => byRow.set(b.rowNum, { ok: false, code: b.code, codes: [b.code], detail: b.detail }));
         (scan.alreadyWhitelisted || []).forEach((b) => byRow.set(b.rowNum, { ok: false, code: b.code, codes: [b.code], detail: b.detail }));
-        lastScan = { key, scanId: Date.now(), byRow, cleanRows: (scan.clean || []).map((c) => c.rowNum), followCheck: scan.followCheck };
+        lastScan = { key, scanId: Date.now(), byRow, requests: new Map(), cleanRows: (scan.clean || []).map((c) => c.rowNum), followCheck: scan.followCheck };
         const blockedCount = (scan.blocked || []).length + (scan.duplicates || []).length;
         if (blockedCount > 0 && $('chkConfirmOneTime')) {
           $('chkConfirmOneTime').checked = false;
@@ -2368,6 +2542,9 @@
             (lastScan.cleanRows.length > 0 ? ' Fix or delete red rows and scan again, or lock the clean rows now.' : ' Fix or swap the red rows and scan again.');
         } else {
           msg = `${lastScan.cleanRows.length} pass · ${blockedCount} get cut (red rows). Fix or delete them and scan again, or lock now and the red rows are cut for good.`;
+        }
+        if ((scan.blocked || []).some(b => b.reviewable)) {
+          msg = `${lastScan.cleanRows.length} passed. Review payment flags below before locking. Your link is still unused.`;
         }
         const followBusy = (scan.clean || []).some((c) => c.followStatus === 'pending');
         if (followBusy && followDeferred()) {
@@ -2395,7 +2572,7 @@
 
     async function runLock() {
       const isOneShot = Boolean(activeInvite && activeInvite.strictOneShot);
-      if (!activeInvite || locking || (!isOneShot && !scanFresh())) return;
+      if (!activeInvite || scanning || locking || (!isOneShot && !scanFresh())) return;
       const proofUrl = $('proofUrlInput').value.trim();
       if (!proofLooksValid()) { setBox('submitStatus', 'Add your https:// proof link (step 1).', 'bad'); return; }
       if (!$('chkConfirmOneTime').checked) { setBox('submitStatus', 'Tick the one-time box first.', 'bad'); return; }
@@ -2412,7 +2589,10 @@
           rawText: isOneShot ? serializedKey() : lastScan.key,
           confirmedOneTime: true,
         };
-        if (!isOneShot) payload.expectCleanRows = lastScan.cleanRows;
+        if (!isOneShot) {
+          payload.expectCleanRows = lastScan.cleanRows;
+          if (lastScan.requests.size) payload.fundingRequests = [...lastScan.requests.values()];
+        }
         const res = await fetch('/api/wl/collab-drop', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
@@ -2559,7 +2739,7 @@
       const lines = [
         `${lastReceipt.community} × ${PROJECT_NAME} · Allowlist locked`,
         `Accepted wallets ${lastReceipt.cleanCount} / ${lastReceipt.maxSpots}`,
-        `Blocked (0-TX / Sybil / Invalid): ${lastReceipt.blockedCount} | Duplicates: ${lastReceipt.duplicateCount}`,
+        `Pending review: ${lastReceipt.pendingFunding?.length || 0} | Blocked: ${lastReceipt.blockedCount} | Duplicates: ${lastReceipt.duplicateCount}`,
         `Receipt ID: ${lastReceipt.inviteId}`,
       ];
       try {
@@ -2664,7 +2844,11 @@
             $('winBody').scrollIntoView({ block: 'start' });
             if (!$('btnScan').disabled) $('btnScan').click();
           });
-          $('heroSub').append(document.createElement('br'), jump);
+          const review = el('a','btn tiny','TRY ORGANIZER INBOX ↗');
+          review.href = '/review';
+          review.rel = 'noopener noreferrer';
+          review.target = '_blank';
+          $('heroSub').append(document.createElement('br'), jump, ' ', review);
         }
       } catch {
         setBanner('COULD NOT REACH SERVER. REFRESH TO RETRY', 'bad');

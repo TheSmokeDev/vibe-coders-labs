@@ -16,6 +16,12 @@ Default to the local demo. Do the work in the user's project folder, never in a 
 
 After showing the demo, offer to help set their project name and X handle. Never require this to try the portal. Use only the practice entries. The example has two winners and one simulated farmer using two wallets. To demonstrate imports, use Get Practice CSV or Try Practice Sheet after clearing the practice rows. Keep full Google Forms responses private. Only a separate public winners-only Google Sheet link or a CSV works for Forms responses. Other inputs can reach external services. Do not upload a real list, spend credits, deploy or send invites on a demo request.
 
+## Show the two views
+
+Give the organizer a clickable `/review` link on the printed demo origin and mention **Partner view**. When asked to demonstrate the inbox, use its synthetic records only. Ask for context, answer on the practice receipt, refresh, then confirm one approval and one decline. The regular four-entry walkthrough stays separate. Never send a DM or make a decision on a real submission as part of onboarding.
+
+On a hosted project, point the organizer to `/collab-desk` on their own domain. Partners keep using their private receipt links. The organizer enters the admin key on their own site. Never request that key in chat. Explain that an approval updates the export and that publishing the final mint list is separate.
+
 ## Customize or go live only when requested
 
 Work inside the prepared app folder, outside the installed skill. Run `npm run setup -- status` first. It reports which fields are set without showing values. Use authorized existing connections. Ask for only the missing public details and explain each in plain English. For a branding preview, just set the project name and X handle, then restart. No private keys needed.

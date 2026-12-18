@@ -1,3 +1,4 @@
+import { portalBrand } from '../../server/wl/brand.js'
 import { randomBytes } from 'node:crypto'
 import {
   assertSameOriginJsonPost,
@@ -6,6 +7,8 @@ import {
   sanitizeWlErrorCode,
   wlJsonResponse,
 } from '../../server/wl/config.js'
+import { replyToReview } from '../../server/wl/collab-desk.js'
+import { applyFundingDecisions, canReviewFunding, parseFundingRequests, reviewQuestion, reviewStatus } from '../../server/wl/collab-review.js'
 import { auditCollabSubmission } from '../../server/wl/collab-auditor.js'
 import { verifyCollabInviteToken } from '../../server/wl/collab-invite.js'
 import {
@@ -19,7 +22,6 @@ import {
   type CollabDropRecord,
 } from '../../server/wl/collab-store.js'
 import { checkWlRateLimit, extractClientIp } from '../../server/wl/rate-limit.js'
-import { portalBrand } from '../../server/wl/brand.js'
 
 const MAX_SUBMIT_BODY_BYTES = 65_536
 const SAFE_HANDLE_RE = /^@?[A-Za-z0-9_]{1,15}$/
@@ -69,7 +71,17 @@ function sanitizeContactHandle(raw: unknown): string | null {
   return trimmed.startsWith('@') ? trimmed : `@${trimmed}`
 }
 
-function publicReceiptView(record: CollabDropRecord) {
+function declineLabel(event?: import('../../server/wl/collab-review.js').ReviewEvent) {
+  if (event?.action !== 'decline') return undefined
+  return {
+    unconfirmed: 'Review complete. The organizer could not confirm this entry.',
+    conflict: 'Review complete. Another claim conflicts with this entry.',
+    rules: 'Review complete. A separate requirement was not met.',
+  }[event.reason]
+}
+
+function publicReceiptView(original: CollabDropRecord, preview = false) {
+  const record = preview ? original : applyFundingDecisions(original)
   return {
     inviteId: record.inviteId,
     community: record.community,
@@ -92,11 +104,19 @@ function publicReceiptView(record: CollabDropRecord) {
       walletMasked: maskWallet(c.wallet),
       txCount: c.txCount,
       followStatus: c.followStatus ?? null,
+      approvedAtIso: c.approvedAtIso,
       vaultMasked: maskWallet(c.vaultWallet ?? null),
       delegationMethod: c.delegationMethod ?? null,
       vouched: Boolean(c.vouchWallet),
     })),
+    pendingFunding: (record.pendingFunding ?? []).map(b => ({
+      rowNum: b.rowNum, label: b.label, walletMasked: maskWallet(b.wallet),
+      state: reviewStatus(b), question: reviewQuestion(b),
+    })),
     blocked: record.blocked.map((b) => ({
+      reviewable: preview && canReviewFunding(b),
+      declined: reviewStatus(b) === 'declined',
+      outcome: declineLabel(b.reviewLog?.at(-1)),
       rowNum: b.rowNum,
       label: b.label,
       walletMasked: maskWallet(b.wallet),
@@ -255,7 +275,7 @@ async function handleScan(
     alreadyWhitelisted: audit.alreadyWhitelisted,
     followCheck: audit.followCheck,
   }
-  return wlJsonResponse({ ok: true, scanned: true, burned: false, scan: publicReceiptView(preview) }, 200)
+  return wlJsonResponse({ ok: true, scanned: true, burned: false, scan: publicReceiptView(preview, true) }, 200)
 }
 
 export async function POST(request: Request): Promise<Response> {
@@ -302,11 +322,26 @@ export async function POST(request: Request): Promise<Response> {
 
   let invite
   try {
-    invite = verifyCollabInviteToken(body.token)
+    invite = verifyCollabInviteToken(body.token, { allowExpired: body.mode === 'review-evidence' })
   } catch (err) {
     const code = sanitizeWlErrorCode(err, 'INVALID_INVITE_TOKEN')
     const status = code === 'INVITE_EXPIRED' || code === 'INVITE_REVOKED' ? 410 : 400
     return wlJsonResponse({ error: code }, status)
+  }
+
+  // An existing, signed receipt can answer a single organizer question after
+  // cutoff. This branch cannot alter the submission, reopen a link or lock rows.
+  if (body.mode === 'review-evidence') {
+    const limit = checkWlRateLimit({ key: 'funding-reply:' + invite.id, limit: 15, windowMs: 60_000 })
+    if (!limit.allowed) return rateLimited(limit.retryAfterSeconds)
+    try {
+      await replyToReview(invite.id, body.rowNum, body.note)
+      return wlJsonResponse({ ok: true }, 200)
+    } catch (error) {
+      const invalid = error instanceof Error && error.message === 'INVALID_NOTE'
+      const stale = error instanceof Error && error.message === 'STALE'
+      return wlJsonResponse({ error: invalid ? 'INVALID_NOTE' : stale ? 'STALE' : 'RETRY' }, invalid ? 400 : stale ? 409 : 503)
+    }
   }
 
   if (body.mode === 'scan') {
@@ -389,9 +424,12 @@ export async function POST(request: Request): Promise<Response> {
     )
   }
 
-  // Normal links stay unused if 0 wallets pass; strictOneShot links burn on the 1st attempt either way
-  // so sybil farms cannot probe wallets repeatedly until one slips past.
-  if (audit.clean.length === 0 && !invite.strictOneShot) {
+  // A partner can only request review for exact rows from the server's final audit.
+  const requests = parseFundingRequests(body.fundingRequests, audit.blocked, invite.maxSpots)
+  if (!requests || (requests.size && invite.strictOneShot)) {
+    return wlJsonResponse({ error: 'SCAN_STALE' }, 409)
+  }
+  if (!audit.clean.length && !requests.size && !invite.strictOneShot) {
     return wlJsonResponse({ error: 'NO_CLEAN_WALLETS' }, 400)
   }
 
@@ -401,6 +439,7 @@ export async function POST(request: Request): Promise<Response> {
     community: invite.community,
     maxSpots: invite.maxSpots,
     allowedRail: invite.rail,
+    activityRule: invite.activityRule ?? 'v1',
     proofUrl,
     contactHandle: sanitizeContactHandle(body.contactHandle),
     submittedAtIso: new Date().toISOString(),
@@ -410,7 +449,8 @@ export async function POST(request: Request): Promise<Response> {
     duplicateCount: audit.duplicates.length,
     alreadyWhitelistedCount: audit.alreadyWhitelisted.length,
     clean: audit.clean,
-    blocked: audit.blocked,
+    blocked: audit.blocked.map(b => requests.has(b.rowNum)
+      ? { ...b, reviewReason: requests.get(b.rowNum) } : b),
     duplicates: audit.duplicates,
     alreadyWhitelisted: audit.alreadyWhitelisted,
     followCheck: audit.followCheck,

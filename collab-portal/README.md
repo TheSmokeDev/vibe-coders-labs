@@ -18,6 +18,20 @@ https://github.com/user-attachments/assets/4b3ea9fa-355e-4c27-ac35-ccb45ff0f378
 
 [Watch or download SmokeDev’s 64-second MP4](https://raw.githubusercontent.com/TheSmokeDev/vibe-coders-labs/main/walkthroughs/collab-portal.mp4) · [Captions](https://github.com/TheSmokeDev/vibe-coders-labs/blob/main/walkthroughs/collab-portal.srt) · [Report a bug or suggest an improvement](https://github.com/TheSmokeDev/vibe-coders-labs/issues/new)
 
+## Try the review inbox
+
+After starting the demo, choose **Try organizer inbox** or open `/review` on the printed local address. Sample entries are ready and no key is needed for practice.
+
+1. Choose **Ask partner** on one entry. Pick a question about the draw, funding or whether the winners are different people.
+2. Open **Partner view**. Answer on the private receipt. The partner sees only their own submission and can reply once per question.
+3. Refresh the inbox. Check the payments, review the reply and choose **Approve** or **Decline**. A final confirmation is required. The partner can refresh their receipt to see the outcome.
+
+For a deployed project, the founder uses **`/collab-desk`** with their existing `WL_ADMIN_SECRET`. Keep that key private. Partners always use their own invite. Standard invites can request review of a Bitcoin payment flag before locking. A review request grants no allocation. Only the organizer can decide it.
+
+The inbox groups related entries and shows transaction dates, directions, amounts and output counts when recorded. It checks for conflicting claims and prioritizes partner answers. Opening it does not call paid X services. Approval rechecks activity and any enabled X requirements, which can use credits. The visible inbox refreshes every two minutes, and **Lock** clears the session. The portal sends no messages automatically.
+
+Funding can have a legitimate explanation. Verify the original draw and transaction before deciding. A pending case stays out of the mint export until approved. An approval updates the receipt and export without a code change. If you've already exported, regenerate the file and update your mint platform separately.
+
 ## See who gets a spot
 
 Click **Scan Demo List**. The four practice entries are already loaded.
@@ -136,6 +150,7 @@ curl --fail --silent --show-error -H "Authorization: Bearer $WL_ADMIN_SECRET" "$
 collab-portal/
 ├── api/wl/
 │   ├── brand.ts             # Public labels and follow status only
+│   ├── collab-desk.ts       # Authenticated review and decisions
 │   ├── collab-drop.ts       # GET verify invite/receipt · POST free scan & atomic 1-time lock
 │   ├── collab-mint.ts       # Admin HMAC invite link minter
 │   ├── check-follows.ts     # Public /check follow checks & allowlisted Google Sheets CSV proxy
@@ -156,6 +171,7 @@ collab-portal/
 │   ├── collab-drop.html     # Self-serve /collab UI + Rescue Panel + Lock Guardrail
 │   └── fair-draw.html       # Public /check pre-checker + Bitcoin-block fair draw UI
 └── scripts/
+    ├── test-collab-desk.ts         # Synthetic review workflow checks
     ├── mint-collab-link.mjs         # CLI invite minter
     ├── dev-collab-drop-server.ts    # Isolated local sandbox server
     └── test-collab-dropbox.ts       # Offline scan, lock, branding and deadline tests

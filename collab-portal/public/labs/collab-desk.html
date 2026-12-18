@@ -1,0 +1,250 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow,noarchive">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; connect-src 'self'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src data:; form-action 'none'; base-uri 'none'">
+<link rel="icon" href="data:,">
+<title>Collab review · Organizer</title>
+<style>
+*{box-sizing:border-box} [hidden]{display:none!important}
+:root{color-scheme:dark;--text:#f5f1e6;--base:#10110f;--panel:#1a1b18;--dim:#b7b8ae;--edge:#383b34;--accent:#ffb55a;--good:#8ae0ac;--red:#ffa398;--mono:ui-monospace,Consolas,monospace}
+body{margin:0;background:var(--base);color:var(--text);font:16px/1.5 system-ui,sans-serif}
+header{display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid var(--edge);padding:18px 0;gap:12px;flex-wrap:wrap}
+main,header{width:min(1140px,92vw);margin:auto}
+.brand{display:flex;align-items:center;gap:10px;font-weight:750;letter-spacing:-.4px}
+.mark{display:inline-grid;place-items:center;background:var(--accent);color:#181610;width:33px;height:33px;transform:rotate(-7deg);font-size:22px;border-radius:9px}
+h1,h2,h3,p{margin:0}h1{font-size:clamp(34px,5vw,57px);line-height:1.06;letter-spacing:-.055em;margin:10px 0 14px}
+h2{font-size:23px;line-height:1.25;letter-spacing:-.5px}h3{font-size:17px}
+p{color:var(--dim);max-width:74ch}small,.detail{color:var(--dim);font-size:14px;line-height:1.45}
+.eyebrow,.status{font:700 12px/1.4 var(--mono);letter-spacing:.11em;text-transform:uppercase;color:var(--accent)}
+.status{display:inline-flex;letter-spacing:.035em;border:1px solid currentColor;border-radius:6px;padding:4px 8px}
+.good{color:var(--good)}.bad{color:var(--red)}.muted{color:var(--dim)}
+button,input,select{font:inherit;border:1px solid #53564e;background:#20221d;color:var(--text);padding:10px 14px;border-radius:9px;min-height:44px;max-width:100%}
+button{cursor:pointer;font-weight:650;transition:background .12s}button:hover{background:#30352e}
+button:disabled{cursor:default;opacity:.5}
+.primary{background:var(--accent);border-color:transparent;color:#191409}
+.primary:hover{background:#ffcb8a}
+.go{background:var(--good);color:#122416;border-color:transparent}.go:hover{background:#a8f9c7}
+.danger{color:var(--red)}.error{color:var(--red);padding:13px 0}
+:focus-visible{outline:3px solid var(--accent);outline-offset:3px}
+a{color:var(--accent);text-underline-offset:4px}input{background:#10110f}input[type=password]{width:100%;margin:8px 0 14px}
+.gate{width:min(530px,100%);margin:9vh auto 28px;padding:clamp(22px,4vw,42px);background:var(--panel);border:1px solid var(--edge);border-radius:20px}
+.gate label{display:block;margin-top:26px;font-weight:650}
+.gate button{width:100%}.gate small{display:block;margin-top:15px}
+.stack{display:grid;gap:14px}.bar,.actions,.topline,.heads{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.topline,.heads{justify-content:space-between}.topline{margin:35px 0 24px}
+nav{display:flex;gap:8px;border-bottom:1px solid var(--edge);padding:4px 0 13px;overflow:auto}
+nav button{background:transparent;color:var(--dim);white-space:nowrap;font-size:15px;border:1px solid transparent}
+nav button[aria-pressed=true]{color:var(--text);border-color:#53564e;background:#262920}
+.controls{display:flex;gap:12px;margin:20px 0;flex-wrap:wrap;align-items:center}
+.controls input{flex:1;min-width:min(100%,240px)}
+.panel{background:var(--panel);border:1px solid var(--edge);border-radius:15px;padding:22px;min-width:0;overflow-wrap:anywhere}
+.panel .heads{margin-bottom:10px}.empty{text-align:center;padding:55px 18px;border:1px dashed #51584b;border-radius:16px}
+.empty h2{margin:8px 0}.empty p{margin:0 auto 16px}
+.case{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:24px;align-items:start}
+.case>div{min-width:0}.inset{background:#121410;border-radius:10px;padding:16px;margin:14px 0}
+.reason{font-size:20px;font-weight:650;margin:12px 0 4px}
+.tx{padding:11px 0;border-bottom:1px solid var(--edge);font:14px/1.5 var(--mono)}
+.tx a{margin-left:8px}code{font-family:var(--mono);font-size:14px}
+.actions{margin-top:14px}.foot{margin:27px 0 60px;font-size:13px}
+dialog{background:var(--panel);max-width:min(470px,94vw);border:1px solid #66685e;border-radius:18px;padding:24px;color:inherit;overflow-wrap:anywhere}
+dialog::backdrop{background:#000b}dialog p{margin:13px 0}dialog select{width:100%}
+#info{color:var(--good)}#notice{margin-bottom:12px}#demoFlag{background:#4a3619;padding:8px;text-align:center}
+@media(max-width:690px){.case{grid-template-columns:minmax(0,1fr);gap:14px}.panel{padding:17px}.actions button{flex:1;font-size:14px;padding:10px}.topline{margin-top:26px}.controls select{width:100%}.brand{font-size:15px}nav{gap:3px;flex-wrap:wrap}nav button{font-size:13px;padding:7px 9px}#tools button{font-size:14px;padding:8px}.bar{gap:6px}}
+</style>
+</head>
+<body>
+<div id="demoFlag" hidden>Practice mode · Sample wallets only · Restart to reset</div>
+<header><div class="brand"><span class="mark">✓</span> Collab Portal <span class="muted"> / Organizer</span></div>
+<div id="tools" class="bar" hidden><button id="reload">Refresh</button><button id="lock">Lock</button></div></header>
+<main>
+<form id="gate" class="gate" autocomplete="off">
+<div class="eyebrow">Private access</div><h1>Collab review</h1>
+<p>Review funding questions and see which partners still need an answer. Partners use their original invite links.</p>
+<label for="key">Organizer key</label><input type="password" id="key" required autocomplete="off" spellcheck="false">
+<button class="primary" id="login">Open my inbox</button>
+<small>Use your project’s admin key here. This page keeps it in memory only. It locks after 10 minutes of inactivity.</small>
+<p id="loginError" class="error" role="alert"></p>
+</form>
+<section id="desk" hidden>
+<div class="topline"><div><div class="eyebrow">Private review</div><h1 id="title">Inbox</h1><p id="summary"></p></div><small id="fresh"></small></div>
+<nav id="tabs" aria-label="Views"></nav>
+<div class="controls"><input id="search" type="search" aria-label="Search by partner or entry" placeholder="Search partner or winner" autocomplete="off"><select id="filter" aria-label="Filter cases"><option value="all">All requests</option><option value="mine">Needs my decision</option><option value="answered">Partner answered</option><option value="waiting">Waiting on partner</option><option value="hold">Conflicts</option></select></div>
+<div id="notice" role="status"><span id="info"></span><span id="error" class="error"></span></div>
+<div id="list" class="stack"></div>
+<p id="footer" class="foot"></p>
+</section>
+<dialog id="confirm" aria-labelledby="confirmTitle"><h2 id="confirmTitle"></h2><p id="about"></p><select id="reason" aria-label="Reason or question"></select><p id="consequence"></p><div class="actions"><button id="cancel">Cancel</button><button id="commit" class="primary">Confirm</button></div></dialog>
+</main>
+<script>
+(() => {
+'use strict';
+const $=id=>document.getElementById(id);
+const make=(tag,text='',cls='')=>{const n=document.createElement(tag);n.textContent=text;n.className=cls;return n};
+const btn=(label,fn,cls='')=>{const b=make('button',label,cls);b.type='button';b.onclick=fn;return b};
+const link=(title,url)=>{const a=make('a',title);try{const u=new URL(url);if(u.protocol!=='https:'||u.username||u.password) return make('span','');a.href=u.href;a.target='_blank';a.rel='noopener noreferrer';a.title=u.hostname;return a}catch{return make('span','')}};
+const errors={MISSING_HANDLE:'This row needs a verified handle before approval.',UNAUTHORIZED:'Check your organizer key.',STALE:'This request changed. Refresh before deciding.',OTHER_REQUEST:'A second request uses this wallet or handle. Review both first.',CAP:'This list has no free spots.',ALREADY_LISTED:'This wallet or handle already has a spot.',UNVERIFIED:'Follow verification is unavailable. Retry later.',RECHECK_FAILED:'A fresh eligibility check failed. The wallet stays out. Review its history.',INCOMPLETE:'The data could not be verified. Refresh and check the result before retrying.',INELIGIBLE:'This row cannot be approved here.',RATE_LIMITED:'Too many refreshes. Try again in a minute.'};
+const reasons={mint_help:'Help with mint costs',repayment:'Repayment',other:'Shared funding'};
+const questions={draw:'Which draw selected this winner?',funding:'Who covered the mint cost, and was it repaid?',separate:'How did you confirm these are different winners?'};
+const rejects={unconfirmed:'Could not confirm the entry',conflict:'Duplicate or conflicting claim',rules:'Independent rule failed'};
+const statuses={pending:'Needs review',answered:'Partner answered',waiting:'Waiting on partner',approved:'Approved',declined:'Declined'};
+const fmt=d=>new Date(d).toLocaleString(undefined,{month:'short',day:'numeric',hour:'numeric',minute:'2-digit'});
+let auth='',data=null,tab='inbox',active=null,timer,epoch=0,busy=false;
+const demo=document.querySelector('meta[name="practice-desk"]')&&['127.0.0.1','localhost'].includes(location.hostname);
+if(window.top!==window.self){document.body.replaceChildren();return}
+function touch(){clearTimeout(timer);if(auth)timer=setTimeout(logout,600000)}
+function logout(){
+  ++epoch;auth='';data=null;active=null;busy=false;tab='inbox';clearTimeout(timer);
+  $('confirm').close();$('desk').hidden=$('tools').hidden=true;$('gate').hidden=false;
+  for(const id of ['list','tabs','summary','title','info','error','loginError','about','fresh','footer','confirmTitle','reason','consequence'])$(id).replaceChildren();
+  $('filter').value='all';$('key').value=$('search').value='';$('login').disabled=false;
+}
+async function query(body){
+  const res=await fetch('/api/wl/collab-desk',{method:body?'POST':'GET',cache:'no-store',redirect:'error',
+    headers:{authorization:'Bearer '+auth,...(body?{'Content-Type':'application/json'}:{})},body:body?JSON.stringify(body):undefined});
+  const doc=await res.json();
+  if(!res.ok)throw Error(doc.error||'INCOMPLETE');
+  return doc;
+}
+function error(err){
+  if(err.message==='UNAUTHORIZED')logout();
+  $($('desk').hidden?'loginError':'error').textContent=errors[err.message]||'Connection interrupted. Refresh before trying again.';
+}
+async function load(){
+  const n=epoch;
+  if(busy||!auth)return;
+  $('login').disabled=$('reload').disabled=true;
+  busy=true;
+  try{
+    const next=await query();
+    if(n!==epoch)return;
+    data=next;$('gate').hidden=true;$('desk').hidden=$('tools').hidden=false;
+    $('error').textContent='';
+    draw()
+  }catch(e){if(n===epoch)error(e)}
+  finally{if(n===epoch){busy=false;$('login').disabled=$('reload').disabled=false}}
+}
+function ask(row,action){
+  if(busy)return;
+  active={id:row.id,row:row.row,version:row.version,action};
+  $('confirmTitle').textContent={ask:'Ask for context',approve:'Approve this wallet?',decline:'Decline this request?'}[action];
+  $('about').textContent=`${row.community} · Row ${row.row} · ${row.who} · ${row.wallet}`;
+  $('reason').hidden=action==='approve';$('reason').replaceChildren();
+  for(const [id,label] of Object.entries(action==='ask'?questions:rejects))$('reason').add(new Option(label,id));
+  $('consequence').textContent=action==='ask'?'The partner sees the question on their original link. No DM is sent. Approval waits for an answer.':action==='approve'?'Confirm you reviewed the draw and transaction. We recheck eligibility now. If it passes, this decision is final and the wallet enters the export.':'This closes the request and keeps the wallet off the list. The partner can see the outcome. This is final.';
+  $('commit').textContent={ask:'Request evidence',approve:'Recheck and approve',decline:'Confirm decline'}[action];
+  $('commit').className=action==='approve'?'go':action==='decline'?'danger':'primary';
+  $('confirm').showModal()
+}
+$('commit').onclick=async()=>{
+  if(!active||busy||!auth)return;
+  const n=epoch, body={...active,confirm:true,reason:$('reason').value};
+  active=null;$('confirm').close();busy=true;
+  $('info').textContent='Checking the latest record…';$('error').textContent='';
+  try{
+    await query(body);if(n!==epoch)return;
+    $('info').textContent=body.action==='ask'?'Question saved to the partner’s link.':body.action==='approve'?'Approved and added to the export.':'Declined. The wallet stays off the list.';
+  }catch(e){if(n===epoch){$('info').textContent='';error(e)}}
+  finally{
+    if(n===epoch){busy=false;const msg=$('error').textContent;await load();if(n===epoch&&msg)$('error').textContent=msg}
+  }
+};
+function buildCard(c){
+  const article=make('article','','panel case'),left=make('div'),right=make('div');
+  const head=make('div','','heads');
+  head.append(make('h2',c.community),make('span',statuses[c.state],'status '+(c.state==='answered'?'good':'')));
+  left.append(head,make('p',`Row ${c.row} · ${c.who} · ${c.wallet}`),make('div',reasons[c.reason],'reason'));
+  left.append(make('p',`Submitted ${fmt(c.submitted)}`,'detail'));
+  if(demo)left.append(make('small','Simulated draw and payments'));else try{const u=new URL(c.proof);left.append(link('Submitted proof · '+u.hostname,c.proof))}catch{}
+  if(c.related.length)left.append(make('p','Also check '+c.related.map(i=>'row '+i).join(', ')+'. Shared activity alone cannot identify an owner.','inset'));
+  for(const e of c.events){
+    const section=make('div','','inset');
+    section.append(make('div',e.action==='ask'?'Question sent':'Partner’s answer','eyebrow'),make('p',e.action==='ask'?questions[e.question]:e.note));
+    left.append(section)
+  }
+  right.append(make('div','Bitcoin activity','eyebrow'));
+  const groups=new Map();
+  for(const e of c.evidence){if(!groups.has(e.group))groups.set(e.group,[]);groups.get(e.group).push(e)}
+  for(const [i,entries] of Array.from(groups.values()).entries()){
+    const title=entries.some(e=>e.direction==='received')&&entries.some(e=>e.direction==='sent')?'Payments both ways':entries[0].direction==='received'?'Funding received':'Payment sent';
+    right.append(make('h3',title+(groups.size>1?' · '+(i+1):'')));
+    for(const e of entries){
+      const t=make('div','','tx');
+      const date=e.at?new Date(e.at*1000).toISOString().slice(0,10):'Date unavailable';
+      t.append(make('span',`${date} · ${e.direction} ${e.sats.toLocaleString()} sats · ${e.outputs} ${e.outputs===1?'output':'outputs'}`));
+      if(!demo && /^[a-f0-9]{64}$/i.test(e.txid))t.append(link('TX ↗','https://mempool.space/tx/'+e.txid));
+      right.append(t)
+    }
+  }
+  if(!groups.size){
+    right.append(make('p',c.flags.join(' / ')));
+    if(/^https:\/\/mempool\.space\/tx\/[a-f0-9]{64}$/i.test(c.tx))right.append(link('Check transaction ↗',c.tx))
+  }
+  if(c.hold)right.append(make('p',errors[c.hold],'error'));
+  const actions=make('div','','actions');
+  if(c.state==='pending')actions.append(btn('Ask partner',()=>ask(c,'ask')));
+  actions.append(btn('Decline',()=>ask(c,'decline'),'danger'));
+  if(c.state!=='waiting'&&!c.hold)actions.append(btn('Approve',()=>ask(c,'approve'),'go'));
+  if(c.state==='waiting')actions.append(btn('Copy reminder',async e=>{
+    try{await navigator.clipboard.writeText(`Could you reopen your original collab link? I left a question on row ${c.row} so I can review it. No need to send me your list again. Thanks 🤝`);e.target.textContent='Copied'}catch{e.target.textContent='Ask them to reopen their link'}
+  }));
+  right.append(actions);article.append(left,right);return article
+}
+function draw(){
+  if(!data)return;
+  const waiting=data.cases.filter(c=>c.state==='waiting').length;
+  $('title').textContent=tab==='inbox'?'Review inbox':tab==='partners'?'Partner receipts':'Decisions';
+  $('summary').textContent=`${data.cases.length-waiting} for you · ${waiting} waiting on partners · ${data.partners.length} submitted ${data.partners.length===1?'list':'lists'}`;
+  $('fresh').textContent='Updated '+fmt(data.at);
+  $('tabs').replaceChildren();$('filter').hidden=tab!=='inbox';
+  for(const [key,name,n] of [['inbox','Inbox',data.cases.length],['partners','Partners',data.partners.length],['history','History',data.history.length]]){
+    const b=btn(name+' '+n,()=>{tab=key;$('search').value='';$('filter').value='all';draw()});
+    b.setAttribute('aria-pressed',String(key===tab));$('tabs').append(b)
+  }
+  const search=$('search').value.toLowerCase().trim();
+  const filter=$('filter').value;
+  const list=$('list');list.replaceChildren();
+  const source=tab==='inbox'?data.cases:tab==='partners'?[...data.partners].reverse():data.history;
+  for(const c of source){
+    if(search&&![c.community,c.who,c.wallet].some(x=>x?.toLowerCase().includes(search)))continue;
+    if(tab==='inbox'){
+      if(filter!=='all'&&!(filter==='mine'&&c.state!=='waiting')&&!(filter==='hold'&&c.hold)&&filter!==c.state)continue;
+      list.append(buildCard(c));continue;
+    }
+    const item=make('article','','panel'),head=make('div','','heads');
+    head.append(make('h2',c.community));
+    if(tab==='partners'){
+      head.append(make('span',c.waiting?c.waiting+' pending':'Recorded','status '+(c.waiting?'':'good')));
+      item.append(head,make('p',`${c.accepted} accepted · ${c.waiting} pending · ${c.excluded} excluded · ${c.existing} already listed · ${c.duplicates} duplicates`),
+        make('small',`${fmt(c.submitted)} · ${c.cap} spots offered`));
+      if(c.waiting)item.append(btn('Show requests',()=>{tab='inbox';$('filter').value='all';$('search').value=c.community;draw()}));
+    }else{
+      head.append(make('span',statuses[c.state],'status '+(c.state==='approved'?'good':'bad')));
+      item.append(head,make('p',`Row ${c.row} · ${c.who} · ${fmt(c.at)}`));
+      if(c.reason)item.append(make('small',rejects[c.reason]));
+    }
+    list.append(item)
+  }
+  if(!list.children.length){
+    const clear=!search&&filter==='all'&&tab==='inbox'&&!source.length;
+    const empty=make('div','','empty');
+    empty.append(make('h2',clear?'You’re caught up.':'No matching entries.'),make('p',clear?'No funding requests need attention. New requests appear here when partners lock their lists.':'Try a different view or search.'));
+    if(clear)empty.append(btn('View partner receipts',()=>{tab='partners';draw()}));list.append(empty)
+  }
+  $('footer').textContent=(demo?'Practice data. X checks are simulated.':data.followEnabled?'Live X checks enabled.':'Live X checks off. Follows stay unverified.')+' Only requested funding cases can be decided here. The open inbox refreshes every two minutes. Keep receipt links private.'
+}
+$('gate').onsubmit=e=>{e.preventDefault();auth=$('key').value.trim();$('key').value='';touch();load()};
+$('search').oninput=draw;$('filter').onchange=draw;$('cancel').onclick=()=>$('confirm').close();
+$('reload').onclick=()=>{$('info').textContent='';load()};$('lock').onclick=logout;
+for(const t of ['keydown','pointerdown'])document.addEventListener(t,touch);
+// Keep the inbox current without polling outside the active review session.
+setInterval(()=>{
+  if(!document.hidden && auth && data && !busy && !$('confirm').open && tab==='inbox' && !document.activeElement?.closest('article'))load();
+},120000);
+window.addEventListener('pagehide',logout);
+if(demo){$('demoFlag').hidden=false;$('demoFlag').append(' · ');const a=make('a','Partner view ↗');a.href='/practice-partner';a.target='_blank';a.rel='noopener noreferrer';$('demoFlag').append(a);auth='local-practice';touch();load()}
+})();
+</script></body></html>

@@ -12,6 +12,8 @@ import {
   WL_COLLAB_ALLOCATION,
   type WlRail,
 } from './config.js'
+import { applyFundingDecisions } from './collab-review.js'
+import type { FundingReason, ReviewEvent } from './collab-review.js'
 import type { CollabLookupResult } from './collab-registry.js'
 
 const COLLAB_DROPS_PREFIX = 'wl/collab-drops/'
@@ -31,6 +33,7 @@ export interface CollabDropWalletEntry {
   wallet: string
   txCount: number | null
   followStatus?: 'ok' | 'pending' | 'no_handle'
+  approvedAtIso?: string
   vaultWallet?: string | null
   delegationMethod?: string | null
   /** ETH voucher that proved a fresh BTC wallet. Locked (allocation 0) under the robinhood rail so it can
@@ -57,6 +60,16 @@ export interface CollabDropBlockedEntry {
   code: string
   /** All distinct block codes on this row, ordered by priority (optional for older stored receipts). */
   codes?: string[]
+  reviewReason?: FundingReason
+  reviewLog?: ReviewEvent[]
+  fundingEvidence?: Array<{
+    group: string
+    txid: string
+    at: number | null
+    sats: number
+    outputs: number
+    direction: 'sent' | 'received'
+  }>
   detail: string
   txLink: string | null
 }
@@ -67,6 +80,7 @@ export interface CollabDropRecord {
   community: string
   maxSpots: number
   allowedRail: 'any' | 'btc' | 'robinhood'
+  activityRule?: 'v1' | 'v2'
   proofUrl: string
   contactHandle: string | null
   submittedAtIso: string
@@ -77,6 +91,8 @@ export interface CollabDropRecord {
   alreadyWhitelistedCount: number
   clean: CollabDropWalletEntry[]
   blocked: CollabDropBlockedEntry[]
+  // Derived on read. These are never indexed as eligible wallets.
+  pendingFunding?: CollabDropBlockedEntry[]
   duplicates: CollabDropBlockedEntry[]
   alreadyWhitelisted: CollabDropBlockedEntry[]
   followCheck?: {
@@ -98,6 +114,7 @@ interface DynamicWalletIndexRecord {
   addedAtIso: string
   consumedAsVault?: boolean
   claimOwner?: string
+  reviewRow?: number
 }
 
 const memoryDrops = new Map<string, CollabDropRecord>()
@@ -176,6 +193,11 @@ export function mirrorChallengeForTest(drop:CollabDropRecord|null){
 // A reservation keeps other sources from locking the wallet during a race.
 // Only the conditional-write winners list is evidence of a confirmed spot.
 async function confirmedIndex(rec:DynamicWalletIndexRecord){
+  if (rec.reviewRow !== undefined) {
+    const source = await getCollabDropRecord(rec.inviteId)
+    return !!source && applyFundingDecisions(source).clean.some(entry =>
+      entry.rowNum === rec.reviewRow && entry.approvedAtIso && entry.wallet.toLowerCase() === rec.address)
+  }
   if(rec.community!==HASHFALL_COMMUNITY)return true
   const drop=await getCollabDropRecord(HASHFALL_DROP)
   const target=rec.address.toLowerCase()
@@ -305,6 +327,51 @@ export async function getCollabDropRecord(
   }
 }
 
+// Re-read before appending. Compare-and-swap protects decisions from simultaneous
+// actions by multiple tabs, including an organizer acting on an old partner answer.
+export async function appendReviewEvent(
+  expected: CollabDropRecord, target: CollabDropBlockedEntry, event: ReviewEvent,
+): Promise<void> {
+  const id = expected.inviteId
+  if (!SAFE_INVITE_ID_RE.test(id) || id === HASHFALL_DROP) throw Error('STALE')
+  let current: CollabDropRecord | undefined
+  let etag: string | undefined
+  if (shouldUseMemoryStore()) current = memoryDrops.get(id)
+  else {
+    assertBlobConfigured()
+    const fresh = await get(dropPathname(id), { access: 'private', useCache: false })
+    if (!fresh?.stream || fresh.statusCode !== 200 || !fresh.blob.etag) throw Error('WL_STORE_UNAVAILABLE')
+    current = await new Response(fresh.stream).json() as CollabDropRecord
+    etag = fresh.blob.etag.replace(/^W\//i, '')
+  }
+  if (!current || current.inviteId !== id || current.submittedAtIso !== expected.submittedAtIso) throw Error('STALE')
+  const pending = applyFundingDecisions(current).pendingFunding?.find(b => b.rowNum === target.rowNum)
+  if (!pending || pending.wallet !== target.wallet || pending.label !== target.label ||
+      JSON.stringify(pending.reviewLog) !== JSON.stringify(target.reviewLog)) throw Error('STALE')
+  const last = pending.reviewLog?.at(-1)?.action
+  if (event.action === 'reply' && last !== 'ask') throw Error('STALE')
+  if (event.action === 'ask' && last) throw Error('STALE')
+  if (event.action === 'approve' && last === 'ask') throw Error('STALE')
+  const updated = { ...current, blocked: current.blocked.map(b => b === pending
+    ? { ...b, reviewLog: [...(b.reviewLog ?? []), event] } : b) }
+  if (event.action === 'approve' && !applyFundingDecisions(updated).clean.some(c =>
+    c.rowNum === target.rowNum && c.wallet === target.wallet && c.approvedAtIso === event.at
+  )) throw Error('STALE')
+  if (!etag) {
+    memoryDrops.set(id, updated)
+    return
+  }
+  try {
+    await put(dropPathname(id), JSON.stringify(updated), {
+      access: 'private', allowOverwrite: true, addRandomSuffix: false,
+      ifMatch: etag, contentType: 'application/json; charset=utf-8',
+    })
+  } catch (err) {
+    if (isPreconditionOrExistsBlobError(err)) throw Error('STALE')
+    throw Error('WL_STORE_UNAVAILABLE')
+  }
+}
+
 export async function saveCollabDropOnce(record: CollabDropRecord): Promise<void> {
   if (!SAFE_INVITE_ID_RE.test(record.inviteId)) {
     throw new Error('INVALID_INVITE_TOKEN')
@@ -419,6 +486,7 @@ export interface CollabWalletClaim {
 export async function claimCollabWalletsBeforeBurn(
   record: CollabDropRecord,
   claimOwner?: string,
+  reviewRow?: number,
 ): Promise<{
   created: CollabWalletClaim[]
   conflicts: number[]
@@ -471,6 +539,7 @@ export async function claimCollabWalletsBeforeBurn(
       addedAtIso: record.submittedAtIso,
       ...(target.consumedAsVault ? { consumedAsVault: true } : {}),
       ...(claimOwner ? { claimOwner } : {}),
+      ...(reviewRow ? { reviewRow } : {}),
     }
     const key = walletKey(target.rail, target.address)
     if (shouldUseMemoryStore()) {
@@ -678,6 +747,9 @@ export async function listAllCollabDrops(): Promise<{
     })
   }
 
+  // Project the same private decisions into the organizer export and the signed receipt.
+  // The original rows and initial audit are preserved alongside the decision history.
+  for (let i = 0; i < records.length; i++) records[i] = applyFundingDecisions(records[i])
   records.sort((a, b) => a.submittedAtIso.localeCompare(b.submittedAtIso))
   // Keep btcWallets / evmWallets strictly mintable addresses ONLY (fixes S0-1: consumed Cold Vaults
   // must NEVER be exported as separate 2-mint allowlist spots). Vaults are exposed separately for sybil scans.

@@ -1,3 +1,4 @@
+import { createHash } from 'node:crypto'
 import {
   isNonTaprootBtcAddress,
   validateEvmDestinationAddress,
@@ -138,7 +139,7 @@ interface ValidatedRow extends ParsedRow {
   vaultWallet: string | null
   delegationMethod: string | null
   vouchWallet: string | null
-  blockedReasons: Array<{ code: string; detail: string; txLink: string | null }>
+  blockedReasons: Array<{ code: string; detail: string; txLink: string | null; fundingSource?: string }>
 }
 
 interface EsploraAddrStats {
@@ -152,7 +153,7 @@ interface EsploraAddrStats {
 
 export interface EsploraTx {
   txid: string
-  status?: { confirmed?: boolean; block_height?: number }
+  status?: { confirmed?: boolean; block_height?: number; block_time?: number }
   vin?: Array<{ prevout?: { scriptpubkey_address?: string } }>
   vout?: Array<{ scriptpubkey_address?: string; value?: number }>
 }
@@ -859,6 +860,7 @@ export async function auditCollabSubmission(input: {
   const btcConsolidationMap = new Map<string, Array<{ wallet: string; txid: string; maxSats: number }>>()
   const seenTxByWallet = new Map<string, Set<string>>()
   const page1LastConfirmedTx = new Map<string, string>()
+  const reviewFacts = new Map<string, NonNullable<CollabDropBlockedEntry['fundingEvidence']>>()
   const crossWlTouchMap = new Map<string, Map<string, Set<string>>>()
 
   if (btcCandidates.length > 0) {
@@ -943,6 +945,23 @@ export async function auditCollabSubmission(input: {
       const ownerInInputs = inputs.has(ownerWallet)
       const ownerInOutputs = outputs.has(ownerWallet)
       const ownerOutSats = outputSats.get(ownerWallet) ?? 0
+      // Private review evidence only. Store the amounts from the original audit,
+      // grouped by the actual counterparty within this receipt. No extra RPCs.
+      if (ownerCandidate && voutLen <= 100 && vinLen <= 20) {
+        const facts = reviewFacts.get(ownerWallet) ?? []
+        const at = tx.status.block_time && Number.isSafeInteger(tx.status.block_time) &&
+          tx.status.block_time <= Date.now() / 1000 ? tx.status.block_time : null
+        if (ownerInInputs) {
+          for (const [peer, sats] of outputSats) {
+            if (peer !== ownerWallet && !inputs.has(peer) && sats > MIN_REAL_BTC_TRANSFER_SATS)
+              facts.push({ group: peer, txid, at, sats, outputs: voutLen, direction: 'sent' })
+          }
+        } else if (ownerOutSats > MIN_REAL_BTC_TRANSFER_SATS) {
+          for (const peer of inputs)
+            facts.push({ group: peer, txid, at, sats: ownerOutSats, outputs: voutLen, direction: 'received' })
+        }
+        reviewFacts.set(ownerWallet, facts)
+      }
 
       // Symmetric co-spend detection across ALL submitted BTC rows (candidates + already-WL anchors)
       if (ownerInInputs && inputs.size <= 40 && vinLen <= 60 && voutLen <= 100) {
@@ -1341,6 +1360,7 @@ export async function auditCollabSubmission(input: {
         for (const h of hits) {
           btcByWallet.get(h.wallet)?.blockedReasons.push({
             code: 'SHARED_FUNDER',
+            fundingSource: funder,
             detail,
             txLink: `https://mempool.space/tx/${h.txid}`,
           })
@@ -1371,6 +1391,7 @@ export async function auditCollabSubmission(input: {
         for (const h of relay.hits) {
           btcByWallet.get(h.wallet)?.blockedReasons.push({
             code: 'SHARED_PRIVATE_RELAY',
+            fundingSource: relay.addr,
             detail,
             txLink: `https://mempool.space/tx/${h.txid}`,
           })
@@ -1652,11 +1673,17 @@ export async function auditCollabSubmission(input: {
       const uniqueCodes = new Set<string>()
       const details: string[] = []
       let bestTxLink: string | null = null
+      // Keep every code for audit. Explain correlated observations once per source.
+      const funders = new Set(item.blockedReasons.filter(r => r.code === 'SHARED_FUNDER').map(r => r.fundingSource))
+      const relays = new Set(item.blockedReasons.filter(r => r.code === 'SHARED_PRIVATE_RELAY').map(r => r.fundingSource))
       for (const r of item.blockedReasons) {
         if (!bestTxLink && r.txLink) bestTxLink = r.txLink
         if (!uniqueCodes.has(r.code)) {
           uniqueCodes.add(r.code)
-          details.push(r.detail)
+          if (r.code === 'SHARED_PRIVATE_RELAY' && r.fundingSource && funders.has(r.fundingSource)) continue
+          details.push(r.code === 'SHARED_FUNDER' && r.fundingSource && relays.has(r.fundingSource)
+            ? 'The same address funded multiple entrants and also received BTC from an entrant. Review this connection in context.'
+            : r.detail)
         }
       }
       blocked.push({
@@ -1664,6 +1691,13 @@ export async function auditCollabSubmission(input: {
         label: item.label,
         wallet: item.wallet,
         code: item.blockedReasons[0].code,
+        ...(item.chain === 'BTC' ? { fundingEvidence: (reviewFacts.get(item.wallet) ?? []).filter(f =>
+          funders.has(f.group) || relays.has(f.group) ||
+          item.blockedReasons.some(r => r.code === 'DIRECT_TRANSFER' && r.txLink?.endsWith(f.txid))
+        ).slice(0, 8).map(f => ({
+          ...f,
+          group: createHash('sha256').update(input.invite.id + ':' + f.group).digest('hex').slice(0, 16),
+        })) } : {}),
         codes: [...uniqueCodes],
         detail: details.slice(0, 2).join(' | '),
         txLink: bestTxLink,

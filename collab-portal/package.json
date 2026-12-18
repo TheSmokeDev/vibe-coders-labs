@@ -10,7 +10,8 @@
     "test": "tsx scripts/test-collab-dropbox.ts",
     "typecheck": "tsc --noEmit",
     "smoke": "node scripts/smoke-demo.mjs",
-    "check": "npm run typecheck && npm test && npm run smoke",
+    "check": "npm run typecheck && npm test && npm run test:desk && npm run smoke",
+    "test:desk": "tsx scripts/test-collab-desk.ts",
     "setup": "node scripts/setup.mjs",
     "start": "node scripts/start.mjs"
   },

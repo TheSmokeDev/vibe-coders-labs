@@ -25,7 +25,8 @@ process.env.WL_PROJECT_NAME ||= 'Demo Project'
 process.env.WL_REQUIRED_FOLLOW_ACCOUNT ||= 'DemoProject'
 delete process.env.WL_BASE_URL
 delete process.env.WL_COLLAB_CUTOFF_ISO
-delete process.env.WL_ADMIN_SECRET
+// An isolated, disposable organizer session. The real admin credential is never used.
+process.env.WL_ADMIN_SECRET = randomBytes(32).toString('hex')
 process.env.WL_USE_MEMORY_STORE = 'true'
 process.env.WL_HMAC_SECRET = randomBytes(32).toString('hex')
 process.env.TWITTERAPI_IO_KEY = 'fixture-key'
@@ -39,7 +40,7 @@ const ROOT = join(process.cwd(), 'public')
 // ---- twitterapi.io fixture ----
 const FOLLOWERS: Record<string, string[]> = Object.fromEntries(
   process.env.WL_REQUIRED_FOLLOW_ACCOUNT.split(',').map((h) => [
-    h.trim().replace(/^@/, '').toLowerCase(), ['bothfollow', 'demo_alex', 'demo_sam', 'demo_03', 'demo_04'],
+    h.trim().replace(/^@/, '').toLowerCase(), ['bothfollow', 'demo_alex', 'demo_sam', 'demo_03', 'demo_04', 'practice_lane', 'practice_lou'],
   ]),
 )
 // A single simulated farmer controls two Taproot entries. The normal audit sees
@@ -53,6 +54,9 @@ const practiceCsv = [
   'X Handle,Wallet',
   ...['demo_alex', 'demo_sma', 'demo_03', 'demo_04'].map((name, i) => `@${name},${samples[i]}`),
 ].join('\n')
+const assistance = [freshTaproot(), freshTaproot()]
+const sponsor = freshTaproot()
+const supportTxs = assistance.map(() => randomBytes(32).toString('hex'))
 const practiceSheetId = 'CollabPortalPracticeSheet001'
 
 const JUST_FOLLOWED = new Set(['justfollowed']) // not in snapshot, live check says yes
@@ -68,6 +72,16 @@ globalThis.fetch = (async (input: RequestInfo | URL, init?: RequestInit) => {
   }
   if (url.hostname === 'blockstream.info' || url.hostname === 'mempool.space') {
     const match = /^\/api\/address\/([^/]+)(\/txs)?$/.exec(url.pathname)
+    const support = match ? assistance.indexOf(match[1]) : -1
+    if (support !== -1) {
+      if (!match?.[2]) return json({ chain_stats: { tx_count: 7, spent_txo_count: 3 } })
+      return json([{
+        txid: supportTxs[support], status: { confirmed: true, block_time: 1738200000 + 86400 * 160 * support },
+        vin: [{ prevout: { scriptpubkey_address: sponsor } }],
+        vout: [{ scriptpubkey_address: assistance[support], value: support ? 20000 : 12000 }],
+      }])
+    }
+    if (match?.[1] === sponsor) return json({ chain_stats: { tx_count: 21 } })
     const index = match ? farm.indexOf(match[1]) : -1
     if (index >= 0) {
       if (!match?.[2]) return json({ chain_stats: { tx_count: 2, spent_txo_count: 1 } })
@@ -123,6 +137,7 @@ globalThis.fetch = (async (input: RequestInfo | URL, init?: RequestInit) => {
 
 const { GET, POST } = await import('../api/wl/collab-drop.ts')
 const { portalBrand } = await import('../server/wl/brand.ts')
+const desk = await import('../api/wl/collab-desk.ts')
 const checkFollows = await import('../api/wl/check-follows.ts')
 const { mintCollabInviteToken } = await import('../server/wl/collab-invite.ts')
 
@@ -138,6 +153,19 @@ const invites = {
   any10: mintCollabInviteToken({ community: 'Local Test DAO', maxSpots: 10, rail: 'any', strictActivity: true }).token,
   btc3: mintCollabInviteToken({ community: 'BTC Only Test', maxSpots: 3, rail: 'btc' }).token,
 }
+
+// Practice a review independently of the four-row walkthrough. Both pages
+// use the real handlers, with simulated transactions and memory storage.
+const practice = mintCollabInviteToken({ community: 'Sunset Club', maxSpots: 2, rail: 'btc', strictActivity: true })
+const sample = await POST(new Request('http://127.0.0.1/api/wl/collab-drop', {
+  method: 'POST', headers: { 'content-type': 'application/json', origin: 'http://127.0.0.1' },
+  body: JSON.stringify({
+    token: practice.token, proofUrl: 'https://example.org/sample-draw', confirmedOneTime: true,
+    rawText: `@practice_lane,${assistance[0]}\n@practice_lou,${assistance[1]}`,
+    fundingRequests: assistance.map((wallet,i) => ({ rowNum:i+1, wallet, reason:'mint_help' })),
+  }),
+}))
+if (sample.status !== 200) throw new Error('The practice queue could not be prepared.')
 
 // Same CSP production serves on /check (vercel.json), so a CSP break shows up locally too
 const vercelJson = JSON.parse(await readFile(join(process.cwd(), 'vercel.json'), 'utf8')) as {
@@ -161,6 +189,17 @@ const server = createServer(async (req, res) => {
       res.end()
       return
     }
+    if (url.pathname === '/practice-partner') {
+      res.writeHead(302, { location: `/collab?t=${practice.token}`, 'cache-control': 'no-store' })
+      res.end()
+      return
+    }
+    if (url.pathname === '/review' || url.pathname === '/collab-desk' || url.pathname === '/labs/collab-desk.html') {
+      const html = await readFile(join(ROOT, 'labs/collab-desk.html'), 'utf8')
+      res.writeHead(200, { 'content-type': 'text/html; charset=utf-8', 'cache-control': 'no-store', 'x-frame-options':'DENY' })
+      res.end(html.replace('</head>', '<meta name="practice-desk"></head>'))
+      return
+    }
     if (url.pathname === '/demo-winners.csv') {
       res.writeHead(200, { 'content-type': 'text/csv', 'content-disposition': 'attachment; filename="winners.csv"', 'cache-control': 'no-store' })
       res.end(practiceCsv)
@@ -171,18 +210,28 @@ const server = createServer(async (req, res) => {
       res.end(JSON.stringify(portalBrand()))
       return
     }
-    if (url.pathname === '/api/wl/collab-drop' || url.pathname === '/api/wl/check-follows') {
+    const localDesk = url.pathname === '/api/wl/collab-desk'
+    if (localDesk && (!/^(127\.0\.0\.1|localhost):\d+$/.test(req.headers.host || '') ||
+        req.headers.authorization !== 'Bearer local-practice')) {
+      res.writeHead(401)
+      res.end()
+      return
+    }
+    if (localDesk || url.pathname === '/api/wl/collab-drop' || url.pathname === '/api/wl/check-follows') {
       const chunks: Buffer[] = []
       for await (const c of req) chunks.push(c as Buffer)
       const headers = new Headers()
       for (const [k, v] of Object.entries(req.headers)) if (typeof v === 'string') headers.set(k, v)
+      if (localDesk) headers.set('authorization', 'Bearer ' + process.env.WL_ADMIN_SECRET)
       const request = new Request(url.href, {
         method: req.method,
         headers,
         body: req.method === 'GET' || req.method === 'HEAD' ? undefined : Buffer.concat(chunks),
       })
       const isFollow = url.pathname === '/api/wl/check-follows'
-      const out = isFollow
+      const out = localDesk
+        ? req.method === 'POST' ? await desk.POST(request) : await desk.GET(request)
+        : isFollow
         ? req.method === 'POST'
           ? await checkFollows.POST(request)
           : await checkFollows.GET()
@@ -247,6 +296,7 @@ server.listen(PORT, '127.0.0.1', () => {
   const origin = `http://127.0.0.1:${address.port}`
   console.log(`OPEN DEMO  ${origin}/`)
   console.log('Four simulated rows. Fix Sam, review the two linked wallets, then lock the two accepted winners.')
+  console.log(`REVIEW DEMO  ${origin}/review  ·  Partner view  ${origin}/practice-partner`)
   console.log(`CHECK_PAGE ${origin}/check`)
   if (process.argv.includes('--fixtures')) {
     console.log(`INVITE_BTC3 ${origin}/collab?t=${invites.btc3}`)

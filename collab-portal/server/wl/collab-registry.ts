@@ -13,6 +13,12 @@ export interface KnownWlHandleEntry {
   rail: WlRail
   wallet: string
   source: string
+  fundingReview?: {
+    inviteId: string
+    rowNum: number
+    submittedAtIso: string
+    approvedAtIso: string
+  }
 }
 
 interface CollabRegistryData {
@@ -81,6 +87,7 @@ function loadCollabRegistry(): CollabRegistryData {
             rail: v.rail,
             wallet: typeof v.wallet === 'string' ? v.wallet : '',
             source: typeof v.source === 'string' ? v.source : 'Allowlist',
+            ...(v.fundingReview ? { fundingReview: v.fundingReview } : {}),
           })
         }
       }
