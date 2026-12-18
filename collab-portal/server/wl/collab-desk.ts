@@ -43,15 +43,43 @@ function conflict(records: CollabDropRecord[], drop: CollabDropRecord, row: Row)
   return null
 }
 
-// Only the authenticated organizer receives evidence. No raw invite tokens,
-// full addresses, linked vaults or other participants' data go to this view.
+// Display a public proof path only. Never forward login details, invite parameters
+// or identifiers embedded in a proof's query string to the organizer dashboard.
+function proofLink(value: string) {
+  try {
+    const url = new URL(value)
+    if (url.protocol !== 'https:' || url.username || url.password || url.port ||
+        !url.hostname.includes('.') || /(?:^|\.)local$|\.internal$|^[\d.]+$/.test(url.hostname) ||
+        /(?:bc1[a-z0-9]{30}|0x[a-f0-9]{40}|[a-z0-9_-]{70})/i.test(decodeURIComponent(url.hostname + url.pathname))) return null
+    return url.origin + url.pathname
+  } catch { return null }
+}
+
+// Aggregate locked lists without sending rosters, vaults, full addresses or raw invites.
+function receiptSummary(r: CollabDropRecord) {
+  const requests = (r.pendingFunding ?? []).map(reviewStatus)
+  const waitingPartner = requests.filter(s => s === 'waiting').length
+  const cutReasons: Record<string, number> = Object.create(null)
+  for (const row of r.blocked) {
+    // One primary reason per exclusion even when the row has several flags.
+    const code = /^[A-Z][A-Z0-9_]{1,49}$/.test(row.code) ? row.code : 'OTHER'
+    cutReasons[code] = (cutReasons[code] ?? 0) + 1
+  }
+  return {
+    id: r.inviteId, community: r.community, submitted: r.submittedAtIso, cap: r.maxSpots,
+    accepted: r.cleanCount, waiting: requests.length, waitingPartner,
+    forFounder: requests.length - waitingPartner, answered: requests.filter(s => s === 'answered').length,
+    excluded: r.blockedCount, duplicates: r.duplicateCount, existing: r.alreadyWhitelistedCount,
+    submittedRows: r.submittedRows, overCap: r.submittedRows > r.maxSpots,
+    revoked: REVOKED_COLLAB_INVITE_IDS.has(r.inviteId), rail: r.allowedRail,
+    contactHandle: r.contactHandle && /^@?[a-z0-9_]{1,15}$/i.test(r.contactHandle) ? r.contactHandle : null,
+    proof: proofLink(r.proofUrl), followStatus: r.followCheck?.status ?? null, cutReasons,
+  }
+}
+
 export async function readDesk() {
   const records = await readAll()
-  const partners = records.filter(r => r.inviteId !== HASHFALL_DROP).map(r => ({
-    id: r.inviteId, community: r.community, submitted: r.submittedAtIso, cap: r.maxSpots,
-    accepted: r.cleanCount, waiting: r.pendingFunding?.length ?? 0,
-    excluded: r.blockedCount, duplicates: r.duplicateCount, existing: r.alreadyWhitelistedCount,
-  }))
+  const partners = records.filter(r => r.inviteId !== HASHFALL_DROP).map(receiptSummary)
   const cases = records.flatMap(r => (r.pendingFunding ?? []).map(row => {
     const traces = row.fundingEvidence ?? []
     const ids = new Set(traces.map(e => e.group))
@@ -60,7 +88,7 @@ export async function readDesk() {
     return {
       id: r.inviteId, community: r.community, row: row.rowNum,
       version: revision(r, row), who: row.label, wallet: short(row.wallet!),
-      proof: r.proofUrl, submitted: r.submittedAtIso, state: reviewStatus(row),
+      proof: proofLink(r.proofUrl), submitted: r.submittedAtIso, state: reviewStatus(row),
       reason: row.reviewReason, flags: row.codes, evidence: traces, tx: row.txLink,
       related: peers.map(b => b.rowNum), events: row.reviewLog ?? [],
       hold: conflict(records, r, row),
@@ -68,12 +96,12 @@ export async function readDesk() {
   }))
   const history = records.flatMap(r => [
     ...r.clean.filter(c => c.approvedAtIso).map(c => ({
-      community: r.community, row: c.rowNum, who: c.label, state: 'approved', at: c.approvedAtIso!,
+      id: r.inviteId, community: r.community, row: c.rowNum, who: c.label, state: 'approved', at: c.approvedAtIso!,
     })),
     ...r.blocked.flatMap(b => {
       const event = b.reviewLog?.slice(-1)[0]
       return event?.action === 'decline' ? [{
-        community: r.community, row: b.rowNum, who: b.label, state: 'declined', at: event.at, reason: event.reason,
+        id: r.inviteId, community: r.community, row: b.rowNum, who: b.label, state: 'declined', at: event.at, reason: event.reason,
       }] : []
     }),
   ]).sort((a,b) => b.at.localeCompare(a.at))

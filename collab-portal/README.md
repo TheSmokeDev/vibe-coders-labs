@@ -18,13 +18,17 @@ https://github.com/user-attachments/assets/4b3ea9fa-355e-4c27-ac35-ccb45ff0f378
 
 [Watch or download SmokeDev’s 64-second MP4](https://raw.githubusercontent.com/TheSmokeDev/vibe-coders-labs/main/walkthroughs/collab-portal.mp4) · [Captions](https://github.com/TheSmokeDev/vibe-coders-labs/blob/main/walkthroughs/collab-portal.srt) · [Report a bug or suggest an improvement](https://github.com/TheSmokeDev/vibe-coders-labs/issues/new)
 
-## Try the review inbox
+## Try the organizer dashboard
 
 After starting the demo, choose **Try organizer inbox** or open `/review` on the printed local address. Sample entries are ready and no key is needed for practice.
 
 1. Choose **Ask partner** on one entry. Pick a question about the draw, funding or whether the winners are different people.
 2. Open **Partner view**. Answer on the private receipt. The partner sees only their own submission and can reply once per question.
 3. Refresh the inbox. Check the payments, review the reply and choose **Approve** or **Decline**. A final confirmation is required. The partner can refresh their receipt to see the outcome.
+
+**Partners** opens when your inbox is clear. Search by partner or contact, filter by outcome and open a list for its draw proof, exclusion reasons and decision history. The accepted count is shown against the original spot limit. **Copy recap** gives you a short summary without wallet addresses or notes. The totals above the filters cover all submitted lists.
+
+**Inbox** puts replies first. Pick a request, check the evidence and confirm your decision. The next matching request opens automatically. Only requested reviews appear here. **History** links past decisions to the right list. Press / to search, J or K to move, and Esc to go back.
 
 For a deployed project, the founder uses **`/collab-desk`** with their existing `WL_ADMIN_SECRET`. Keep that key private. Partners always use their own invite. Standard invites can request review of a Bitcoin payment flag before locking. A review request grants no allocation. Only the organizer can decide it.
 

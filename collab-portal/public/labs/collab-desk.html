@@ -7,77 +7,265 @@
 <meta name="referrer" content="no-referrer">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; connect-src 'self'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src data:; form-action 'none'; base-uri 'none'">
 <link rel="icon" href="data:,">
-<title>Collab review · Organizer</title>
+<title>Collab Desk · Organizer</title>
 <style>
-*{box-sizing:border-box} [hidden]{display:none!important}
-:root{color-scheme:dark;--text:#f5f1e6;--base:#10110f;--panel:#1a1b18;--dim:#b7b8ae;--edge:#383b34;--accent:#ffb55a;--good:#8ae0ac;--red:#ffa398;--mono:ui-monospace,Consolas,monospace}
-body{margin:0;background:var(--base);color:var(--text);font:16px/1.5 system-ui,sans-serif}
-header{display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid var(--edge);padding:18px 0;gap:12px;flex-wrap:wrap}
-main,header{width:min(1140px,92vw);margin:auto}
-.brand{display:flex;align-items:center;gap:10px;font-weight:750;letter-spacing:-.4px}
-.mark{display:inline-grid;place-items:center;background:var(--accent);color:#181610;width:33px;height:33px;transform:rotate(-7deg);font-size:22px;border-radius:9px}
-h1,h2,h3,p{margin:0}h1{font-size:clamp(34px,5vw,57px);line-height:1.06;letter-spacing:-.055em;margin:10px 0 14px}
-h2{font-size:23px;line-height:1.25;letter-spacing:-.5px}h3{font-size:17px}
-p{color:var(--dim);max-width:74ch}small,.detail{color:var(--dim);font-size:14px;line-height:1.45}
-.eyebrow,.status{font:700 12px/1.4 var(--mono);letter-spacing:.11em;text-transform:uppercase;color:var(--accent)}
-.status{display:inline-flex;letter-spacing:.035em;border:1px solid currentColor;border-radius:6px;padding:4px 8px}
-.good{color:var(--good)}.bad{color:var(--red)}.muted{color:var(--dim)}
-button,input,select{font:inherit;border:1px solid #53564e;background:#20221d;color:var(--text);padding:10px 14px;border-radius:9px;min-height:44px;max-width:100%}
-button{cursor:pointer;font-weight:650;transition:background .12s}button:hover{background:#30352e}
-button:disabled{cursor:default;opacity:.5}
-.primary{background:var(--accent);border-color:transparent;color:#191409}
-.primary:hover{background:#ffcb8a}
-.go{background:var(--good);color:#122416;border-color:transparent}.go:hover{background:#a8f9c7}
-.danger{color:var(--red)}.error{color:var(--red);padding:13px 0}
-:focus-visible{outline:3px solid var(--accent);outline-offset:3px}
-a{color:var(--accent);text-underline-offset:4px}input{background:#10110f}input[type=password]{width:100%;margin:8px 0 14px}
-.gate{width:min(530px,100%);margin:9vh auto 28px;padding:clamp(22px,4vw,42px);background:var(--panel);border:1px solid var(--edge);border-radius:20px}
-.gate label{display:block;margin-top:26px;font-weight:650}
-.gate button{width:100%}.gate small{display:block;margin-top:15px}
-.stack{display:grid;gap:14px}.bar,.actions,.topline,.heads{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
-.topline,.heads{justify-content:space-between}.topline{margin:35px 0 24px}
-nav{display:flex;gap:8px;border-bottom:1px solid var(--edge);padding:4px 0 13px;overflow:auto}
-nav button{background:transparent;color:var(--dim);white-space:nowrap;font-size:15px;border:1px solid transparent}
-nav button[aria-pressed=true]{color:var(--text);border-color:#53564e;background:#262920}
-.controls{display:flex;gap:12px;margin:20px 0;flex-wrap:wrap;align-items:center}
-.controls input{flex:1;min-width:min(100%,240px)}
-.panel{background:var(--panel);border:1px solid var(--edge);border-radius:15px;padding:22px;min-width:0;overflow-wrap:anywhere}
-.panel .heads{margin-bottom:10px}.empty{text-align:center;padding:55px 18px;border:1px dashed #51584b;border-radius:16px}
-.empty h2{margin:8px 0}.empty p{margin:0 auto 16px}
-.case{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:24px;align-items:start}
-.case>div{min-width:0}.inset{background:#121410;border-radius:10px;padding:16px;margin:14px 0}
-.reason{font-size:20px;font-weight:650;margin:12px 0 4px}
-.tx{padding:11px 0;border-bottom:1px solid var(--edge);font:14px/1.5 var(--mono)}
-.tx a{margin-left:8px}code{font-family:var(--mono);font-size:14px}
-.actions{margin-top:14px}.foot{margin:27px 0 60px;font-size:13px}
-dialog{background:var(--panel);max-width:min(470px,94vw);border:1px solid #66685e;border-radius:18px;padding:24px;color:inherit;overflow-wrap:anywhere}
-dialog::backdrop{background:#000b}dialog p{margin:13px 0}dialog select{width:100%}
-#info{color:var(--good)}#notice{margin-bottom:12px}#demoFlag{background:#4a3619;padding:8px;text-align:center}
-@media(max-width:690px){.case{grid-template-columns:minmax(0,1fr);gap:14px}.panel{padding:17px}.actions button{flex:1;font-size:14px;padding:10px}.topline{margin-top:26px}.controls select{width:100%}.brand{font-size:15px}nav{gap:3px;flex-wrap:wrap}nav button{font-size:13px;padding:7px 9px}#tools button{font-size:14px;padding:8px}.bar{gap:6px}}
+:root{
+  color-scheme:dark;--bg:#0d0f11;--base:#15181b;--top:#1b1f22;--edge:#303439;--muted:#a5acb3;
+  --gold:#ffb357;--green:#79dfb8;--red:#ff927d;--white:#f4f5f3;--pad:clamp(16px,2.2vw,48px);
+  font:14px/1.4 "Segoe UI",system-ui,sans-serif;font-variant-numeric:tabular-nums;
+  background:var(--bg);color:var(--white)
+}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body,h1,h2,h3,p{margin:0}
+body{height:100vh;height:100dvh;display:flex;flex-direction:column}
+button,select,input{font:inherit;color:inherit;background:var(--top);border:1px solid var(--edge);border-radius:7px;min-width:0;padding:0 12px;min-height:36px}
+button,select{font-size:13px;font-weight:600;cursor:pointer}
+button,header,.brand,nav,#tools,#overview,#totals,#bar,.search,#filters,footer,.cap,.buttons,#actions,.pair,.line,.segments{display:flex;align-items:center;gap:8px}
+button{justify-content:center;white-space:nowrap}
+button:hover:enabled,select:hover{border-color:#62686c;background:#292e32;color:white}
+button:disabled{opacity:.44;cursor:default}
+:focus-visible,.search:focus-within{outline:2px solid var(--gold);outline-offset:-2px}
+button.primary,button.primary:hover:enabled,.go,.go:hover:enabled{background:var(--gold);border-color:transparent;color:#16130e}
+.go,.go:hover:enabled{background:var(--green)}
+.danger,.error,.red{color:var(--red)}
+.green{color:var(--green)}
+.gold,a{color:var(--gold)}
+a{text-underline-offset:3px}
+svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex-shrink:0}
+small,.muted,p{color:var(--muted)}
+small{font-size:12px}
+.brand{font-size:18px;font-weight:720;letter-spacing:-.6px;gap:11px;white-space:nowrap}
+.mark{width:28px;height:28px;border-radius:8px;background:var(--gold);position:relative;transform:rotate(-6deg)}
+.mark:before{content:"";position:absolute;left:7px;top:7px;width:12px;height:7px;border:solid #19120e;border-width:0 0 3px 3px;transform:rotate(-45deg)}
+#gate{width:min(415px,93vw);margin:auto;padding:34px 30px;background:var(--base);border:1px solid var(--edge);border-radius:16px}
+#gate h1{margin:32px 0 6px;letter-spacing:-1px;font-size:26px}
+#gate label{display:block;margin:24px 0 7px;font-weight:600}
+#gate input,#gate button{width:100%;height:45px;margin-bottom:14px;font-size:15px}
+#gate input{background:var(--bg)}
+#loginError:not(:empty){margin-top:16px}
+#demoFlag{text-align:center;background:#3b2b17;color:var(--gold);font-size:12px;padding:5px}
+#desk{flex:1;min-height:0;display:grid;grid-template-rows:auto auto auto minmax(0,1fr);padding:0 var(--pad);margin:0 auto;width:100%;max-width:2048px;position:relative}
+header{justify-content:space-between;gap:clamp(20px,4vw,80px);border-bottom:1px solid var(--edge);height:62px}
+nav{align-self:stretch;gap:18px}
+nav button{height:100%;background:none;border:0;border-radius:0;padding:0 5px;color:var(--muted);font-size:14px;position:relative}
+nav button[aria-pressed=true]{color:var(--white)}
+nav button[aria-pressed=true]:after{content:"";position:absolute;bottom:-1px;left:0;right:0;height:2px;background:var(--gold)}
+nav b,#filters b{font-size:12px;font-weight:600}
+nav b{background:#24292d;border-radius:5px;padding:1px 6px}
+nav button[aria-pressed=true] b{background:#3b2c1c;color:var(--gold)}
+#tools{margin-left:auto}
+#fresh{margin-right:8px}
+#reload,#lock{background:transparent}
+#reload{padding:0;width:37px}
+#overview{gap:24px;min-height:96px;padding:14px 0;border-bottom:1px solid var(--edge)}
+#work{background:none;padding:0 22px 0 0;align-self:stretch;justify-content:start;border:0;border-right:1px solid var(--edge);min-width:21%;border-radius:0;text-align:left;gap:13px}
+#work .icon{display:grid;place-items:center;border-radius:50%;height:36px;width:36px;color:var(--green);background:#18322b;font-size:19px;flex-shrink:0}
+#work .icon.active{color:var(--gold);background:#382a1b}
+#work strong{display:block;font-size:20px;letter-spacing:-.6px}
+#work small{font-weight:400}
+#totals{flex:1;gap:10px 24px;justify-content:space-between}
+.metric{display:flex;flex-direction:column;align-items:start;gap:2px;min-width:0}
+.metric span{font-weight:500;font-size:13px;color:var(--muted);white-space:nowrap}
+.metric b{font-size:clamp(23px,2vw,30px);letter-spacing:-.9px;line-height:1.13;font-weight:630}
+.segments{border-radius:4px;overflow:hidden;height:7px;gap:3px;background:#24272a}
+.segments i{height:100%;background:currentColor}
+#totals .segments{width:clamp(105px,17vw,300px);height:16px;gap:3px;border-radius:3px}
+#bar{justify-content:space-between;padding:14px 0;gap:14px}
+.search{width:clamp(212px,23vw,384px);border-radius:7px;background:var(--base);border:1px solid var(--edge);padding:0 10px;gap:6px;color:var(--muted)}
+.search input{flex:1;border:0;background:none;outline:0;padding:0 3px;color:var(--white);font-size:13px}
+input::placeholder{color:#969fa7}
+kbd{font-size:12px;border:1px solid #41454a;border-radius:4px;padding:0 5px}
+#filters{flex:1;overflow:auto;scrollbar-width:none;gap:4px}
+#filters button{background:transparent;color:var(--muted);border:1px solid transparent;padding:0 11px;gap:7px}
+#filters button:hover{background:var(--top)}
+#filters button[aria-pressed=true]{color:var(--gold);background:#312619;border-color:#62452b}
+#sort{min-width:110px;padding:0 7px;background:var(--base)}
+#stage{min-height:0;display:flex;gap:16px}
+#directory{flex:1;min-width:0;display:flex;flex-direction:column}
+#list{flex:1;min-height:0;display:grid;gap:14px;align-items:start;overflow:auto}
+.lane{background:var(--base);border:1px solid var(--edge);border-radius:10px;min-width:0;overflow:hidden}
+.row,.labels{display:grid;align-items:center;grid-template-columns:minmax(0,1fr) 76px 65px 49px 10px;text-align:right;gap:7px;padding:0 13px;width:100%}
+.labels{background:var(--top);height:34px;color:var(--muted);font-size:11px;font-weight:600;letter-spacing:.02em}
+.labels span:first-child{text-align:left}
+.row{border-radius:0;height:var(--rh);min-height:0;border:0;border-top:1px solid #272b2e;background:none;font-weight:500;font-size:13px;cursor:pointer}
+.row:hover:enabled,.row[aria-current=true]{background:#262b2e}
+.row[aria-current=true]{box-shadow:inset 3px 0 var(--gold)}
+.row:after{content:"›";font-size:17px;color:#77828a;line-height:1}
+.row[aria-current=true]:after,.row:hover:after{color:var(--gold)}
+.name,.truncate{text-overflow:ellipsis;overflow:hidden;white-space:nowrap;min-width:0}
+.name{font-size:13.5px;text-align:left;font-weight:600;letter-spacing:-.08px}
+.ratio{display:flex;justify-content:end;align-items:center;gap:7px}
+.ratio small{font-weight:400}
+.fill{width:26px;border-radius:2px;height:4px;overflow:hidden;background:#373e41}
+.fill i{display:block;height:100%;background:var(--green)}
+.emptyVal{font-weight:400;color:#50585e}
+.tag{font-size:11.5px;font-weight:650}
+.ticket{grid-template-columns:minmax(0,1fr) auto 10px;min-height:52px;padding:0 15px;gap:12px}
+.ticket .name{font-size:14px}
+.ticket small{display:block;overflow:hidden;text-overflow:ellipsis;font-weight:400;margin-top:2px}
+.ticket .tag{font-size:12px}
+.empty{grid-column:1/-1;display:grid;justify-items:center;text-align:center;gap:12px;background:var(--base);padding:32px 12px;border:1px solid var(--edge);border-radius:10px}
+footer{min-height:46px;color:var(--muted);font-size:12px;gap:10px}
+#range{margin-right:auto}
+#hint{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+footer button,.cap button{min-width:34px;min-height:32px;font-size:17px;padding:0 8px}
+#detail{display:flex;flex-direction:column;width:53%;margin-bottom:14px;background:var(--base);border:1px solid #393f43;border-radius:11px;min-height:0;min-width:0;overflow:hidden;overflow-wrap:anywhere}
+.cap{border-bottom:1px solid var(--edge);padding:10px 16px;background:var(--top)}
+.cap strong{flex:1;text-align:center;font-size:13px}
+#back{font-size:13px}
+#body{flex:1;overflow:auto;padding:20px 24px}
+#body h2{font-size:23px;letter-spacing:-.7px;line-height:1.2}
+#body h3{font-size:14px;margin:18px 0 6px}
+#body p,#body a{margin:7px 0;display:block}
+#body a{width:fit-content}
+#body .segments{margin:16px 0 9px;height:10px}
+.line,.pair{justify-content:space-between}
+.line{padding:8px 0;border-bottom:1px solid #292e32}
+.line b{font-size:15px}
+.line span:last-child{text-align:right}
+.inset{border-left:2px solid var(--gold);margin:13px 0;padding:9px 14px;background:#212326;border-radius:0 6px 6px 0}
+#body .inset p{margin:3px 0 0;color:var(--white);white-space:pre-wrap}
+#body .tag{font-size:13px;white-space:nowrap}
+#actions,#confirm{padding:12px 16px;border-top:1px solid var(--edge);background:#191d20;overflow:auto;max-height:70%}
+#actions,.buttons{justify-content:end;flex-wrap:wrap}
+#actions button:first-child:not(:only-child){margin-right:auto}
+#confirm p{margin:8px 0 12px;font-size:13px}
+#reason{display:block;width:100%;margin-top:10px}
+#notice{position:absolute;top:63px;right:var(--pad);z-index:5;border:1px solid currentColor;padding:10px 14px;border-radius:8px;max-width:min(470px,90vw);background:#141b1c;box-shadow:0 4px 18px #0006;cursor:pointer}
+@media(min-width:1600px){
+  .name{font-size:14px}.row{font-size:14px}.labels{font-size:12px}
+}
+@media(max-width:1100px){
+  #totals .segments,#fresh{display:none}#overview,#totals{gap:16px}
+  #work{padding-right:15px}#work strong{font-size:17px}#work .icon{width:30px;height:30px}
+  nav{gap:10px}#filters button{padding:0 8px}#bar{gap:8px}
+}
+@media(max-width:880px){
+  #detail{position:absolute;inset:0;width:100%;margin:0;border:0;border-radius:0;z-index:3}
+  #desk:has(#detail:not([hidden])) :is(header,#overview,#bar,#directory){visibility:hidden}
+  #actions,#confirm{padding-bottom:max(14px,env(safe-area-inset-bottom))}
+  #hint{display:none}
+  #work .icon{display:none}#totals{gap:10px}#work{min-width:auto}
+}
+@media(max-width:760px){
+  :root{--pad:12px}
+  header{display:grid;grid-template-columns:1fr auto;gap:0;height:auto;padding-top:6px}
+  nav{grid-row:2;grid-column:1/-1;justify-content:space-between}
+  nav button{font-size:13px;padding:0 7px;gap:5px}
+  .brand{font-size:17px;gap:8px}.mark{transform:scale(.9) rotate(-6deg)}
+  #reload{width:44px}
+  #overview{display:block;padding:10px 0;min-height:0}
+  #work{border:none;gap:8px;width:100%;padding:0;min-height:0;margin:0 0 7px}
+  #work>div{display:flex;align-items:center;justify-content:space-between;width:100%;gap:4px}
+  #work strong{font-size:15px;letter-spacing:-.3px}
+  #work .icon{display:grid;height:22px;width:22px;font-size:13px}
+  .metric b{font-size:21px}.metric span{font-size:11px}
+  #totals{gap:7px;flex-wrap:wrap}
+  #bar{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:7px;padding:9px 0}
+  .search{width:100%}.search input{font-size:16px}.search input::placeholder{font-size:13px}
+  #filters{grid-column:1/-1;grid-row:2}
+  #sort{min-width:0;width:105px;font-size:12px}
+  kbd{display:none}
+  button,select,input,footer button,.cap button{min-height:44px}
+  footer button,.cap button{min-width:44px}
+  .row,.labels{grid-template-columns:minmax(0,1fr) 60px 52px 36px 7px;padding:0 9px;gap:5px}
+  .fill{display:none}
+  .ticket{grid-template-columns:minmax(0,1fr) auto 7px}
+  .name{white-space:normal;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow-wrap:anywhere;line-height:1.2;font-size:13px}
+  .ticket .name{display:block;white-space:nowrap}
+  .labels{font-size:10.5px}
+  footer{min-height:54px}#body{padding:16px}
+  #actions,.buttons,.cap{gap:6px;padding:10px}
+  #actions{padding-bottom:max(12px,env(safe-area-inset-bottom))}
+  #actions button,.buttons button{padding:0 9px}
+  #reason{font-size:13px}
+}
+@media(max-height:740px) and (min-width:761px){
+  header{height:53px}#overview{min-height:76px;padding:9px 0}#bar{padding:10px 0}footer{min-height:40px}
+}
+@media(max-height:560px){
+  #overview{display:none}#desk{grid-template-rows:auto auto minmax(0,1fr)}
+  #detail{position:absolute;inset:0;width:100%;margin:0;z-index:3}
+  #desk:has(#detail:not([hidden])) :is(header,#bar,#directory){visibility:hidden}
+  #confirm{max-height:80%}
+}
+@media(min-width:881px){
+  #body{padding:16px 21px}
+  #body h3{margin-top:12px}
+  #body .segments{margin:11px 0 6px}
+  #body .line{padding:5px 0}
+  #body .inset{margin:10px 0;padding:6px 12px}
+  .cap{padding:8px 13px}
+  #actions{padding:10px 13px}
+}
+@media(max-width:880px){
+  #totals .checks{display:none}
+  #desk:has(#detail:not([hidden])) #notice{top:5px}
+}
+@media(max-width:370px){#work small{font-size:11px}.metric span{font-size:10px}}
+@media(max-height:450px){#body{padding:8px 14px;min-height:36px}#confirm{padding:7px 12px}#confirm .buttons{padding:0}}
 </style>
 </head>
 <body>
-<div id="demoFlag" hidden>Practice mode · Sample wallets only · Restart to reset</div>
-<header><div class="brand"><span class="mark">✓</span> Collab Portal <span class="muted"> / Organizer</span></div>
-<div id="tools" class="bar" hidden><button id="reload">Refresh</button><button id="lock">Lock</button></div></header>
-<main>
-<form id="gate" class="gate" autocomplete="off">
-<div class="eyebrow">Private access</div><h1>Collab review</h1>
-<p>Review funding questions and see which partners still need an answer. Partners use their original invite links.</p>
-<label for="key">Organizer key</label><input type="password" id="key" required autocomplete="off" spellcheck="false">
-<button class="primary" id="login">Open my inbox</button>
-<small>Use your project’s admin key here. This page keeps it in memory only. It locks after 10 minutes of inactivity.</small>
-<p id="loginError" class="error" role="alert"></p>
+<div id="demoFlag" hidden>Practice mode · Sample entries only · <a href="/practice-partner" target="_blank" rel="noopener noreferrer">Partner view ↗</a></div>
+<form id="gate" autocomplete="off">
+  <div class="brand"><span class="mark"></span>Collab Desk</div>
+  <h1>Organizer access</h1>
+  <p>Review requests, check partner lists and see past decisions.</p>
+  <label for="key">Organizer key</label>
+  <input type="password" id="key" required autocomplete="off" spellcheck="false">
+  <button class="primary" id="login">Open desk →</button>
+  <small>Your key stays in memory. The desk locks after 10 minutes of inactivity.</small>
+  <p id="loginError" class="error" role="alert"></p>
 </form>
-<section id="desk" hidden>
-<div class="topline"><div><div class="eyebrow">Private review</div><h1 id="title">Inbox</h1><p id="summary"></p></div><small id="fresh"></small></div>
-<nav id="tabs" aria-label="Views"></nav>
-<div class="controls"><input id="search" type="search" aria-label="Search by partner or entry" placeholder="Search partner or winner" autocomplete="off"><select id="filter" aria-label="Filter cases"><option value="all">All requests</option><option value="mine">Needs my decision</option><option value="answered">Partner answered</option><option value="waiting">Waiting on partner</option><option value="hold">Conflicts</option></select></div>
-<div id="notice" role="status"><span id="info"></span><span id="error" class="error"></span></div>
-<div id="list" class="stack"></div>
-<p id="footer" class="foot"></p>
-</section>
-<dialog id="confirm" aria-labelledby="confirmTitle"><h2 id="confirmTitle"></h2><p id="about"></p><select id="reason" aria-label="Reason or question"></select><p id="consequence"></p><div class="actions"><button id="cancel">Cancel</button><button id="commit" class="primary">Confirm</button></div></dialog>
+<main id="desk" hidden>
+  <header>
+    <div class="brand"><span class="mark"></span>Collab Desk</div>
+    <nav id="tabs" aria-label="Views">
+      <button id="inbox">Inbox <b></b></button>
+      <button id="partners">Partners <b></b></button>
+      <button id="history">History <b></b></button>
+    </nav>
+    <div id="tools">
+      <small id="fresh"></small>
+      <button id="reload" aria-label="Refresh" title="Refresh (R)"><svg viewBox="0 0 24 24"><path d="M20 11a8 8 0 1 0-2 6M20 4v7h-7"/></svg></button>
+      <button id="lock"><svg viewBox="0 0 24 24"><rect x="5" y="10" width="14" height="11" rx="2"/><path d="M8 10V7a4 4 0 1 1 8 0v3"/></svg>Lock</button>
+    </div>
+  </header>
+  <section id="overview" aria-label="All submitted lists">
+    <button id="work"></button>
+    <div id="totals"></div>
+  </section>
+  <div id="bar">
+    <label class="search"><svg viewBox="0 0 24 24"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></svg><input id="search" type="search" autocomplete="off" spellcheck="false"><kbd>/</kbd></label>
+    <div id="filters" role="group" aria-label="Filter"></div>
+    <select id="sort" aria-label="Sort partners">
+      <option value="priority">Priority</option><option value="new">Newest</option>
+      <option value="cut">Most excluded</option><option value="name">A to Z</option>
+    </select>
+  </div>
+  <section id="stage">
+    <div id="directory">
+      <div id="list" aria-label="Results"></div>
+      <footer id="pages"><span id="range" role="status"></span><span id="hint"></span>
+        <button id="prev" aria-label="Previous page">‹</button><button id="next" aria-label="Next page">›</button>
+      </footer>
+    </div>
+    <aside id="detail" aria-label="Details" hidden>
+      <div class="cap"><button id="back">← Back</button><strong id="kind"></strong>
+        <button id="up" aria-label="Previous entry">↑</button><button id="down" aria-label="Next entry">↓</button>
+      </div>
+      <div id="body" tabindex="0"></div>
+      <div id="actions"></div>
+      <section id="confirm" aria-labelledby="about" hidden>
+        <strong id="about"></strong><select id="reason" aria-label="Reason or question"></select>
+        <p id="consequence"></p>
+        <div class="buttons"><button id="cancel">Cancel</button><button id="commit">Confirm</button></div>
+      </section>
+    </aside>
+  </section>
+  <div id="notice" role="status" hidden></div>
 </main>
 <script>
 (() => {
@@ -92,159 +280,423 @@ const questions={draw:'Which draw selected this winner?',funding:'Who covered th
 const rejects={unconfirmed:'Could not confirm the entry',conflict:'Duplicate or conflicting claim',rules:'Independent rule failed'};
 const statuses={pending:'Needs review',answered:'Partner answered',waiting:'Waiting on partner',approved:'Approved',declined:'Declined'};
 const fmt=d=>new Date(d).toLocaleString(undefined,{month:'short',day:'numeric',hour:'numeric',minute:'2-digit'});
-let auth='',data=null,tab='inbox',active=null,timer,epoch=0,busy=false;
+
 const demo=document.querySelector('meta[name="practice-desk"]')&&['127.0.0.1','localhost'].includes(location.hostname);
 if(window.top!==window.self){document.body.replaceChildren();return}
+const compact=matchMedia('(max-width:880px), (max-height:560px)');
+const sameName=new Set();
+const views={inbox:'cases',partners:'partners',history:'history'};
+const filters={
+  partners:[
+    ['all','All lists',()=>true],['excluded','Excluded',p=>p.excluded],['listed','Already listed',p=>p.existing],
+    ['review','In review',p=>p.waiting],['full','Full',p=>p.accepted===p.cap&&!p.waiting&&!p.revoked&&!p.overCap]
+  ],
+  inbox:[
+    ['all','All requests',()=>true],['mine','For you',r=>r.state!=='waiting'],['answered','Answered',r=>r.state==='answered'],
+    ['waiting','Waiting',r=>r.state==='waiting'],['hold','Conflicts',r=>r.hold]
+  ],
+  history:[['all','All decisions',()=>true],['approved','Approved',r=>r.state==='approved'],['declined','Declined',r=>r.state==='declined']]
+};
+const labels={
+  EMPTY_WALLET_0TX:'No transactions',NOT_FOLLOWING:'Follow missing',LOW_ACTIVITY_WALLET:'Low activity',
+  X_ACCOUNT_TOO_NEW:'Recent X account',SHARED_FUNDER:'Shared funding',SHARED_PRIVATE_RELAY:'Shared relay',
+  DIRECT_TRANSFER:'Direct transfer',CO_SPEND_SYBIL:'Shared transaction inputs',CROSS_COLLAB_SYBIL:'Cross-list activity',
+  SHARED_CONSOLIDATION:'Shared destination',SINGLE_SENDER_DUST:'Small transfers from one source',
+  HANDLE_NOT_FOUND:'Handle unavailable',OTHER:'Other'
+};
+const label=code=>labels[code]||code.toLowerCase().replaceAll('_',' ');
+const byId=(items,id)=>items.filter(r=>r.id===id);
+const uid=r=>r.id+':'+(r.row??'');
+const sum=(items,field)=>items.reduce((s,p)=>s+(p[field]||0),0);
+const priority=p=>p.answered?0:p.forFounder?1:p.waitingPartner?2:p.revoked||p.overCap?3:p.excluded?4:p.followStatus==='pending'||p.accepted<p.cap?5:6;
+const newest=(a,b)=>b.submitted.localeCompare(a.submitted);
+const sorters={
+  priority:(a,b)=>priority(a)-priority(b)||b.excluded-a.excluded||newest(a,b),
+  new:newest,cut:(a,b)=>b.excluded-a.excluded||newest(a,b),name:(a,b)=>a.community.localeCompare(b.community)
+};
+let auth='',data=null,tab='inbox',filter='all',scope='',selected='',items=[],page=0,size=1;
+let epoch=0,busy=false,active=null,timer,noticeTimer,returnTo=null;
 function touch(){clearTimeout(timer);if(auth)timer=setTimeout(logout,600000)}
+function message(s='',bad=false){
+  clearTimeout(noticeTimer);
+  $('notice').textContent=s;$('notice').hidden=!s;$('notice').className=bad?'error':'green';
+  if(s)noticeTimer=setTimeout(()=>message(),bad?8500:3700)
+}
 function logout(){
-  ++epoch;auth='';data=null;active=null;busy=false;tab='inbox';clearTimeout(timer);
-  $('confirm').close();$('desk').hidden=$('tools').hidden=true;$('gate').hidden=false;
-  for(const id of ['list','tabs','summary','title','info','error','loginError','about','fresh','footer','confirmTitle','reason','consequence'])$(id).replaceChildren();
-  $('filter').value='all';$('key').value=$('search').value='';$('login').disabled=false;
+  sameName.clear();++epoch;auth='';data=null;items=[];active=returnTo=null;busy=false;tab='inbox';filter='all';
+  selected=scope='';page=0;clearTimeout(timer);message();setConfirm(false);$('commit').disabled=$('cancel').disabled=$('reason').disabled=false;
+  $('confirm').hidden=$('detail').hidden=$('desk').hidden=true;$('gate').hidden=false;
+  for(const id of ['list','work','totals','filters','range','hint','fresh','body','actions','about','reason','consequence','kind','loginError'])$(id).replaceChildren();
+  for(const el of document.querySelectorAll('nav b'))el.textContent='';
+  $('sort').value='priority';$('key').value=$('search').value='';$('login').disabled=$('reload').disabled=false;
+  $('key').focus()
 }
 async function query(body){
   const res=await fetch('/api/wl/collab-desk',{method:body?'POST':'GET',cache:'no-store',redirect:'error',
     headers:{authorization:'Bearer '+auth,...(body?{'Content-Type':'application/json'}:{})},body:body?JSON.stringify(body):undefined});
   const doc=await res.json();
   if(!res.ok)throw Error(doc.error||'INCOMPLETE');
-  return doc;
+  return doc
 }
 function error(err){
+  const text=errors[err.message]||'Connection interrupted. Refresh to check the latest result.';
   if(err.message==='UNAUTHORIZED')logout();
-  $($('desk').hidden?'loginError':'error').textContent=errors[err.message]||'Connection interrupted. Refresh before trying again.';
+  if(!data){$('loginError').textContent=text;auth='';clearTimeout(timer)}
+  else message(text,true)
 }
-async function load(){
-  const n=epoch;
-  if(busy||!auth)return;
-  $('login').disabled=$('reload').disabled=true;
-  busy=true;
+async function load(advance=false){
+  if(busy||!auth||active)return;
+  const n=epoch,first=!data;
+  busy=$('login').disabled=$('reload').disabled=true;
   try{
     const next=await query();
     if(n!==epoch)return;
-    data=next;$('gate').hidden=true;$('desk').hidden=$('tools').hidden=false;
-    $('error').textContent='';
-    draw()
+    data=next;$('gate').hidden=true;$('desk').hidden=false;
+    sameName.clear();
+    const seen=new Set();
+    for(const p of data.partners){
+      if(seen.has(p.community))sameName.add(p.community);
+      seen.add(p.community)
+    }
+    if(first)switchView(data.cases.length?'inbox':'partners');
+    else{overview();draw(advance?'advance':'keep')}
   }catch(e){if(n===epoch)error(e)}
   finally{if(n===epoch){busy=false;$('login').disabled=$('reload').disabled=false}}
 }
-function ask(row,action){
-  if(busy)return;
-  active={id:row.id,row:row.row,version:row.version,action};
-  $('confirmTitle').textContent={ask:'Ask for context',approve:'Approve this wallet?',decline:'Decline this request?'}[action];
-  $('about').textContent=`${row.community} · Row ${row.row} · ${row.who} · ${row.wallet}`;
-  $('reason').hidden=action==='approve';$('reason').replaceChildren();
-  for(const [id,label] of Object.entries(action==='ask'?questions:rejects))$('reason').add(new Option(label,id));
-  $('consequence').textContent=action==='ask'?'The partner sees the question on their original link. No DM is sent. Approval waits for an answer.':action==='approve'?'Confirm you reviewed the draw and transaction. We recheck eligibility now. If it passes, this decision is final and the wallet enters the export.':'This closes the request and keeps the wallet off the list. The partner can see the outcome. This is final.';
-  $('commit').textContent={ask:'Request evidence',approve:'Recheck and approve',decline:'Confirm decline'}[action];
-  $('commit').className=action==='approve'?'go':action==='decline'?'danger':'primary';
-  $('confirm').showModal()
+function parts(p){
+  return [
+    ['Submitted',p.submittedRows,''],['Accepted',p.accepted,'green'],['Already listed',p.existing,'muted'],
+    ['Excluded',p.excluded,'red'],['Duplicates',p.duplicates,'muted'],['In review',p.waiting,'gold']
+  ].filter(([,n],i)=>n||i<2)
 }
-$('commit').onclick=async()=>{
-  if(!active||busy||!auth)return;
-  const n=epoch, body={...active,confirm:true,reason:$('reason').value};
-  active=null;$('confirm').close();busy=true;
-  $('info').textContent='Checking the latest record…';$('error').textContent='';
-  try{
-    await query(body);if(n!==epoch)return;
-    $('info').textContent=body.action==='ask'?'Question saved to the partner’s link.':body.action==='approve'?'Approved and added to the export.':'Declined. The wallet stays off the list.';
-  }catch(e){if(n===epoch){$('info').textContent='';error(e)}}
-  finally{
-    if(n===epoch){busy=false;const msg=$('error').textContent;await load();if(n===epoch&&msg)$('error').textContent=msg}
+function segments(p){
+  const bar=make('div','','segments');bar.setAttribute('aria-hidden','true');
+  for(const [,n,cls] of parts(p).slice(1))if(n){
+    const piece=make('i','',cls);piece.style.flex=String(n);bar.append(piece)
   }
-};
-function buildCard(c){
-  const article=make('article','','panel case'),left=make('div'),right=make('div');
-  const head=make('div','','heads');
-  head.append(make('h2',c.community),make('span',statuses[c.state],'status '+(c.state==='answered'?'good':'')));
-  left.append(head,make('p',`Row ${c.row} · ${c.who} · ${c.wallet}`),make('div',reasons[c.reason],'reason'));
-  left.append(make('p',`Submitted ${fmt(c.submitted)}`,'detail'));
-  if(demo)left.append(make('small','Simulated draw and payments'));else try{const u=new URL(c.proof);left.append(link('Submitted proof · '+u.hostname,c.proof))}catch{}
-  if(c.related.length)left.append(make('p','Also check '+c.related.map(i=>'row '+i).join(', ')+'. Shared activity alone cannot identify an owner.','inset'));
-  for(const e of c.events){
-    const section=make('div','','inset');
-    section.append(make('div',e.action==='ask'?'Question sent':'Partner’s answer','eyebrow'),make('p',e.action==='ask'?questions[e.question]:e.note));
-    left.append(section)
+  return bar
+}
+function overview(){
+  const wait=data.cases.filter(c=>c.state==='waiting').length,mine=data.cases.length-wait;
+  const heading=make('div');
+  heading.append(make('strong',mine?mine+' for you':wait?'Waiting on replies':'Inbox clear'),
+    make('small',wait?wait+' waiting on partners':mine?'Review next request →':'No open requests'));
+  $('work').replaceChildren(make('span',mine?'→':'✓','icon'+(mine?' active':'')),heading);
+  const all={};
+  for(const k of ['submittedRows','accepted','existing','excluded','duplicates','waiting'])all[k]=sum(data.partners,k);
+  $('totals').replaceChildren();
+  const stats=tab==='inbox'&&data.cases.length?[
+    ['Open requests',data.cases.length,''],['New',data.cases.filter(c=>c.state==='pending').length,''],
+    ['Answered',data.cases.filter(c=>c.state==='answered').length,'gold'],['Waiting',wait,'muted'],
+    ['Conflicts',data.cases.filter(c=>c.hold).length,'red']
+  ].filter(([,n])=>n):parts(all);
+  for(const [name,count,color] of stats){
+    const unit=make('div','','metric');unit.append(make('b',String(count),color),make('span',name));
+    $('totals').append(unit)
   }
-  right.append(make('div','Bitcoin activity','eyebrow'));
+  if(tab==='inbox'&&data.cases.length)$('totals').append(make('small',demo?'Practice data':data.followEnabled?'X checks on':'X checks off','checks'));
+  else if(all.submittedRows)$('totals').append(segments(all));
+  $('fresh').textContent='Updated '+new Date(data.at).toLocaleTimeString(undefined,{hour:'numeric',minute:'2-digit'})
+}
+function switchView(view,id='',restore=null){
+  if(active)return;
+  if(id)returnTo={filter,search:$('search').value,selected,page};
+  else returnTo=null;
+  tab=view;filter=restore?.filter||'all';scope=id;selected=restore?.selected||'';page=restore?.page||0;
+  $('search').value=restore?.search||'';
+  $('search').placeholder={partners:'Partner or @contact',inbox:'Partner, winner or wallet',history:'Partner or winner'}[tab];
+  $('search').setAttribute('aria-label','Search by '+$('search').placeholder);
+  $('sort').hidden=tab!=='partners';
+  for(const key of Object.keys(views))$(key).setAttribute('aria-pressed',String(key===tab));
+  $('filters').replaceChildren();
+  if(id)$('filters').append(btn('← Receipt',()=>switchView('partners','',returnTo)));
+  for(const [k,title] of filters[tab]){
+    const el=btn(title,()=>{if(!active){filter=k;draw('reset')}});
+    el.dataset.filter=k;el.append(make('b'));$('filters').append(el)
+  }
+  overview();draw(restore?.selected?'keep':'reset')
+}
+function draw(mode='keep'){
+  if(!data||active)return;
+  const q=$('search').value.trim().toLowerCase();
+  const match=r=>!q||[r.community,r.contactHandle,r.who,r.wallet].some(v=>v?.toLowerCase().includes(q));
+  for(const [key,source] of Object.entries(views))$(key).querySelector('b').textContent=data[source].filter(match).length;
+  const source=data[views[tab]].filter(r=>(!scope||r.id===scope)&&match(r));
+  for(const [k,,test] of filters[tab]){
+    const el=$('filters').querySelector('[data-filter="'+k+'"]'),n=source.filter(test).length;
+    el.hidden=!n&&k!=='all'&&filter!==k;
+    el.querySelector('b').textContent=n;el.setAttribute('aria-pressed',String(k===filter))
+  }
+  items=source.filter(filters[tab].find(f=>f[0]===filter)[2]);
+  if(tab==='partners')items.sort(sorters[$('sort').value]);
+  if(mode==='reset'){selected='';page=0}
+  if(!items.some(r=>uid(r)===selected)||mode==='advance'){
+    const first=tab==='inbox'&&(!compact.matches||mode==='advance')?items.find(c=>c.state!=='waiting')||items[0]:null;
+    selected=first?uid(first):''
+  }
+  render(mode==='keep')
+}
+function rowButton(r,i){
+  const el=btn('',()=>choose(i),'row');
+  el.dataset.index=i;
+  if(selected===uid(r))el.setAttribute('aria-current','true');
+  const name=make('span',r.community,'name');el.append(name);
+  if(tab==='partners'&&sameName.has(r.community))name.append(make('small',' · '+fmt(r.submitted)));
+  if(tab==='partners'){
+    const count=make('span','','ratio'),bar=make('span','','fill'),ink=make('i');
+    ink.style.width=Math.min(100,100*r.accepted/Math.max(1,r.cap))+'%';bar.append(ink);
+    const n=make('span',r.accepted);n.append(make('small','/'+r.cap));count.append(bar,n);el.append(count);
+    const badge=r.revoked?'Revoked':r.overCap?'Over cap':r.answered?r.answered+' replied':r.forFounder?r.forFounder+' review':r.waitingPartner?r.waitingPartner+' waiting':'';
+    if(badge){
+      const flag=make('span',badge,'tag gold');flag.style.gridColumn='3 / 5';el.append(flag)
+    }else{
+      el.append(make('span',r.excluded||'·',r.excluded?'red':'emptyVal'),make('span',r.existing||'·',r.existing?'muted':'emptyVal'))
+    }
+    el.title=r.community+' · '+r.accepted+' of '+r.cap+' accepted'+(badge?' · '+badge:'')+
+      parts(r).slice(2).map(([k,n])=>' · '+n+' '+k.toLowerCase()).join('')+' · '+fmt(r.submitted);
+    el.setAttribute('aria-label',el.title)
+  }else{
+    el.classList.add('ticket');
+    name.append(make('small',r.who+' · Row '+r.row+' · '+fmt(r.at||r.submitted)));
+    const state=r.hold?'Conflict':statuses[r.state];
+    el.append(make('span',state,'tag '+(r.hold||r.state==='declined'?'red':r.state==='approved'?'green':r.state==='waiting'?'muted':'gold')))
+  }
+  return el
+}
+// Size a page from the available height. Keep the selected record visible
+// when opening a receipt reduces the number of columns or the window resizes.
+function directory(){
+  const list=$('list'),partners=tab==='partners',width=list.clientWidth,height=list.clientHeight;
+  const tight=innerWidth<=880;
+  const cols=partners?Math.max(1,Math.min(3,Math.floor((width+14)/396))):1;
+  const min=partners?(tight?49:32):58;
+  const max=partners?(tight?58:47):68;
+  const room=height-36,rows=Math.max(1,Math.floor(room/min));
+  const index=items.findIndex(r=>uid(r)===selected);
+  size=rows*cols;
+  page=index>=0?Math.floor(index/size):Math.max(0,Math.min(page,Math.ceil(items.length/size)-1));
+  const from=page*size,shown=items.slice(from,from+size);
+  const lanes=Math.max(1,Math.min(cols,Math.ceil(shown.length/Math.max(1,Math.floor(room/max)))));
+  const per=Math.ceil(shown.length/lanes);
+  const h=Math.max(min,Math.min(max,Math.floor(room/Math.max(1,per))));
+  const focusRow=list.contains(document.activeElement)?document.activeElement.dataset.index:null;
+  list.style.setProperty('--rh',h+'px');
+  list.style.gridTemplateColumns='repeat('+lanes+',minmax(0,1fr))';
+  list.replaceChildren();
+  for(let start=0;start<shown.length;start+=per){
+    const lane=make('div','','lane'),head=make('div','','labels'+(partners?'':' ticket'));
+    for(const t of partners?['Partner','Accepted','Excluded','Listed']:['Partner / Winner','Status'])head.append(make('span',t));
+    if(!partners)head.style.minHeight='34px';
+    lane.append(head);
+    shown.slice(start,start+per).forEach((r,i)=>lane.append(rowButton(r,from+start+i)));
+    list.append(lane)
+  }
+  if(!shown.length){
+    const empty=make('div','','empty'),caught=tab==='inbox'&&!data.cases.length;
+    empty.append(make('h2',caught?'You’re caught up.':!data[views[tab]].length?'Nothing here yet.':'No matches.'),
+      make('p',caught?'No open funding requests.':scope?'No other entries on this receipt.':!data[views[tab]].length?'New entries will appear here.':'Try another name or clear your filters.'),
+      btn(scope?'Back to receipt':!data[views[tab]].length?'See partners':'Clear filters',()=>switchView(scope||!data[views[tab]].length?'partners':tab,'',returnTo)));
+    list.append(empty)
+  }
+  const multiple=items.length>size;
+  $('range').textContent=(multiple?(from+1)+'–'+(from+shown.length)+' of ':'')+items.length+' '+(partners?items.length===1?'list':'lists':items.length===1?'entry':'entries');
+  $('prev').hidden=$('next').hidden=!multiple;
+  $('prev').disabled=!page;$('next').disabled=from+size>=items.length;
+  $('hint').textContent=partners?'Accepted / limit   ·   Listed = already on the list   ·   / Search':
+    (demo?'Practice data':data.followEnabled?'X checks on':'X checks off')+'   ·   ↑ ↓ Navigate   ·   Esc Back';
+  if(focusRow!=null)list.querySelector('[data-index="'+focusRow+'"]')?.focus({preventScroll:true})
+}
+function choose(index,focus=true){
+  if(active||!items[index])return;
+  message();selected=uid(items[index]);render(false);
+  if(focus)(compact.matches?$('back'):$('list').querySelector('[aria-current]'))?.focus({preventScroll:true})
+}
+function step(by){
+  const i=items.findIndex(r=>uid(r)===selected);
+  choose(i<0?page*size:i+by)
+}
+function closeDetail(){
+  if(active){cancel();return}
+  const i=items.findIndex(r=>uid(r)===selected);
+  selected='';render(false);
+  if(i>=0){page=Math.floor(i/size);directory();$('list').querySelector('[data-index="'+i+'"]')?.focus({preventScroll:true})}
+}
+function goPage(by){
+  if(active)return;
+  const i=(page+by)*size;
+  if(i<0||i>=items.length)return;
+  if(selected)choose(i);else{page+=by;directory()}
+}
+function line(title,value,cls=''){
+  const el=make('div','','line');el.append(make('span',title,'muted'),make('span',value,cls));$('body').append(el)
+}
+function section(title){$('body').append(make('h3',title))}
+function proof(r){
+  if(demo){$('body').append(make('p','Simulated draw and payments.'));return}
+  if(!r.proof)return;
+  try{const u=new URL(r.proof);$('body').append(link('Draw proof · '+u.hostname+' ↗',r.proof))}catch{}
+}
+function copy(title,text){
+  const el=btn(title,async()=>{
+    const n=epoch;
+    try{await navigator.clipboard.writeText(text);if(n===epoch)message('Copied to clipboard')}
+    catch{if(n===epoch)message('Clipboard unavailable. Select and copy the receipt text.',true)}
+  });
+  $('actions').append(el)
+}
+function receipt(p){
+  const body=$('body'),actions=$('actions');
+  body.append(make('h2',p.community),make('p',[p.contactHandle,{btc:'Bitcoin',robinhood:'Robinhood',any:'All chains'}[p.rail],fmt(p.submitted)].filter(Boolean).join(' · ')));
+  if(p.revoked||p.overCap)body.append(make('p',p.revoked?'Invite revoked':'Submission exceeds the spot limit','error'));
+  proof(p);
+  section(p.accepted+' accepted / '+p.cap+' spots offered');
+  body.append(segments(p));
+  for(const [k,n,color] of parts(p))line(k,n,color);
+  if(p.waiting)body.append(make('p',[p.forFounder&&p.forFounder+' for you',p.waitingPartner&&p.waitingPartner+' waiting on partner'].filter(Boolean).join(' · ')));
+  if(p.followStatus)line('X follow check',{pending:'Pending',checked:'Checked',no_handles:'No handles'}[p.followStatus],p.followStatus==='pending'?'gold':'');
+  if(p.excluded){
+    section('Primary exclusion reasons');
+    for(const [k,n] of Object.entries(p.cutReasons).sort((a,b)=>b[1]-a[1]))line(label(k),n);
+    body.append(make('p','One reason per excluded entry. Only requested reviews appear in the inbox.'))
+  }
+  const recap=parts(p).slice(1).map(([k,n])=>n+' '+k.toLowerCase()).join(', ');
+  copy('Copy recap',p.community+' · '+p.submittedRows+' submitted. '+recap+'.');
+  const decisions=byId(data.history,p.id).length;
+  if(decisions)actions.append(btn('History ('+decisions+')',()=>switchView('history',p.id)));
+  if(p.waiting)actions.append(btn('Review ('+p.waiting+')',()=>switchView('inbox',p.id),'primary'))
+}
+function decision(r){
+  const body=$('body'),actions=$('actions'),top=make('div','','pair');
+  top.append(make('h2',r.community),make('span',statuses[r.state],'tag '+(r.state==='declined'?'red':r.state==='approved'?'green':'gold')));
+  body.append(top,make('p',[r.who,'Row '+r.row,r.wallet,fmt(r.submitted||r.at)].filter(Boolean).join(' · ')));
+  if(tab==='history'){
+    if(r.reason)body.append(make('p',rejects[r.reason]));
+    if(data.partners.some(p=>p.id===r.id))actions.append(btn('View receipt',()=>switchView('partners','',{selected:r.id+':'}),'primary'));
+    return
+  }
+  if(r.hold)body.append(make('p',errors[r.hold]||'This entry cannot be approved.','error'));
+  section(reasons[r.reason]||'Funding check');
+  proof(r);
+  if(r.related.length)body.append(make('p','Related '+r.related.map(i=>'row '+i).join(', ')+'. Shared activity alone cannot identify an owner.'));
+  for(const ev of r.events){
+    const block=make('div','','inset');
+    block.append(make('small',ev.action==='ask'?'Question sent':'Partner’s answer'),make('p',ev.action==='ask'?questions[ev.question]:ev.note));
+    body.append(block)
+  }
+  section('Bitcoin activity');
   const groups=new Map();
-  for(const e of c.evidence){if(!groups.has(e.group))groups.set(e.group,[]);groups.get(e.group).push(e)}
+  for(const e of r.evidence){if(!groups.has(e.group))groups.set(e.group,[]);groups.get(e.group).push(e)}
   for(const [i,entries] of Array.from(groups.values()).entries()){
-    const title=entries.some(e=>e.direction==='received')&&entries.some(e=>e.direction==='sent')?'Payments both ways':entries[0].direction==='received'?'Funding received':'Payment sent';
-    right.append(make('h3',title+(groups.size>1?' · '+(i+1):'')));
+    if(groups.size>1)body.append(make('small','Group '+(i+1)));
     for(const e of entries){
-      const t=make('div','','tx');
+      const t=make('div','','line');
       const date=e.at?new Date(e.at*1000).toISOString().slice(0,10):'Date unavailable';
-      t.append(make('span',`${date} · ${e.direction} ${e.sats.toLocaleString()} sats · ${e.outputs} ${e.outputs===1?'output':'outputs'}`));
-      if(!demo && /^[a-f0-9]{64}$/i.test(e.txid))t.append(link('TX ↗','https://mempool.space/tx/'+e.txid));
-      right.append(t)
+      t.append(make('span',date+' · '+e.direction+' '+e.sats.toLocaleString()+' sats · '+e.outputs+(e.outputs===1?' output':' outputs')));
+      if(!demo&&/^[a-f0-9]{64}$/i.test(e.txid))t.append(link('TX ↗','https://mempool.space/tx/'+e.txid));
+      body.append(t)
     }
   }
   if(!groups.size){
-    right.append(make('p',c.flags.join(' / ')));
-    if(/^https:\/\/mempool\.space\/tx\/[a-f0-9]{64}$/i.test(c.tx))right.append(link('Check transaction ↗',c.tx))
+    body.append(make('p',r.flags.map(label).join(' / ')));
+    if(/^https:\/\/mempool\.space\/tx\/[a-f0-9]{64}$/i.test(r.tx))body.append(link('Check transaction ↗',r.tx))
   }
-  if(c.hold)right.append(make('p',errors[c.hold],'error'));
-  const actions=make('div','','actions');
-  if(c.state==='pending')actions.append(btn('Ask partner',()=>ask(c,'ask')));
-  actions.append(btn('Decline',()=>ask(c,'decline'),'danger'));
-  if(c.state!=='waiting'&&!c.hold)actions.append(btn('Approve',()=>ask(c,'approve'),'go'));
-  if(c.state==='waiting')actions.append(btn('Copy reminder',async e=>{
-    try{await navigator.clipboard.writeText(`Could you reopen your original collab link? I left a question on row ${c.row} so I can review it. No need to send me your list again. Thanks 🤝`);e.target.textContent='Copied'}catch{e.target.textContent='Ask them to reopen their link'}
-  }));
-  right.append(actions);article.append(left,right);return article
+  body.append(make('p','Check the draw, amounts and outputs. A small payment to many wallets can be an airdrop.'));
+  if(r.state==='pending')actions.append(btn('Ask partner',()=>ask(r,'ask')));
+  if(r.state==='waiting')copy('Copy reminder','Could you reopen your original collab link? I left a question on row '+r.row+' so I can review it. No need to send me your list again. Thanks 🤝');
+  actions.append(btn('Decline',()=>ask(r,'decline'),'danger'));
+  if(r.state!=='waiting'){
+    const approve=btn('Approve',()=>ask(r,'approve'),'go');approve.disabled=!!r.hold;actions.append(approve)
+  }
 }
-function draw(){
-  if(!data)return;
-  const waiting=data.cases.filter(c=>c.state==='waiting').length;
-  $('title').textContent=tab==='inbox'?'Review inbox':tab==='partners'?'Partner receipts':'Decisions';
-  $('summary').textContent=`${data.cases.length-waiting} for you · ${waiting} waiting on partners · ${data.partners.length} submitted ${data.partners.length===1?'list':'lists'}`;
-  $('fresh').textContent='Updated '+fmt(data.at);
-  $('tabs').replaceChildren();$('filter').hidden=tab!=='inbox';
-  for(const [key,name,n] of [['inbox','Inbox',data.cases.length],['partners','Partners',data.partners.length],['history','History',data.history.length]]){
-    const b=btn(name+' '+n,()=>{tab=key;$('search').value='';$('filter').value='all';draw()});
-    b.setAttribute('aria-pressed',String(key===tab));$('tabs').append(b)
+function render(keep){
+  const index=items.findIndex(r=>uid(r)===selected),r=items[index];
+  const y=keep?$('body').scrollTop:0;
+  $('detail').hidden=!r;$('body').replaceChildren();$('actions').replaceChildren();
+  if(r){
+    $('up').disabled=!index;$('down').disabled=index===items.length-1;
+    $('kind').textContent={partners:'Partner receipt',inbox:'Funding review',history:'Decision'}[tab]+' · '+(index+1)+' / '+items.length;
+    if(tab==='partners')receipt(r);else decision(r);
+    $('actions').hidden=!$('actions').childElementCount;
+    $('body').scrollTop=y
   }
-  const search=$('search').value.toLowerCase().trim();
-  const filter=$('filter').value;
-  const list=$('list');list.replaceChildren();
-  const source=tab==='inbox'?data.cases:tab==='partners'?[...data.partners].reverse():data.history;
-  for(const c of source){
-    if(search&&![c.community,c.who,c.wallet].some(x=>x?.toLowerCase().includes(search)))continue;
-    if(tab==='inbox'){
-      if(filter!=='all'&&!(filter==='mine'&&c.state!=='waiting')&&!(filter==='hold'&&c.hold)&&filter!==c.state)continue;
-      list.append(buildCard(c));continue;
-    }
-    const item=make('article','','panel'),head=make('div','','heads');
-    head.append(make('h2',c.community));
-    if(tab==='partners'){
-      head.append(make('span',c.waiting?c.waiting+' pending':'Recorded','status '+(c.waiting?'':'good')));
-      item.append(head,make('p',`${c.accepted} accepted · ${c.waiting} pending · ${c.excluded} excluded · ${c.existing} already listed · ${c.duplicates} duplicates`),
-        make('small',`${fmt(c.submitted)} · ${c.cap} spots offered`));
-      if(c.waiting)item.append(btn('Show requests',()=>{tab='inbox';$('filter').value='all';$('search').value=c.community;draw()}));
-    }else{
-      head.append(make('span',statuses[c.state],'status '+(c.state==='approved'?'good':'bad')));
-      item.append(head,make('p',`Row ${c.row} · ${c.who} · ${fmt(c.at)}`));
-      if(c.reason)item.append(make('small',rejects[c.reason]));
-    }
-    list.append(item)
-  }
-  if(!list.children.length){
-    const clear=!search&&filter==='all'&&tab==='inbox'&&!source.length;
-    const empty=make('div','','empty');
-    empty.append(make('h2',clear?'You’re caught up.':'No matching entries.'),make('p',clear?'No funding requests need attention. New requests appear here when partners lock their lists.':'Try a different view or search.'));
-    if(clear)empty.append(btn('View partner receipts',()=>{tab='partners';draw()}));list.append(empty)
-  }
-  $('footer').textContent=(demo?'Practice data. X checks are simulated.':data.followEnabled?'Live X checks enabled.':'Live X checks off. Follows stay unverified.')+' Only requested funding cases can be decided here. The open inbox refreshes every two minutes. Keep receipt links private.'
+  directory()
 }
-$('gate').onsubmit=e=>{e.preventDefault();auth=$('key').value.trim();$('key').value='';touch();load()};
-$('search').oninput=draw;$('filter').onchange=draw;$('cancel').onclick=()=>$('confirm').close();
-$('reload').onclick=()=>{$('info').textContent='';load()};$('lock').onclick=logout;
-for(const t of ['keydown','pointerdown'])document.addEventListener(t,touch);
-// Keep the inbox current without polling outside the active review session.
-setInterval(()=>{
-  if(!document.hidden && auth && data && !busy && !$('confirm').open && tab==='inbox' && !document.activeElement?.closest('article'))load();
-},120000);
+function setConfirm(open){
+  $('confirm').hidden=!open;$('actions').hidden=open;
+  for(const el of [$('directory'),$('bar'),$('overview'),$('tabs'),$('detail').querySelector('.cap')])el.inert=open;
+  $('reload').disabled=open||busy
+}
+function ask(r,action){
+  if(busy||active||tab!=='inbox'||selected!==uid(r))return;
+  if(action==='approve'&&(r.hold||r.state==='waiting')||action==='ask'&&r.state!=='pending')return;
+  message();active={id:r.id,row:r.row,version:r.version,action};
+  $('about').textContent=r.community+' · Row '+r.row+' · '+r.who+' · '+r.wallet;
+  $('reason').hidden=action==='approve';$('reason').replaceChildren();
+  if(action!=='approve')for(const [id,title] of Object.entries(action==='ask'?questions:rejects))$('reason').add(new Option(title,id));
+  $('consequence').textContent=action==='ask'?'The question will appear on their original link. No DM is sent. Approval waits for an answer.':
+    action==='approve'?'Confirm you checked the draw and transaction. If the fresh eligibility check passes, the wallet enters the export. This is final.':
+    'This closes the request and keeps the wallet off the list. The partner can see the outcome. This is final.';
+  $('commit').textContent={ask:'Request evidence',approve:'Recheck and approve',decline:'Confirm decline'}[action];
+  $('commit').className=action==='approve'?'go':action==='decline'?'danger':'primary';
+  setConfirm(true);$(action==='approve'?'commit':'reason').focus()
+}
+function cancel(){
+  if(!active||busy)return;
+  active=null;setConfirm(false);$('body').focus()
+}
+$('commit').onclick=async()=>{
+  if(!active||busy||!auth)return;
+  const n=epoch,body={...active,confirm:true,reason:$('reason').value};
+  busy=$('commit').disabled=$('cancel').disabled=$('reason').disabled=true;
+  message('Checking the latest record…');
+  let success=false;
+  try{
+    await query(body);if(n!==epoch)return;
+    success=true;
+    message(body.action==='ask'?'Question saved on the partner’s link.':body.action==='approve'?'Approved and added to the export.':'Declined. The wallet stays off the list.')
+  }catch(e){if(n===epoch)error(e)}
+  finally{
+    if(n===epoch){
+      active=null;busy=false;setConfirm(false);$('commit').disabled=$('cancel').disabled=$('reason').disabled=false;
+      await load(success);
+      if(n===epoch&&!$('detail').hidden)$('body').focus({preventScroll:true})
+    }
+  }
+};
+$('gate').onsubmit=e=>{e.preventDefault();if(busy)return;auth=$('key').value.trim();$('key').value='';touch();if(auth)load();else $('loginError').textContent=errors.UNAUTHORIZED};
+for(const key of Object.keys(views))$(key).onclick=()=>{
+  const retain=$('search').value&&Number($(key).querySelector('b').textContent);
+  switchView(key,'',retain?{search:$('search').value}:null)
+};
+$('search').oninput=()=>draw('reset');$('sort').onchange=()=>draw('reset');
+$('work').onclick=()=>switchView('inbox');$('cancel').onclick=cancel;
+$('reload').onclick=()=>load();$('notice').onclick=()=>message();$('lock').onclick=logout;
+$('back').onclick=closeDetail;$('up').onclick=()=>step(-1);$('down').onclick=()=>step(1);
+$('prev').onclick=()=>goPage(-1);$('next').onclick=()=>goPage(1);
+for(const t of ['keydown','pointerdown','wheel','touchmove'])document.addEventListener(t,touch,{passive:true});
+document.addEventListener('keydown',e=>{
+  if(!data||e.ctrlKey||e.altKey||e.metaKey||e.isComposing)return;
+  const k=e.key.toLowerCase();
+  if(k==='escape'){
+    e.preventDefault();
+    if(active)cancel();
+    else if(e.target===$('search')){$('search').value='';$('search').blur();draw('reset')}
+    else if(selected)closeDetail();
+    else if(scope)switchView('partners','',returnTo);
+    else if($('search').value||filter!=='all')switchView(tab);
+    return
+  }
+  if(active||e.target.closest('input,select,textarea,[contenteditable]'))return;
+  const r=items.find(item=>uid(item)===selected),action={a:'approve',d:'decline',q:'ask'}[k];
+  if(k==='/'){e.preventDefault();if(compact.matches&&selected)closeDetail();$('search').focus()}
+  else if(k==='j'||k==='arrowdown'||k==='k'||k==='arrowup'){e.preventDefault();step(k==='j'||k==='arrowdown'?1:-1)}
+  else if(['1','2','3'].includes(k))switchView(Object.keys(views)[Number(k)-1]);
+  else if(k==='r'&&!e.repeat)load();
+  else if(action&&r&&!e.repeat)ask(r,action)
+});
+new ResizeObserver(()=>{if(data)directory()}).observe($('list'));
+setInterval(()=>{if(!document.hidden&&data&&!active&&!busy&&!(compact.matches&&selected))load()},120000);
 window.addEventListener('pagehide',logout);
-if(demo){$('demoFlag').hidden=false;$('demoFlag').append(' · ');const a=make('a','Partner view ↗');a.href='/practice-partner';a.target='_blank';a.rel='noopener noreferrer';$('demoFlag').append(a);auth='local-practice';touch();load()}
+if(demo){$('demoFlag').hidden=false;auth='local-practice';touch();load()}
 })();
 </script></body></html>
