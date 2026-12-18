@@ -348,7 +348,7 @@ export async function appendReviewEvent(
   const pending = applyFundingDecisions(current).pendingFunding?.find(b => b.rowNum === target.rowNum)
   if (!pending || pending.wallet !== target.wallet || pending.label !== target.label ||
       JSON.stringify(pending.reviewLog) !== JSON.stringify(target.reviewLog)) throw Error('STALE')
-  const last = pending.reviewLog?.at(-1)?.action
+  const last = pending.reviewLog?.slice(-1)[0]?.action
   if (event.action === 'reply' && last !== 'ask') throw Error('STALE')
   if (event.action === 'ask' && last) throw Error('STALE')
   if (event.action === 'approve' && last === 'ask') throw Error('STALE')

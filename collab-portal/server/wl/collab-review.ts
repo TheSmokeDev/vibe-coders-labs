@@ -12,7 +12,7 @@ export type ReviewEvent =
   | { action: 'approve'; at: string; txCount: number | null; followStatus: CollabDropWalletEntry['followStatus'] }
 
 export function reviewStatus(row: CollabDropBlockedEntry) {
-  switch (row.reviewLog?.at(-1)?.action) {
+  switch (row.reviewLog?.slice(-1)[0]?.action) {
     case 'ask': return 'waiting'
     case 'reply': return 'answered'
     case 'approve': return 'approved'
@@ -53,7 +53,7 @@ export function applyFundingDecisions(record: CollabDropRecord): CollabDropRecor
       blocked.push(row)
       continue
     }
-    const last = row.reviewLog?.at(-1)
+    const last = row.reviewLog?.slice(-1)[0]
     if (row.reviewReason && last?.action === 'decline') {
       blocked.push(row)
       continue
@@ -91,6 +91,6 @@ export function applyFundingDecisions(record: CollabDropRecord): CollabDropRecor
 }
 
 export function reviewQuestion(row: CollabDropBlockedEntry) {
-  const last = row.reviewLog?.at(-1)
+  const last = row.reviewLog?.slice(-1)[0]
   return last?.action === 'ask' ? last.question : undefined
 }

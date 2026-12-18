@@ -71,7 +71,7 @@ export async function readDesk() {
       community: r.community, row: c.rowNum, who: c.label, state: 'approved', at: c.approvedAtIso!,
     })),
     ...r.blocked.flatMap(b => {
-      const event = b.reviewLog?.at(-1)
+      const event = b.reviewLog?.slice(-1)[0]
       return event?.action === 'decline' ? [{
         community: r.community, row: b.rowNum, who: b.label, state: 'declined', at: event.at, reason: event.reason,
       }] : []

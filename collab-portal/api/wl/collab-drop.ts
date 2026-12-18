@@ -116,7 +116,7 @@ function publicReceiptView(original: CollabDropRecord, preview = false) {
     blocked: record.blocked.map((b) => ({
       reviewable: preview && canReviewFunding(b),
       declined: reviewStatus(b) === 'declined',
-      outcome: declineLabel(b.reviewLog?.at(-1)),
+      outcome: declineLabel(b.reviewLog?.slice(-1)[0]),
       rowNum: b.rowNum,
       label: b.label,
       walletMasked: maskWallet(b.wallet),
